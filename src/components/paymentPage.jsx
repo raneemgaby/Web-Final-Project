@@ -1,11 +1,16 @@
 import "./payment.css";
 import {calculateTicketTotal,calculateBaggageTotal,calculateBookingTotal,formatPrice,calculateEarnedCoins,calculateCoinDiscount,calculateFinalPayment,REQUIRED_COINS} from "../utils/paymentCalculations.js";
 import { useState } from "react";
+import { cardNetworks } from "../data/cardNetworks.js";
+import { detectCardNetwork } from "../utils/cardUtils.js";
 
 export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
 
     const [isDiscountApplied, setIsDiscountApplied] = useState(false);
     const [cardDetails, setCardDetails] = useState({cardNumber: "",cardHolderName: "",expiryDate: "",cvv: ""});
+    const detectedCard = detectCardNetwork(cardDetails.cardNumber);
+    const cvvLength = detectedCard?.cvvLength ?? 4;
+    const [paymentMethod, setPaymentMethod] = useState("visa");
     const ticketCount = passengers.length;
     const ticketTotal = calculateTicketTotal(booking.ticketPrice,ticketCount);
     const baggageTotal = calculateBaggageTotal(booking.extraBaggageWeight,booking.baggagePricePerKg);
@@ -103,12 +108,30 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
                     </section>
                 )}
 
+                <section className="payment-methods">
+                    <h2>Payment method</h2>
+
+                    <div className="payment-method-selected">
+                        Credit / Debit Card
+                    </div>
+
+                    <p>Supported card networks in demo</p>
+
+                    <div className="supported-card-networks">
+                        {cardNetworks.map(network=> (
+                        <span key={network.id} className={`card-network ${detectedCard?.id === network.id? "active-network": ""}`}> {network.name}</span>
+                        ))}
+
+                    </div>
+                </section>
+
                 <section className="payment-card-details">
                     <h2>Card details</h2>
                     <p className="payment-test-notice">Demo payment — use test card details only.</p>
                     <label>
                         Card number
-                        <input type="text" name="cardNumber" inputMode="numeric" placeholder="1234 5678 9012 3456" value={cardDetails.cardNumber} onChange={handleCardChange} maxLength={23} autoComplete="off"/>
+                        <input type="text" name="cardNumber" inputMode="numeric" placeholder="enter test card number" value={cardDetails.cardNumber} onChange={handleCardChange} maxLength={23} autoComplete="off"/>
+                        {detectedCard && (<span className="detected-card-network">{detectedCard.name} detected</span>)}
                     </label>
 
                     <label>

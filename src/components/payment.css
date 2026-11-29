@@ -85,14 +85,12 @@
 }
 
 /* Payment summary */
-
 .payment-summary {
     background-color: #e5effa;
     padding: 24px;
     border-radius: 16px;
     margin-bottom: 24px;
 }
-
 .payment-summary-row {
     display: flex;
     justify-content: space-between;
@@ -101,7 +99,6 @@
     margin-bottom: 12px;
     font-size: 17px;
 }
-
 .payment-total {
     font-size: 24px;
     margin-top: 18px;
@@ -109,14 +106,12 @@
 }
 
 /* Coins section */
-
 .payment-coins {
     background-color: #c2ddf5;
     padding: 24px;
     border-radius: 16px;
     margin-bottom: 24px;
 }
-
 .payment-coins-header {
     display: flex;
     justify-content: space-between;
@@ -124,16 +119,13 @@
     flex-wrap: wrap;
     gap: 15px;
 }
-
 .payment-coins-header h2 {
     margin: 0;
     font-size: 22px;
 }
-
 .payment-coins-header strong {
     font-size: 22px;
 }
-
 .payment-coins p {
     font-size: 16px;
     line-height: 1.5;
@@ -141,7 +133,6 @@
 }
 
 /* Yellow coin progress bar */
-
 .coin-progress {
     display: block;
     width: 100%;
@@ -151,7 +142,6 @@
     overflow: hidden;
     margin: 15px 0;
 }
-
 .coin-progress-fill {
     display: block;
     height: 100%;
@@ -161,7 +151,6 @@
 }
 
 /* Coin discount button */
-
 .coin-discount-actions {
     display: flex;
     justify-content: space-between;
@@ -169,7 +158,6 @@
     flex-wrap: wrap;
     gap: 15px;
 }
-
 .coin-discount-button {
     background-color: #102e64;
     color: white;
@@ -180,28 +168,23 @@
     font-weight: bold;
     cursor: pointer;
 }
-
 .coin-discount-button.discount-applied {
     background-color: white;
     color: #102e64;
 }
-
 .coin-discount-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
 /* Card details */
-
 .payment-card-details {
     margin-bottom: 24px;
 }
-
 .payment-card-details h2 {
     font-size: 23px;
     margin-bottom: 24px;
 }
-
 .payment-card-details label {
     display: flex;
     flex-direction: column;
@@ -210,7 +193,6 @@
     font-size: 16px;
     font-weight: bold;
 }
-
 .payment-card-details input {
     width: 100%;
     padding: 16px;
@@ -219,18 +201,15 @@
     font-size: 17px;
     background-color: white;
 }
-
 .payment-card-details input:focus {
     outline: 2px solid #102e64;
     border-color: #102e64;
 }
-
 .payment-card-details input::placeholder {
     color: #9ca3af;
 }
 
 /* Pay button */
-
 .payment-pay-button {
     width: 100%;
     padding: 20px;
@@ -242,14 +221,12 @@
     font-weight: bold;
     cursor: pointer;
 }
-
 .payment-pay-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
 /* Back button */
-
 .payment-container > button:last-child {
     display: block;
     margin: 20px auto 0;
@@ -259,63 +236,110 @@
     font-size: 15px;
     cursor: pointer;
 }
-
 .payment-container > button:last-child:hover {
     text-decoration: underline;
 }
 
 /* Responsive design */
-
 @media (max-width: 600px) {
     .payment-page {
         padding: 12px;
     }
-
     .payment-container {
         padding: 20px;
     }
-
-    .payment-summary,
-    .payment-coins {
+    .payment-summary,.payment-coins {
         padding: 18px;
     }
-
     .payment-summary-row {
         font-size: 15px;
     }
-
     .payment-total {
         font-size: 20px;
     }
-
     .coin-discount-button {
         width: 100%;
     }
-
     .payment-coins-header strong {
         font-size: 18px;
     }
 }
-
 .payment-card-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
 }
-
 .payment-card-row label {
     min-width: 0;
 }
-
 .payment-test-notice {
     font-size: 13px;
     color: #64748b;
     margin-bottom: 20px;
 }
-
 @media (max-width: 480px) {
     .payment-card-row {
         grid-template-columns: 1fr;
         gap: 0;
     }
+}
+
+/* Payment method section */
+.payment-methods {
+    margin-bottom: 28px;
+}
+
+.payment-methods h2 {
+    font-size: 23px;
+    margin-bottom: 18px;
+}
+.payment-method-selected {
+    background-color: #e5effa;
+    border: 2px solid #102e64;
+    border-radius: 12px;
+    padding: 18px;
+    font-size: 17px;
+    font-weight: bold;
+    color: #102e64;
+}
+.payment-methods p {
+    font-size: 14px;
+    color: #64748b;
+    margin: 15px 0 10px;
+}
+
+/* Supported card networks */
+.supported-card-networks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.card-network {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    background-color: white;
+    border: 2px solid #dddddd;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #102e64;
+    transition: background-color 0.2s,border-color 0.2s;
+}
+.card-network.active-network {
+    background-color: #e5effa;
+    border-color: #102e64;
+}
+
+/* Detected network message */
+.detected-card-network {
+    font-size: 13px;
+    font-weight: normal;
+    color: #15803d;
+}
+.payment-input-hint {
+    font-size: 12px;
+    font-weight: normal;
+    color: #64748b;
 }

@@ -67,16 +67,24 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
     const [submitAttempted,setSubmitAttempt]=useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [serverError, setServerError] = useState("");
+    const [serverFieldErrors, setServerFieldErrors] = useState([]);
 
-    function handlePassengerChange(index, updatedPassenger) { //Updates the information of an individual passenger
-        setPassengers((previous)=> previous.map((passenger,passengerIndex)=> passengerIndex===index? updatedPassenger: passenger));
+
+    function handlePassengerChange(index, updatedPassenger,fieldName) { //Updates the information of an individual passenger
+       setPassengers((previous)=> previous.map((passenger,passengerIndex)=> passengerIndex===index? updatedPassenger: passenger));
+       setServerFieldErrors((previous) =>
+        previous.map((error) => {
+            if (error.passengerNumber !== index + 1) {return error;}
+            return {...error, missingFields:(error.missingFields ?? []).filter( (field)=> field !== fieldName), invalidFields:(error.invalidFields ?? []).filter((field) => field !== fieldName)};
+
+            }).filter((error)=> (error.missingFields?.length ?? 0) > 0 || (error.invalidFields?.length ?? 0) > 0));
     }
     function handleAccountHolderChange(useAccount){ //Handles the Yes/No account holder question
         if (!signedInUser || useAccount === isAccountHolder) {
             return;
         }
         setIsAccountHolder(useAccount);
-
+        setServerFieldErrors((previous)=> previous.filter((error) => error.passengerNumber !== 1));
         if (useAccount && signedInUser){ //Autofill only when the user clicks Yes
             setPassengers((previous) =>
                 previous.map((passenger, index) =>
@@ -143,27 +151,33 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
 
     async function handleContinue(event){ //Handles the Continue button
         event.preventDefault();
+        console.log("Continue clicked");
+        console.log("Form valid:", isFormValid);
         if(isSubmitting){ return ;}
         setServerError("");
+        setServerFieldErrors([]);
         setSubmitAttempt(true);
         if (!isFormValid) {
             return;
         }
         setIsSubmitting(true);
         try{
-            const result= await submitPassengerInformation(passengers);
-            if(!result.ok){
-                setServerError(result.message || "Passenger submission failed.");
+            const result = await submitPassengerInformation(passengers);
+            if (!result.ok) {
+                setServerError(result.data.message || "Passenger submission failed.");
+                setServerFieldErrors(Array.isArray(result.data.errors)? result.data.errors: []);
                 return;
             }
+
             if (typeof onContinue === "function") {
                 onContinue(passengers);
-            }else{
-                alert("Passenger information completed successfully.")
+            } else {
+                alert("Passenger information completed successfully.");
             }
+
         } catch (error) {
             setServerError("Unable to communicate with the server. Please try again.");
-        }finally {
+        } finally {
             setIsSubmitting(false);
         }
     }
@@ -172,18 +186,21 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
             <AccountHeader signedInUser={signedInUser} />
             <BookingNavigation activePage="passenger-info" />
             <form className="passenger-list" onSubmit={handleContinue} noValidate>
-                {passengers.map((passenger, index) => (
-                    <PassengerCard
-                        key={passenger.id ?? index}
-                        passenger={passenger}
-                        signedInUser={signedInUser}
-                        isAccountHolder={index===0? isAccountHolder: false}
-                        onAccountHolderChange={index===0? handleAccountHolderChange: ()=>{} }
-                        onPassengerChange={(updatedPassenger)=> handlePassengerChange(index,updatedPassenger)}
-                        passengerNumber={index + 1}
-                        submitAttempted={submitAttempted}
-                    />
-                ))}
+                <fieldset  disabled={isSubmitting} className="passenger-fields">
+                    {passengers.map((passenger, index) => (
+                        <PassengerCard
+                            key={passenger.id ?? index}
+                            passenger={passenger}
+                            signedInUser={signedInUser}
+                            isAccountHolder={index===0? isAccountHolder: false}
+                            onAccountHolderChange={index===0? handleAccountHolderChange: ()=>{} }
+                            onPassengerChange={(updatedPassenger,fieldName)=> handlePassengerChange(index,updatedPassenger,fieldName)}
+                            passengerNumber={index + 1}
+                            submitAttempted={submitAttempted}
+                            serverFieldError={serverFieldErrors.find( (error)=> error.passengerNumber===index+1)}
+                        />
+                    ))}
+                </fieldset>
                 {submitAttempted && !accountQuestionAnswered && (<p className="validation-message"> Please answer whether the ticket is for the signed-in account.</p> )}
                 {submitAttempted && !isFormValid && accountQuestionAnswered && (<p className="validation-message"> Please complete all required passenger information with valid details before continuing.</p> )}
                 {serverError && (<p className="server-error" role="alert">{serverError}</p>)}
@@ -222,8 +239,9 @@ function BookingNavigation({ activePage }){ //Displays the booking progress navi
         </nav>
     );
 }
-function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHolderChange,passengerNumber,signedInUser,submitAttempted}) { //Displays and updates an individual passenger's form
-    const updatePassengerField= (name,value)=> { onPassengerChange({...passenger,[name]:value}); };
+
+function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHolderChange,passengerNumber,signedInUser,submitAttempted,serverFieldError}) { //Displays and updates an individual passenger's form
+    const updatePassengerField= (name,value)=> { onPassengerChange({...passenger,[name]:value},name); };
     const handleChange= (event)=> { updatePassengerField(event.target.name,event.target.value); };
     const [touchedFields, setTouchedFields] = useState({});
     const handleCalendarChange= (fieldName,event) => { updatePassengerField(fieldName,fromDateInputValue(event.target.value)); };
@@ -236,10 +254,21 @@ function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHol
     function isFieldEmpty(fieldName){ //checks whether a required field is emptya fter the user attempts to continue
     return (submitAttempted && !(passenger[fieldName] ?? "").trim())
     }
+    function getServerFieldError(fieldName) {
+        if (serverFieldError?.missingFields?.includes(fieldName)) {
+            return "This field is required by the server.";
+        }
+        if (serverFieldError?.invalidFields?.includes(fieldName)) {
+            return "Please enter a valid value. Rejected by the server.";
+        }
+        return "";
+    }
     function getFieldError(fieldName) { //ensures that incomplete or invalid information doesn't trigger an error message until the user clicks Continue
         if (!submitAttempted){ return "";}
         const value = (passenger[fieldName] ?? "").trim();
         if (value === ""){ return "";}
+        const backendError = getServerFieldError(fieldName);
+        if (backendError) { return backendError;}
         const namePattern= /^[\p{L}\p{M}]+(?:[ .’'-][\p{L}\p{M}]+)*$/u;
         switch (fieldName){
             case "title": return !["Mr", "Mrs", "Ms", "Miss", "Dr"].includes(passenger.title)? "Please select a valid title.": "";

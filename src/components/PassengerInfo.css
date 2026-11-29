@@ -26,6 +26,11 @@
 }
 
 .continue-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.continue-button:disabled {
     background-color: #b0bec5;
     cursor: not-allowed;
 }

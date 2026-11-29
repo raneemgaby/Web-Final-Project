@@ -65,6 +65,7 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
     const [passengers, setPassengers]=useState(initialPassengers);
     const [isAccountHolder, setIsAccountHolder]=useState(null);
     const [submitAttempted,setSubmitAttempt]=useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     function handlePassengerChange(index, updatedPassenger) { //Updates the information of an individual passenger
         setPassengers((previous)=> previous.map((passenger,passengerIndex)=> passengerIndex===index? updatedPassenger: passenger));
@@ -141,10 +142,12 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
 
     async function handleContinue(event){ //Handles the Continue button
         event.preventDefault();
+        if(isSubmitting){ return ;}
         setSubmitAttempt(true);
         if (!isFormValid) {
             return;
         }
+        setIsSubmitting(true);
         try{
             const result= await submitPassengerInformation(passengers);
             if(!result.ok){
@@ -156,7 +159,9 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
                 alert("Passenger information completed successfully.")
             }
         } catch (error) {
-            alert("Passenger information completed successfully.");
+            alert("Unable to communicate with the server. Please try again.");
+        }finally {
+            setIsSubmitting(false);
         }
     }
     return (
@@ -178,7 +183,7 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
                 ))}
                 {submitAttempted && !accountQuestionAnswered && (<p className="validation-message"> Please answer whether the ticket is for the signed-in account.</p> )}
                 {submitAttempted && !isFormValid && accountQuestionAnswered && (<p className="validation-message"> Please complete all required passenger information with valid details before continuing.</p> )}
-                <button type="submit" className="continue-button">Continue</button>
+                <button type="submit" disabled={isSubmitting}>{isSubmitting? "Processing...":"Continue"}</button>
             </form>
         </main>
     );

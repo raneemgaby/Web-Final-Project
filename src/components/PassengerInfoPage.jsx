@@ -151,8 +151,6 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
 
     async function handleContinue(event){ //Handles the Continue button
         event.preventDefault();
-        console.log("Continue clicked");
-        console.log("Form valid:", isFormValid);
         if(isSubmitting){ return ;}
         setServerError("");
         setServerFieldErrors([]);

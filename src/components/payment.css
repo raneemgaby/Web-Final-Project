@@ -1,0 +1,59 @@
+.payment-page {
+    padding: 20px;
+}
+
+.payment-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.payment-navigation [aria-current="step"] {
+    color: #102e64;
+    font-weight: bold;
+}
+
+.payment-container {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.payment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.payment-summary,
+.payment-coins,
+.payment-card-details {
+    margin-bottom: 20px;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.payment-summary {
+    background-color: #e6f0fa;
+}
+
+.payment-coins {
+    background-color: #c4def6;
+}
+
+.payment-card-details label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.payment-card-details input {
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+}
+
+.payment-page button {
+    cursor: pointer;
+}

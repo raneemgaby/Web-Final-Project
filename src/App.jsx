@@ -1,12 +1,26 @@
+import { useState } from "react";
 import { PassengerInfoPage } from "./components/PassengerInfoPage";
+import { PaymentPage } from "./components/PaymentPage";
 
 function App() {
-    const initialPassengers = [{id: 1,title: "",Gender: "",FirstName: "",lastName: "",DateOfBirth: "",Nationality: "",passportNumber: "", PassengerExpireDate: "",email: "",phone: ""}];
-    function handlePassengerContinue(passengers) {
-        alert("Passenger information accepted by the backend!");
+    const [currentPage, setCurrentPage]= useState("passenger-info");
+    const [passengers, setPassengers]= useState([{id: 1,title: "",Gender: "",FirstName: "",lastName: "",DateOfBirth: "",Nationality: "",passportNumber: "",PassengerExpireDate: "",email: "",phone: ""}]);
+    const signedInUser = null;
+
+    function handlePassengerContinue(validatedPassengers) {
+        setPassengers(validatedPassengers);
+        setCurrentPage("payment");
     }
+
+    function handlePaymentBack() {
+        setCurrentPage("passenger-info");
+    }
+
     return (
-        <PassengerInfoPage signedInUser={null}initialPassengers={initialPassengers}onContinue={handlePassengerContinue}/>
+        <>
+            {currentPage === "passenger-info" && (<PassengerInfoPage signedInUser={signedInUser} initialPassengers={passengers} onContinue={handlePassengerContinue}/>)}
+            {currentPage === "payment" && (<PaymentPage passengers={passengers} signedInUser={signedInUser} onBack={handlePaymentBack}/>)}
+        </>
     );
 }
 

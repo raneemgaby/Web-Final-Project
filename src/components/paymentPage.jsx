@@ -5,6 +5,7 @@ import { useState } from "react";
 export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
 
     const [isDiscountApplied, setIsDiscountApplied] = useState(false);
+    const [cardDetails, setCardDetails] = useState({cardNumber: "",cardHolderName: "",expiryDate: "",cvv: ""});
     const ticketCount = passengers.length;
     const ticketTotal = calculateTicketTotal(booking.ticketPrice,ticketCount);
     const baggageTotal = calculateBaggageTotal(booking.extraBaggageWeight,booking.baggagePricePerKg);
@@ -24,6 +25,10 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
             return;
         }
         setIsDiscountApplied(previous => !previous);
+    }
+    function handleCardChange(event) {
+        const { name, value } = event.target;
+        setCardDetails(previous => ({...previous,[name]: value}));
     }
 
     return (
@@ -100,10 +105,29 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
 
                 <section className="payment-card-details">
                     <h2>Card details</h2>
+                    <p className="payment-test-notice">Demo payment — use test card details only.</p>
                     <label>
                         Card number
-                        <input type="text" inputMode="numeric" placeholder="Test card number"/>
+                        <input type="text" name="cardNumber" inputMode="numeric" placeholder="1234 5678 9012 3456" value={cardDetails.cardNumber} onChange={handleCardChange} maxLength={23} autoComplete="off"/>
                     </label>
+
+                    <label>
+                        Name on card
+                        <input type="text" name="cardHolderName" placeholder="Enter name on card" value={cardDetails.cardHolderName} onChange={handleCardChange} autoComplete="off"/>
+                    </label>
+
+                    <div className="payment-card-row">
+                        <label>
+                            Expiry date
+                            <input type="text" name="expiryDate" inputMode="numeric" placeholder="MM / YY" value={cardDetails.expiryDate} onChange={handleCardChange} maxLength={7} autoComplete="off"/>
+                        </label>
+
+                        <label>
+                            CVV
+                            <input type="password" name="cvv" inputMode="numeric" placeholder="•••" value={cardDetails.cvv} onChange={handleCardChange} maxLength={4} autoComplete="off"/>
+                        </label>
+
+                    </div>
                 </section>
 
                 <button type="button" className="payment-pay-button" disabled>

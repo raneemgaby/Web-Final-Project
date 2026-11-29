@@ -1,13 +1,14 @@
 //centralized error handling middlerware
 export function errorHandler(err, req, res, next) {
-    console.error(err.message);
     if (res.headersSent) {
         return next(err);
     }
+    const requestedStatus = err.status || err.statusCode;
+    const statusCode= Number.isInteger(requestedStatus) &&requestedStatus >= 400 &&requestedStatus <= 599? requestedStatus: 500;
 
-    const statusCode = err.status || err.statusCode || 500;
+    console.error("Request error:", {name: err.name,status: statusCode, method: req.method});
 
-    return res.status(statusCode).json({message: statusCode>=500 ? "Internal server error.": "Invalid request."});
+    return res.status(statusCode).json({ message: statusCode >= 500? "Internal server error.": "Invalid request."});
 }
 
 //not found error handler

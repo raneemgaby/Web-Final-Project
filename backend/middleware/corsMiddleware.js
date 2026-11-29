@@ -1,5 +1,5 @@
 
-const allowedOrigin = "http://localhost:5173"; //alowed frontend origin
+const allowedOrigin =process.env.FRONTEND_ORIGIN || "http://localhost:5173"; //alowed frontend origin
 
 export default function corsMiddleware(req, res, next) {
     const origin = req.headers.origin; //retrieve the request origin

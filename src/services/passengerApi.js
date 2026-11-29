@@ -1,7 +1,11 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-const API_URL = `${API_BASE_URL}/api/passengers`;
 
 export async function submitPassengerInformation(passengers) {
+    if (!API_BASE_URL?.trim()) {
+        throw new Error("Passenger API URL is not configured.");
+    }
+    const API_URL =`${API_BASE_URL.replace(/\/+$/, "")}/api/passengers`;
+
     const response = await fetch(API_URL,{
         method: "POST",
         headers: {"Content-Type": "application/json"},

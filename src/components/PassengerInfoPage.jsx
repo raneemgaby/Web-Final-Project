@@ -151,6 +151,7 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
 
     async function handleContinue(event){ //Handles the Continue button
         event.preventDefault();
+
         if(isSubmitting){ return ;}
         setServerError("");
         setServerFieldErrors([]);
@@ -202,7 +203,7 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
                 {submitAttempted && !accountQuestionAnswered && (<p className="validation-message"> Please answer whether the ticket is for the signed-in account.</p> )}
                 {submitAttempted && !isFormValid && accountQuestionAnswered && (<p className="validation-message"> Please complete all required passenger information with valid details before continuing.</p> )}
                 {serverError && (<p className="server-error" role="alert">{serverError}</p>)}
-                <button type="submit" disabled={isSubmitting}>{isSubmitting? "Processing...":"Continue"}</button>
+                <button type="submit" className="continue-button" disabled={isSubmitting}>{isSubmitting? "Processing...":"Continue"}</button>
             </form>
         </main>
     );
@@ -241,7 +242,6 @@ function BookingNavigation({ activePage }){ //Displays the booking progress navi
 function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHolderChange,passengerNumber,signedInUser,submitAttempted,serverFieldError}) { //Displays and updates an individual passenger's form
     const updatePassengerField= (name,value)=> { onPassengerChange({...passenger,[name]:value},name); };
     const handleChange= (event)=> { updatePassengerField(event.target.name,event.target.value); };
-    const [touchedFields, setTouchedFields] = useState({});
     const handleCalendarChange= (fieldName,event) => { updatePassengerField(fieldName,fromDateInputValue(event.target.value)); };
     const today = new Date();
     const todayDate=`${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;

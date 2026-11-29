@@ -72,8 +72,9 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
 
 
     function handlePassengerChange(index, updatedPassenger,fieldName) { //Updates the information of an individual passenger
-       setPassengers((previous)=> previous.map((passenger,passengerIndex)=> passengerIndex===index? updatedPassenger: passenger));
-       setServerFieldErrors((previous) =>
+        setServerError("");
+        setPassengers((previous)=> previous.map((passenger,passengerIndex)=> passengerIndex===index? updatedPassenger: passenger));
+        setServerFieldErrors((previous) =>
         previous.map((error) => {
             if (error.passengerNumber !== index + 1) {return error;}
             return {...error, missingFields:(error.missingFields ?? []).filter( (field)=> field !== fieldName), invalidFields:(error.invalidFields ?? []).filter((field) => field !== fieldName)};
@@ -84,6 +85,7 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
         if (!signedInUser || useAccount === isAccountHolder) {
             return;
         }
+        setServerError("");
         setIsAccountHolder(useAccount);
         setServerFieldErrors((previous)=> previous.filter((error) => error.passengerNumber !== 1));
         if (useAccount && signedInUser){ //Autofill only when the user clicks Yes

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { submitPassengerInformation } from "../services/passengerApi.js";
 import "./PassengerInfo.css";
-
+import {validateField,isPassengerValid} from "../utils/passengerValidation.js"
 function getPassengerIdentityType(dateOfBirth) {
     if (typeof dateOfBirth!=="string"){
         return "Unknown";
@@ -124,28 +124,6 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
             );
         }
     }
-    function isPassengerValid(passenger){ //Validates an individual passenger's information
-        const requiredFields = ["title","Gender","FirstName","lastName","DateOfBirth","Nationality","passportNumber","PassengerExpireDate","email","phone"];
-        const allFieldsFilled= requiredFields.every( (field)=> typeof passenger[field]==="string" && passenger[field].trim()!==""); //Check that all mandatory fields are filled
-        if (!allFieldsFilled) {return false;}
-
-        const namePattern = /^[\p{L}\p{M}]+(?:[ .’'-][\p{L}\p{M}]+)*$/u;
-        const validFirstName= namePattern.test(passenger.FirstName.trim());
-        const validLastName= namePattern.test(passenger.lastName.trim());
-        const validTitle = ["Mr", "Mrs", "Ms", "Miss", "Dr"].includes(passenger.title);
-        const validGender= ["Male","Female"].includes(passenger.Gender);
-        const validNationality= namePattern.test(passenger.Nationality.trim());
-        const validEmail= /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(passenger.email.trim());
-        const phoneDigits= passenger.phone.replace(/\D/g, "");
-        const validPhone= /^\+?[\d\s()-]+$/.test(passenger.phone) && phoneDigits.length>=7 && phoneDigits.length<=15;
-        const validDateOfBirth= toDateInputValue(passenger.DateOfBirth)!=="" && getPassengerIdentityType(passenger.DateOfBirth)!=="Unknown";
-        const validPassportNumber= /^[A-Za-z0-9]{5,20}$/.test(passenger.passportNumber.trim());
-        const expiryDate= toDateInputValue(passenger.PassengerExpireDate);
-        const today = new Date();
-        const todayDate= `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-        const validPassportExpiry= expiryDate!=="" && expiryDate>=todayDate;
-        return (validTitle &&validGender &&validFirstName &&validLastName &&validNationality &&validEmail &&validPhone &&validDateOfBirth &&validPassportNumber &&validPassportExpiry);
-    }
     const accountQuestionAnswered= !signedInUser || isAccountHolder!==null;  //Check whether the account holder question has been answered
     const isFormValid= passengers.length>0 && accountQuestionAnswered && passengers.every(isPassengerValid); //Check whether every passenger has valid information
 
@@ -261,44 +239,13 @@ function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHol
         }
         return "";
     }
-    function getFieldError(fieldName) { //ensures that incomplete or invalid information doesn't trigger an error message until the user clicks Continue
-        if (!submitAttempted){ return "";}
+    function getFieldError(fieldName) {
+        if (!submitAttempted) {return "";}
         const value = (passenger[fieldName] ?? "").trim();
-        if (value === ""){ return "";}
+        if (value === "") {return "";}
         const backendError = getServerFieldError(fieldName);
-        if (backendError) { return backendError;}
-        const namePattern= /^[\p{L}\p{M}]+(?:[ .’'-][\p{L}\p{M}]+)*$/u;
-        switch (fieldName){
-            case "title": return !["Mr", "Mrs", "Ms", "Miss", "Dr"].includes(passenger.title)? "Please select a valid title.": "";
-
-            case "Gender": return !["Male", "Female"].includes(passenger.Gender)? "Please select a valid gender.": "";
-
-            case "FirstName":return !namePattern.test(value)? "Please enter a valid first name.": "";
-
-            case "lastName":return !namePattern.test(value)? "Please enter a valid last name.": "";
-
-            case "Nationality":return !namePattern.test(value)? "Please enter a valid nationality.": "";
-
-            case "DateOfBirth":return (toDateInputValue(passenger.DateOfBirth) === "" ||getPassengerIdentityType(passenger.DateOfBirth) === "Unknown")? "Please enter a valid date of birth.": "";
-
-            case "passportNumber":return !/^[A-Za-z0-9]{5,20}$/.test(value)? "Passport number is incomplete or invalid.": "";
-
-            case "PassengerExpireDate":{ const expiryDate = toDateInputValue(passenger.PassengerExpireDate);
-                if (expiryDate === ""){
-                     return "Please enter a valid passport expiry date.";
-                }
-                 return expiryDate < todayDate? "Passport has expired.": "";
-            }
-
-            case "email":return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)? "Please enter a valid email address.": "";
-
-            case "phone":{const phoneDigits = value.replace(/\D/g, "");
-                return ( !/^\+?[\d\s()-]+$/.test(passenger.phone) || phoneDigits.length < 7 || phoneDigits.length > 15 )? "Phone number is incomplete or invalid.": "";
-            }
- 
-           default:
-            return "";
-       }
+        if (backendError) {return backendError;}
+        return validateField(fieldName, passenger[fieldName]);
     }
     return (
         <section className="passenger-card">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PassengerInfoPage } from "./components/PassengerInfoPage";
-import { PaymentPage } from "./components/PaymentPage";
+import { PaymentPage } from "./components/paymentPage.jsx";
+import { mockBookingData } from "./data/mockBookingData";
 
 function App() {
     const [currentPage, setCurrentPage]= useState("passenger-info");
@@ -19,7 +20,7 @@ function App() {
     return (
         <>
             {currentPage === "passenger-info" && (<PassengerInfoPage signedInUser={signedInUser} initialPassengers={passengers} onContinue={handlePassengerContinue}/>)}
-            {currentPage === "payment" && (<PaymentPage passengers={passengers} signedInUser={signedInUser} onBack={handlePaymentBack}/>)}
+            {currentPage === "payment" && (<PaymentPage passengers={passengers} signedInUser={signedInUser} booking={mockBookingData} onBack={handlePaymentBack}/>)}
         </>
     );
 }

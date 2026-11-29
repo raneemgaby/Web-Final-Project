@@ -1,9 +1,9 @@
 export const passengers = [
   {title: "Mr",
     Gender: "Male", 
-    FirstName: "Joe", 
+    FirstName: "Joe",
     lastName: "Alex",
-    DateOfBirth: "14/03/1990", 
+    DateOfBirth: "14/03/1990",
     Nationality: "American", 
     passportNumber: "U12345", 
     PassengerExpireDate: "22/08/2031",
@@ -28,4 +28,7 @@ export const passengers = [
     passportNumber: "D24680", 
     PassengerExpireDate: "05/04/2034", 
     email: "danielKim@gmail.com",
-    phone: "+14165550198"},];
+    phone: "+14165550198"},
+  ];
+
+    

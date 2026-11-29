@@ -362,3 +362,47 @@
 .payment-pay-button:not(:disabled):hover {
     background-color: #0b214a;
 }
+
+/* Payment processing */
+.payment-card-fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+.payment-card-fieldset:disabled {
+    opacity: 0.7;
+}
+
+/* Server payment errors */
+.payment-server-error {
+    background-color: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    padding: 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Successful payment */
+.payment-success-message {
+    background-color: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #166534;
+    padding: 22px;
+    border-radius: 12px;
+    margin-top: 20px;
+    overflow-wrap: anywhere;
+}
+.payment-success-message h3 {
+    margin-top: 0;
+    font-size: 22px;
+}
+.payment-success-message p {
+    margin: 10px 0;
+}
+.payment-page button:disabled {
+    cursor: not-allowed;
+}

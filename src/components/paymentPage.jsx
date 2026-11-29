@@ -4,6 +4,7 @@ import { useState } from "react";
 import { cardNetworks } from "../data/cardNetworks.js";
 import {detectCardNetwork,formatCardNumber,formatExpiryDate,formatCVV} from "../utils/cardUtils.js";
 import { validatePaymentDetails } from "../utils/paymentValidation.js";
+import { submitPayment } from "../services/paymentApi.js";
 
 export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
 
@@ -15,6 +16,9 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
     const paymentErrors = validatePaymentDetails(cardDetails);
     const isPaymentValid = Object.values(paymentErrors).every(error => error === "");
     const [paymentMethod, setPaymentMethod] = useState("visa");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [paymentError, setPaymentError] = useState("");
+    const [paymentResult, setPaymentResult] = useState(null);
     const ticketCount = passengers.length;
     const ticketTotal = calculateTicketTotal(booking.ticketPrice,ticketCount);
     const baggageTotal = calculateBaggageTotal(booking.extraBaggageWeight,booking.baggagePricePerKg);
@@ -58,7 +62,37 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
     const { name }= event.target;
     setTouchedFields(previous=> ({...previous,[name]: true}));
     }
+    async function handlePayment() {
+        if (!isPaymentValid || isSubmitting || paymentResult) {
+            return;
+        }
 
+        if (discountActive) {
+            setPaymentError("Coin redemption is not available until account verification is connected.");
+            return;
+        }
+        setIsSubmitting(true);
+        setPaymentError("");
+
+        try {               
+            const paymentData = {bookingId: booking.id,paymentToken: "demo_payment_success",useCoins: discountActive};
+            const response = await submitPayment(paymentData);
+
+            if (!response.ok) {
+                setPaymentError(response.data.message || "Payment failed. Please try again.");
+                return;
+            }
+            setPaymentResult(response.data);
+            setCardDetails({cardNumber: "",cardHolderName: "",expiryDate: "",cvv: ""});
+            setTouchedFields({});
+
+        }catch (error) {
+            console.error("Payment request error:", error);
+            setPaymentError("Unable to connect to the payment server. Please try again.");
+        }finally {
+            setIsSubmitting(false);
+        }
+    } 
     return (
         <div className="payment-page">
 
@@ -66,7 +100,7 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
 
                 <span>Search Results and Filter</span>
 
-                <button type="button" onClick={onBack}>Flight Details & Passenger Info</button>
+                <button type="button" onClick={onBack} disabled={isSubmitting || Boolean(paymentResult)}>Flight Details & Passenger Info</button>
 
                 <span aria-current="step">Payment</span>
 
@@ -79,7 +113,7 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
             <div className="payment-container">
                 <div className="payment-header">
                     <h1>Payment</h1>
-                    <button type="button" onClick={onBack} aria-label="Return to passenger information">×</button>
+                    <button type="button" onClick={onBack} disabled={isSubmitting || Boolean(paymentResult)} aria-label="Return to passenger information">×</button>
                 </div>
 
                 <section className="payment-summary">
@@ -123,7 +157,7 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
 
                         <div className="coin-discount-actions">
                             <strong>{discountActive? "10% discount applied to this booking": canApplyDiscount? "You reached 100 coins — get 10% off this booking": `${REQUIRED_COINS - coinBalance} more coins to unlock your discount`}</strong>
-                            <button type="button" className={`coin-discount-button ${ discountActive ? "discount-applied" : "" }`}disabled={!canApplyDiscount} aria-pressed={discountActive} onClick={handleDiscountToggle}>
+                            <button type="button" className={`coin-discount-button ${ discountActive ? "discount-applied" : "" }`}disabled={!canApplyDiscount ||isSubmitting || Boolean(paymentResult)} aria-pressed={discountActive} onClick={handleDiscountToggle}>
                                 {discountActive? "Applied ✓ Remove": "Apply 10% discount"}
                             </button>
                         </div>
@@ -151,46 +185,54 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
                 <section className="payment-card-details">
                     <h2>Card details</h2>
                     <p className="payment-test-notice">Demo payment — use test card details only.</p>
-
-                    <label>
-                        Card number
-                        <input type="text" name="cardNumber" inputMode="numeric" placeholder="Enter test card number" value={cardDetails.cardNumber} onChange={handleCardChange} onBlur={handleCardBlur} maxLength={23} autoComplete="off" className={touchedFields.cardNumber && paymentErrors.cardNumber? "payment-invalid-input": ""}/>
-                        {detectedCard && (<span className="detected-card-network">{detectedCard.name} detected</span>)}
-                        {touchedFields.cardNumber && paymentErrors.cardNumber && (
-                        <span className="payment-field-error"> {paymentErrors.cardNumber}</span>)}
-                    </label>
-
-                    <label>
-                        Name on card
-                        <input type="text" name="cardHolderName" placeholder="Enter name on card" value={cardDetails.cardHolderName} onChange={handleCardChange} onBlur={handleCardBlur} autoComplete="off" className={touchedFields.cardHolderName && paymentErrors.cardHolderName? "payment-invalid-input": ""}/>
-                        {touchedFields.cardHolderName && paymentErrors.cardHolderName && (<span className="payment-field-error">{paymentErrors.cardHolderName}</span>)}
-                    </label>
-
-                    <div className="payment-card-row">
+                    <fieldset className="payment-card-fieldset" disabled={isSubmitting || Boolean(paymentResult)}>
                         <label>
-                            Expiry date
-                            <input type="text" name="expiryDate" inputMode="numeric" placeholder="MM/YY" value={cardDetails.expiryDate} onChange={handleCardChange} onBlur={handleCardBlur} maxLength={5} autoComplete="off" className={touchedFields.expiryDate && paymentErrors.expiryDate? "payment-invalid-input": ""}/>
-                            {touchedFields.expiryDate && paymentErrors.expiryDate && (<span className="payment-field-error">{paymentErrors.expiryDate}</span>)}
-
+                            Card number
+                            <input type="text" name="cardNumber" inputMode="numeric" placeholder="Enter test card number" value={cardDetails.cardNumber} onChange={handleCardChange} onBlur={handleCardBlur} maxLength={23} autoComplete="off" className={touchedFields.cardNumber && paymentErrors.cardNumber? "payment-invalid-input": ""}/>
+                            {detectedCard && (<span className="detected-card-network">{detectedCard.name} detected</span>)}
+                            {touchedFields.cardNumber && paymentErrors.cardNumber && (
+                            <span className="payment-field-error"> {paymentErrors.cardNumber}</span>)}
                         </label>
 
                         <label>
-                            CVV
-                            <input type="password" name="cvv" inputMode="numeric" placeholder={cvvLength === 4? "••••" : "•••"} value={cardDetails.cvv} onChange={handleCardChange} onBlur={handleCardBlur} maxLength={cvvLength} autoComplete="off" className={touchedFields.cvv && paymentErrors.cvv? "payment-invalid-input": ""}/>
-                            {detectedCard && (<span className="payment-input-hint">{cvvLength}-digit security code</span>)}
-                            {touchedFields.cvv && paymentErrors.cvv && (<span className="payment-field-error">{paymentErrors.cvv}</span>)}
-
+                            Name on card
+                            <input type="text" name="cardHolderName" placeholder="Enter name on card" value={cardDetails.cardHolderName} onChange={handleCardChange} onBlur={handleCardBlur} autoComplete="off" className={touchedFields.cardHolderName && paymentErrors.cardHolderName? "payment-invalid-input": ""}/>
+                            {touchedFields.cardHolderName && paymentErrors.cardHolderName && (<span className="payment-field-error">{paymentErrors.cardHolderName}</span>)}
                         </label>
+
+                        <div className="payment-card-row">
+                            <label>
+                                Expiry date
+                                <input type="text" name="expiryDate" inputMode="numeric" placeholder="MM/YY" value={cardDetails.expiryDate} onChange={handleCardChange} onBlur={handleCardBlur} maxLength={5} autoComplete="off" className={touchedFields.expiryDate && paymentErrors.expiryDate? "payment-invalid-input": ""}/>
+                                {touchedFields.expiryDate && paymentErrors.expiryDate && (<span className="payment-field-error">{paymentErrors.expiryDate}</span>)}
+                            </label>
+
+                            <label>
+                                CVV
+                                <input type="password" name="cvv" inputMode="numeric" placeholder={cvvLength === 4? "••••" : "•••"} value={cardDetails.cvv} onChange={handleCardChange} onBlur={handleCardBlur} maxLength={cvvLength} autoComplete="off" className={touchedFields.cvv && paymentErrors.cvv? "payment-invalid-input": ""}/>
+                                {detectedCard && (<span className="payment-input-hint">{cvvLength}-digit security code</span>)}
+                                {touchedFields.cvv && paymentErrors.cvv && (<span className="payment-field-error">{paymentErrors.cvv}</span>)}
+                            </label>
+                        </div>
+                    </fieldset>
+                </section>
+                
+                {paymentError && (<div className="payment-server-error" role="alert">{paymentError}</div>)}
+
+                <button type="button" className="payment-pay-button" disabled={!isPaymentValid ||isSubmitting ||Boolean(paymentResult)} onClick={handlePayment}> {isSubmitting?"Processing payment...": paymentResult? "Payment completed ✓": `Pay ${formatPrice(finalPayment, booking.currency)}`}</button>
+                
+                {paymentResult && (
+                    <div className="payment-success-message" role="status">
+                        <h3>Payment successful!</h3>
+                        <p>Your demo payment has been completed.</p>
+                        <p><strong>Booking ID: </strong>{paymentResult.bookingId}</p>
+                        <p><strong>Payment ID: </strong>{paymentResult.paymentId}</p>
+                        <p><strong>Amount paid: </strong>{formatPrice(paymentResult.amount,paymentResult.currency)}</p>
 
                     </div>
+                )}
 
-                </section>
-
-                <button type="button" className="payment-pay-button" disabled={!isPaymentValid}>
-                    Pay {formatPrice(finalPayment, booking.currency)}
-                </button>
-
-                <button type="button" onClick={onBack}> Back to Passenger Information</button>
+                <button type="button" onClick={onBack} disabled={isSubmitting || Boolean(paymentResult)}> Back to Passenger Information</button>
 
             </div>
         </div>

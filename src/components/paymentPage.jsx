@@ -2,7 +2,7 @@ import "./payment.css";
 import {calculateTicketTotal,calculateBaggageTotal,calculateBookingTotal,formatPrice,calculateEarnedCoins,calculateCoinDiscount,calculateFinalPayment,REQUIRED_COINS} from "../utils/paymentCalculations.js";
 import { useState } from "react";
 import { cardNetworks } from "../data/cardNetworks.js";
-import { detectCardNetwork } from "../utils/cardUtils.js";
+import {detectCardNetwork,formatCardNumber,formatExpiryDate,formatCVV} from "../utils/cardUtils.js";
 
 export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
 
@@ -31,10 +31,26 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
         }
         setIsDiscountApplied(previous => !previous);
     }
+
     function handleCardChange(event) {
         const { name, value } = event.target;
-        setCardDetails(previous => ({...previous,[name]: value}));
-    }
+        setCardDetails(previous => {
+            if (name === "cardNumber") {
+                const formattedNumber = formatCardNumber(value);
+                const network = detectCardNetwork(formattedNumber);
+                const securityCodeLength = network?.cvvLength ?? 4;
+                return {...previous,cardNumber: formattedNumber,cvv: formatCVV(previous.cvv,securityCodeLength)};
+        }
+
+        if (name === "expiryDate") {
+            return {...previous,expiryDate: formatExpiryDate(value)};
+        }
+        if (name === "cvv") {
+            return {...previous,cvv: formatCVV(value, cvvLength)};
+        }
+        return {...previous,[name]: value};
+    });
+}
 
     return (
         <div className="payment-page">
@@ -142,12 +158,13 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
                     <div className="payment-card-row">
                         <label>
                             Expiry date
-                            <input type="text" name="expiryDate" inputMode="numeric" placeholder="MM / YY" value={cardDetails.expiryDate} onChange={handleCardChange} maxLength={7} autoComplete="off"/>
+                            <input type="text" name="expiryDate" inputMode="numeric" placeholder="MM/YY" value={cardDetails.expiryDate} onChange={handleCardChange} maxLength={5} autoComplete="off"/>
                         </label>
 
                         <label>
                             CVV
-                            <input type="password" name="cvv" inputMode="numeric" placeholder="•••" value={cardDetails.cvv} onChange={handleCardChange} maxLength={4} autoComplete="off"/>
+                            <input type="password" name="cvv" inputMode="numeric"  placeholder={cvvLength===4? "••••" :"•••"} value={cardDetails.cvv} onChange={handleCardChange} maxLength={cvvLength} autoComplete="off"/>
+                            {detectedCard && (<span className="payment-input-hint"> {cvvLength}-digit security code</span>)}
                         </label>
 
                     </div>

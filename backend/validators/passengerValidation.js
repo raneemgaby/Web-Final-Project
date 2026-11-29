@@ -57,7 +57,7 @@ export function validatePassengerValues(passenger) {
     if (!namePattern.test(passenger.lastName.trim())) {
         invalidFields.push("lastName");
     }
-    if (!nationalities.test(passenger.Nationality.trim())) {
+    if (!nationalities.includes(passenger.Nationality.trim())) {
         invalidFields.push("Nationality");
     }
     if (!emailPattern.test(passenger.email.trim())) {

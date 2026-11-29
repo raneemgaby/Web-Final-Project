@@ -227,9 +227,7 @@ function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHol
     const today = new Date();
     const todayDate=`${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     
-    function handleBlur(fieldName){ //records when the user leaves an input field
-    setTouchedFields((previous)=>( {...previous,[fieldName]:true} ));
-    }
+    
     function isFieldEmpty(fieldName){ //checks whether a required field is emptya fter the user attempts to continue
     return (submitAttempted && !(passenger[fieldName] ?? "").trim())
     }
@@ -265,7 +263,7 @@ function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHol
             )}
             <label>
                 Title
-                <select name="title" value={passenger.title ?? ""} onChange={handleChange} onBlur={()=> handleBlur("title")} className={isFieldEmpty("title") || getFieldError("title")? "invalid-input": ""}required>
+                <select name="title" value={passenger.title ?? ""} onChange={handleChange} className={isFieldEmpty("title") || getFieldError("title")? "invalid-input": ""}required>
                     <option value="">Select title</option>
                     <option value="Mr">Mr</option>
                     <option value="Mrs">Mrs</option>
@@ -279,7 +277,7 @@ function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHol
 
             <label>
                 Gender
-                <select name="Gender" value={passenger.Gender ?? ""} onChange={handleChange} onBlur={()=> handleBlur("Gender")} className={isFieldEmpty("Gender") || getFieldError("Gender")? "invalid-input": ""}required>
+                <select name="Gender" value={passenger.Gender ?? ""} onChange={handleChange} className={isFieldEmpty("Gender") || getFieldError("Gender")? "invalid-input": ""}required>
                     <option value="">Select gender</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -290,20 +288,20 @@ function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHol
 
             <label>
                 First name
-                <input name="FirstName" value={passenger.FirstName ?? ""} onChange={handleChange} onBlur={()=>handleBlur("FirstName")} className={isFieldEmpty("FirstName") || getFieldError("FirstName")?  "invalid-input": ""}required/>
+                <input name="FirstName" value={passenger.FirstName ?? ""} onChange={handleChange} className={isFieldEmpty("FirstName") || getFieldError("FirstName")?  "invalid-input": ""}required/>
                 {isFieldEmpty("FirstName") && (<span className="field-error">First name is required.</span>)}
                 {getFieldError("FirstName") && (<span className="field-error">{getFieldError("FirstName")}</span>)}
             </label>
 
             <label>
                 Last name
-                <input name="lastName" value={passenger.lastName ?? ""} onChange={handleChange} onBlur={()=> handleBlur("lastName")} className={isFieldEmpty("lastName") || getFieldError("lastName")? "invalid-input": ""}required/>
+                <input name="lastName" value={passenger.lastName ?? ""} onChange={handleChange} className={isFieldEmpty("lastName") || getFieldError("lastName")? "invalid-input": ""}required/>
                 {isFieldEmpty("lastName") && (<span className="field-error">Last name is required.</span>)}
                 {getFieldError("lastName") && (<span className="field-error">{getFieldError("lastName")}</span>)}
             </label>
 
             <label>Date of birth
-                <input type="date" value={toDateInputValue(passenger.DateOfBirth)} max={todayDate} onChange={(event)=> handleCalendarChange("DateOfBirth", event)} onBlur={() => handleBlur("DateOfBirth")} className={isFieldEmpty("DateOfBirth") || getFieldError("DateOfBirth")? "invalid-input": ""}required/>
+                <input type="date" value={toDateInputValue(passenger.DateOfBirth)} max={todayDate} onChange={(event)=> handleCalendarChange("DateOfBirth", event)} className={isFieldEmpty("DateOfBirth") || getFieldError("DateOfBirth")? "invalid-input": ""}required/>
                 {isFieldEmpty("DateOfBirth") && (<span className="field-error">Date of birth is required.</span>)}
                 {getFieldError("DateOfBirth") && (<span className="field-error">{getFieldError("DateOfBirth")}</span>)}
             </label>
@@ -319,28 +317,28 @@ function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHol
 
             <label>
                 Passport number
-                <input name="passportNumber" value={passenger.passportNumber ?? ""} onChange={handleChange} onBlur={()=>handleBlur("passportNumber")} className={isFieldEmpty("passportNumber")||getFieldError("passportNumber")? "invalid-input": ""}minLength={5} maxLength={20}required/>
+                <input name="passportNumber" value={passenger.passportNumber ?? ""} onChange={handleChange} className={isFieldEmpty("passportNumber")||getFieldError("passportNumber")? "invalid-input": ""}minLength={5} maxLength={20}required/>
                 {isFieldEmpty("passportNumber") && (<span className="field-error">Passport number is required.</span>)}
                 {getFieldError("passportNumber") && (<span className="field-error">{getFieldError("passportNumber")}</span>)}
             </label>
 
             <label>
                 Passport expiry date
-                <input type="date" value={toDateInputValue(passenger.PassengerExpireDate)} min={todayDate} onChange={(event) =>handleCalendarChange("PassengerExpireDate",event)} onBlur={() => handleBlur("PassengerExpireDate")} className={isFieldEmpty("PassengerExpireDate")||getFieldError("PassengerExpireDate")? "invalid-input": ""}required/>
+                <input type="date" value={toDateInputValue(passenger.PassengerExpireDate)} min={todayDate} onChange={(event) =>handleCalendarChange("PassengerExpireDate",event)} className={isFieldEmpty("PassengerExpireDate")||getFieldError("PassengerExpireDate")? "invalid-input": ""}required/>
                 {isFieldEmpty("PassengerExpireDate") && (<span className="field-error">Passport expiry date is required.</span>)}
                 {getFieldError("PassengerExpireDate") && (<span className="field-error">{getFieldError("PassengerExpireDate")}</span>)}
             </label>
 
             <label>
                 Email
-                <input type="email" name="email" value={passenger.email ?? ""} onChange={handleChange}  onBlur={() => handleBlur("email")} className={isFieldEmpty("email")||getFieldError("email")? "invalid-input": ""}required/>
+                <input type="email" name="email" value={passenger.email ?? ""} onChange={handleChange} className={isFieldEmpty("email")||getFieldError("email")? "invalid-input": ""}required/>
                 {isFieldEmpty("email") && (<span className="field-error">Email is required.</span>)}
                 {getFieldError("email") && (<span className="field-error">{getFieldError("email")}</span>)}
             </label>
 
             <label>
                 Phone number
-                <input type="tel" name="phone" value={passenger.phone ?? ""} onChange={handleChange} onBlur={() => handleBlur("phone")} className={isFieldEmpty("phone")||getFieldError("phone")? "invalid-input": ""}required/>
+                <input type="tel" name="phone" value={passenger.phone ?? ""} onChange={handleChange} className={isFieldEmpty("phone")||getFieldError("phone")? "invalid-input": ""}required/>
                 {isFieldEmpty("phone") && (<span className="field-error">Phone number is required.</span>)}
                 {getFieldError("phone") && (<span className="field-error">{getFieldError("phone")}</span>)}
             </label>

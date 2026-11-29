@@ -1,3 +1,5 @@
+import { nationalities } from "../../shared/nationalities.js";
+
 const requiredFields=["title",
     "Gender",
     "FirstName",
@@ -23,7 +25,7 @@ export function validateRequiredFields(passenger){
 const allowedTitles = ["Mr","Mrs","Ms","Miss","Dr"];
 const allowedGenders = ["Male","Female"];
 const namePattern = /^[\p{L}\p{M}]+(?:[ .’'-][\p{L}\p{M}]+)*$/u;
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailPattern = /^[A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
 const phonePattern = /^\+?[\d\s()-]+$/;
 const passportPattern = /^[A-Za-z0-9]{5,20}$/;
 
@@ -55,7 +57,7 @@ export function validatePassengerValues(passenger) {
     if (!namePattern.test(passenger.lastName.trim())) {
         invalidFields.push("lastName");
     }
-    if (!namePattern.test(passenger.Nationality.trim())) {
+    if (!nationalities.test(passenger.Nationality.trim())) {
         invalidFields.push("Nationality");
     }
     if (!emailPattern.test(passenger.email.trim())) {

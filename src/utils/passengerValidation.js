@@ -1,10 +1,12 @@
+import { nationalities } from "../../shared/nationalities.js";
+
 export const requiredFields = ["title","Gender","FirstName","lastName","DateOfBirth","Nationality","passportNumber","PassengerExpireDate","email","phone"];
 
 const allowedTitles = ["Mr", "Mrs", "Ms", "Miss", "Dr"];
 const allowedGenders = ["Male", "Female"];
 
 const namePattern = /^[\p{L}\p{M}]+(?:[ .’'-][\p{L}\p{M}]+)*$/u;
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailPattern = /^[A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
 const phonePattern = /^\+?[\d\s()-]+$/;
 const passportPattern = /^[A-Za-z0-9]{5,20}$/;
 
@@ -44,7 +46,7 @@ export function validateField(fieldName, rawValue) {
             return !namePattern.test(value)? "Please enter a valid last name." : "";
 
         case "Nationality":
-            return !namePattern.test(value)? "Please enter a valid nationality." : "";
+            return !nationalities.includes(value)? "Please select a valid nationality." : "";
 
         case "DateOfBirth": 
         {const birthDate = parseValidDate(value);

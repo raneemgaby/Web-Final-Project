@@ -2,6 +2,7 @@ import { useState } from "react";
 import { submitPassengerInformation } from "../services/passengerApi.js";
 import "./PassengerInfo.css";
 import {validateField,isPassengerValid} from "../utils/passengerValidation.js"
+import { nationalities } from "../../shared/nationalities.js";
 function getPassengerIdentityType(dateOfBirth) {
     if (typeof dateOfBirth!=="string"){
         return "Unknown";
@@ -306,8 +307,10 @@ function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHol
             </label>
 
             <label>
-                Nationality
-                <input name="Nationality" value={passenger.Nationality ?? ""} onChange={handleChange} onBlur={() => handleBlur("Nationality")} className={isFieldEmpty("Nationality")||getFieldError("Nationality")? "invalid-input": ""}required/>
+                <select name="Nationality" value={passenger.Nationality ?? ""} onChange={handleChange} className={isFieldEmpty("Nationality") ||getFieldError("Nationality")? "invalid-input": ""}required>
+                <option value="">Select nationality</option>
+                {nationalities.map((nationality)=> ( <option key={nationality} value={nationality}>{nationality}</option>))}
+                </select>
                 {isFieldEmpty("Nationality") && (<span className="field-error">Nationality is required.</span>)}
                 {getFieldError("Nationality") && (<span className="field-error">{getFieldError("Nationality")}</span>)}
             </label>

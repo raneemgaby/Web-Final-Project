@@ -3,13 +3,17 @@ import {calculateTicketTotal,calculateBaggageTotal,calculateBookingTotal,formatP
 import { useState } from "react";
 import { cardNetworks } from "../data/cardNetworks.js";
 import {detectCardNetwork,formatCardNumber,formatExpiryDate,formatCVV} from "../utils/cardUtils.js";
+import { validatePaymentDetails } from "../utils/paymentValidation.js";
 
 export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
 
     const [isDiscountApplied, setIsDiscountApplied] = useState(false);
     const [cardDetails, setCardDetails] = useState({cardNumber: "",cardHolderName: "",expiryDate: "",cvv: ""});
+    const [touchedFields, setTouchedFields] = useState({});
     const detectedCard = detectCardNetwork(cardDetails.cardNumber);
     const cvvLength = detectedCard?.cvvLength ?? 4;
+    const paymentErrors = validatePaymentDetails(cardDetails);
+    const isPaymentValid = Object.values(paymentErrors).every(error => error === "");
     const [paymentMethod, setPaymentMethod] = useState("visa");
     const ticketCount = passengers.length;
     const ticketTotal = calculateTicketTotal(booking.ticketPrice,ticketCount);
@@ -48,9 +52,12 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
         if (name === "cvv") {
             return {...previous,cvv: formatCVV(value, cvvLength)};
         }
-        return {...previous,[name]: value};
-    });
-}
+        return {...previous,[name]: value};});
+    }
+    function handleCardBlur(event) {
+    const { name }= event.target;
+    setTouchedFields(previous=> ({...previous,[name]: true}));
+    }
 
     return (
         <div className="payment-page">
@@ -144,33 +151,42 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
                 <section className="payment-card-details">
                     <h2>Card details</h2>
                     <p className="payment-test-notice">Demo payment — use test card details only.</p>
+
                     <label>
                         Card number
-                        <input type="text" name="cardNumber" inputMode="numeric" placeholder="enter test card number" value={cardDetails.cardNumber} onChange={handleCardChange} maxLength={23} autoComplete="off"/>
+                        <input type="text" name="cardNumber" inputMode="numeric" placeholder="Enter test card number" value={cardDetails.cardNumber} onChange={handleCardChange} onBlur={handleCardBlur} maxLength={23} autoComplete="off" className={touchedFields.cardNumber && paymentErrors.cardNumber? "payment-invalid-input": ""}/>
                         {detectedCard && (<span className="detected-card-network">{detectedCard.name} detected</span>)}
+                        {touchedFields.cardNumber && paymentErrors.cardNumber && (
+                        <span className="payment-field-error"> {paymentErrors.cardNumber}</span>)}
                     </label>
 
                     <label>
                         Name on card
-                        <input type="text" name="cardHolderName" placeholder="Enter name on card" value={cardDetails.cardHolderName} onChange={handleCardChange} autoComplete="off"/>
+                        <input type="text" name="cardHolderName" placeholder="Enter name on card" value={cardDetails.cardHolderName} onChange={handleCardChange} onBlur={handleCardBlur} autoComplete="off" className={touchedFields.cardHolderName && paymentErrors.cardHolderName? "payment-invalid-input": ""}/>
+                        {touchedFields.cardHolderName && paymentErrors.cardHolderName && (<span className="payment-field-error">{paymentErrors.cardHolderName}</span>)}
                     </label>
 
                     <div className="payment-card-row">
                         <label>
                             Expiry date
-                            <input type="text" name="expiryDate" inputMode="numeric" placeholder="MM/YY" value={cardDetails.expiryDate} onChange={handleCardChange} maxLength={5} autoComplete="off"/>
+                            <input type="text" name="expiryDate" inputMode="numeric" placeholder="MM/YY" value={cardDetails.expiryDate} onChange={handleCardChange} onBlur={handleCardBlur} maxLength={5} autoComplete="off" className={touchedFields.expiryDate && paymentErrors.expiryDate? "payment-invalid-input": ""}/>
+                            {touchedFields.expiryDate && paymentErrors.expiryDate && (<span className="payment-field-error">{paymentErrors.expiryDate}</span>)}
+
                         </label>
 
                         <label>
                             CVV
-                            <input type="password" name="cvv" inputMode="numeric"  placeholder={cvvLength===4? "••••" :"•••"} value={cardDetails.cvv} onChange={handleCardChange} maxLength={cvvLength} autoComplete="off"/>
-                            {detectedCard && (<span className="payment-input-hint"> {cvvLength}-digit security code</span>)}
+                            <input type="password" name="cvv" inputMode="numeric" placeholder={cvvLength === 4? "••••" : "•••"} value={cardDetails.cvv} onChange={handleCardChange} onBlur={handleCardBlur} maxLength={cvvLength} autoComplete="off" className={touchedFields.cvv && paymentErrors.cvv? "payment-invalid-input": ""}/>
+                            {detectedCard && (<span className="payment-input-hint">{cvvLength}-digit security code</span>)}
+                            {touchedFields.cvv && paymentErrors.cvv && (<span className="payment-field-error">{paymentErrors.cvv}</span>)}
+
                         </label>
 
                     </div>
+
                 </section>
 
-                <button type="button" className="payment-pay-button" disabled>
+                <button type="button" className="payment-pay-button" disabled={!isPaymentValid}>
                     Pay {formatPrice(finalPayment, booking.currency)}
                 </button>
 

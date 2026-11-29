@@ -288,7 +288,6 @@
 .payment-methods {
     margin-bottom: 28px;
 }
-
 .payment-methods h2 {
     font-size: 23px;
     margin-bottom: 18px;
@@ -342,4 +341,24 @@
     font-size: 12px;
     font-weight: normal;
     color: #64748b;
+}
+
+/* Payment validation errors */
+.payment-field-error {
+    display: block;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.4;
+}
+.payment-card-details input.payment-invalid-input {
+    border: 1px solid #dc2626;
+    background-color: #fffafa;
+}
+.payment-card-details input.payment-invalid-input:focus {
+    outline: 2px solid #dc2626;
+    border-color: #dc2626;
+}
+.payment-pay-button:not(:disabled):hover {
+    background-color: #0b214a;
 }

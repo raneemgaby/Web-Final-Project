@@ -3,6 +3,7 @@ import {mockBookings,demoPaymentTokens} from "../data/mockPaymentData.js";
 import {findAccountById} from "../data/mockAccounts.js";
 import {validatePaymentRequest} from "../validators/paymentValidation.js";
 import {canRedeemCoins,calculateCoinDiscount,calculateEarnedCoins,calculateRedeemedCoins,calculateUpdatedCoinBalance} from "../services/coinService.js";
+import { findPaymentByBookingId, saveCompletedPayment } from "../data/paymentStore.js";
 
 export function processPayment(req, res) {
     const errors = validatePaymentRequest(req.body);
@@ -12,9 +13,14 @@ export function processPayment(req, res) {
     }
 
     const {bookingId,paymentToken,useCoins,accountId}= req.body;
+    const existingPayment = findPaymentByBookingId(bookingId);
+
+    if (existingPayment) {
+    return res.status(409).json({ message: "This booking has already been paid.", status: "failed" });
+    }
+
     const booking = mockBookings.find(booking=> booking.id === bookingId);
     const account = accountId? findAccountById(accountId): null;
-
     if (useCoins && (!account || !canRedeemCoins(account.coinBalance))) {
         return res.status(403).json({message: "Insufficient coins to redeem the discount"});
     }
@@ -41,5 +47,7 @@ export function processPayment(req, res) {
         account.coinBalance = updatedCoinBalance;
     }
 
-    return res.status(200).json({message:"Demo payment successful",status:"success",paymentId,bookingId,originalAmount:totalPayment,discountAmount,amount:finalPayment,currency:booking.currency,earnedCoins,redeemedCoins,updatedCoinBalance});
+    const completedPayment = { message: "Demo payment successful", status: "success", paymentId, bookingId, originalAmount: totalPayment, discountAmount, amount: finalPayment, currency: booking.currency, earnedCoins, redeemedCoins, updatedCoinBalance };
+    saveCompletedPayment(completedPayment);
+    return res.status(200).json(completedPayment);
 }

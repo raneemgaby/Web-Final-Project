@@ -6,6 +6,8 @@ import paymentRoutes from "./routes/paymentRoutes.js";
 import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
 import corsMiddleware from "./middleware/corsMiddleware.js";
 
+import accountRoutes from "./routes/accountRoutes.js";
+
 const app=express(); //create the web framework app
 const PORT=3000; //define the server's port
 app.use(corsMiddleware);
@@ -13,6 +15,7 @@ app.use(express.json()); //JSON middleware to allow express to parse the incomin
 
 app.use("/api/passengers", passengerRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/accounts", accountRoutes);
 
 app.get("/",(req,res)=>{ //handling http endpoints
     res.send("Cloud Airlines backend is running!");

@@ -6,7 +6,7 @@ import {detectCardNetwork,formatCardNumber,formatExpiryDate,formatCVV} from "../
 import { validatePaymentDetails } from "../utils/paymentValidation.js";
 import { submitPayment } from "../services/paymentApi.js";
 
-export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
+export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPaymentSuccess}){
 
     const [isDiscountApplied, setIsDiscountApplied] = useState(false);
     const [cardDetails, setCardDetails] = useState({cardNumber: "",cardHolderName: "",expiryDate: "",cvv: ""});
@@ -24,12 +24,14 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
     const baggageTotal = calculateBaggageTotal(booking.extraBaggageWeight,booking.baggagePricePerKg);
     const totalPayment = calculateBookingTotal(ticketTotal,baggageTotal);
 
-    const coinBalance = signedInUser?.coins ?? 0;
+    const coinBalance = signedInUser?.coinBalance ?? 0;
     const canApplyDiscount =Boolean(signedInUser) && coinBalance >= REQUIRED_COINS;
     const discountActive = canApplyDiscount && isDiscountApplied;
     const earnedCoins = signedInUser? calculateEarnedCoins(ticketCount): 0;
     const discountAmount = discountActive? calculateCoinDiscount(totalPayment): 0;
     const finalPayment = calculateFinalPayment(totalPayment,discountAmount);
+    const displayedPayment = paymentResult ? paymentResult.amount : finalPayment;
+    const displayedDiscount = paymentResult ? paymentResult.discountAmount : discountAmount;
     const remainingCoins = discountActive? coinBalance - REQUIRED_COINS: coinBalance;
     const coinProgress = Math.max(0,Math.min((remainingCoins / REQUIRED_COINS) * 100, 100));
 
@@ -66,33 +68,30 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
         if (!isPaymentValid || isSubmitting || paymentResult) {
             return;
         }
-
-        if (discountActive) {
-            setPaymentError("Coin redemption is not available until account verification is connected.");
-            return;
-        }
         setIsSubmitting(true);
         setPaymentError("");
 
-        try {               
-            const paymentData = {bookingId: booking.id,paymentToken: "demo_payment_success",useCoins: discountActive};
+        try {
+            const paymentData = { bookingId: booking.id, paymentToken: "demo_payment_success", useCoins:discountActive, accountId: signedInUser?.id ?? null };
             const response = await submitPayment(paymentData);
-
             if (!response.ok) {
-                setPaymentError(response.data.message || "Payment failed. Please try again.");
+                setPaymentError( response.data.message || "Payment failed. Please try again." );
                 return;
             }
+
             setPaymentResult(response.data);
-            setCardDetails({cardNumber: "",cardHolderName: "",expiryDate: "",cvv: ""});
+            setIsDiscountApplied(false);
+            onPaymentSuccess?.(response.data);
+            setCardDetails({ cardNumber: "", cardHolderName: "", expiryDate: "", cvv: "" });
             setTouchedFields({});
 
         }catch (error) {
             console.error("Payment request error:", error);
-            setPaymentError("Unable to connect to the payment server. Please try again.");
+            setPaymentError( "Unable to connect to the payment server. Please try again." );
         }finally {
             setIsSubmitting(false);
         }
-    } 
+    }
     return (
         <div className="payment-page">
 
@@ -128,16 +127,16 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
                         </div>
                     )}
 
-                    {discountActive && (
+                    {displayedDiscount > 0 && (
                         <div className="payment-summary-row">
                             <span>10% coin discount</span>
-                            <strong>-{formatPrice(discountAmount, booking.currency)}</strong>
+                            <strong>-{formatPrice(displayedDiscount, booking.currency)}</strong>
                         </div>
                     )}
 
                     <div className="payment-summary-row payment-total">
                         <strong>Total</strong>
-                        <strong>{formatPrice(finalPayment, booking.currency)}</strong>
+                        <strong>{formatPrice(displayedPayment, booking.currency)}</strong>
                     </div>
 
                 </section>
@@ -228,7 +227,14 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack}){
                         <p><strong>Booking ID: </strong>{paymentResult.bookingId}</p>
                         <p><strong>Payment ID: </strong>{paymentResult.paymentId}</p>
                         <p><strong>Amount paid: </strong>{formatPrice(paymentResult.amount,paymentResult.currency)}</p>
-
+                        {paymentResult.updatedCoinBalance !== null && (
+                            <div className="payment-coin-result">
+                                <h4>Cloud Coins</h4>
+                                {paymentResult.redeemedCoins > 0 && ( <p> Coins redeemed: <strong className="payment-coins-redeemed"> {" "}-{paymentResult.redeemedCoins} </strong> </p> )}
+                                <p> Coins earned: <strong className="payment-coins-earned"> {" "}+{paymentResult.earnedCoins} </strong> </p>
+                                <p> Updated balance: <strong className="payment-coins-balance"> {" "}{paymentResult.updatedCoinBalance} Coins </strong> </p>
+                            </div>
+    )}
                     </div>
                 )}
 

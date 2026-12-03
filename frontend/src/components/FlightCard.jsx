@@ -1,5 +1,7 @@
+import { useState } from "react";
 import TicketOption from "./TicketOption";
 function FlightCard({ flight }) {
+  const [selectedClass, setSelectedClass] = useState("economy");
   const allTicketClasses = [
   { key: "economy", label: "Economy" },
   { key: "comfort", label: "Comfort" },
@@ -51,6 +53,8 @@ function FlightCard({ flight }) {
               flightClass={ticket.label}
               formattedPrice={`$${option.price}`}
               seats={option.seats}
+              selected={selectedClass === ticket.key}
+              onSelect={() => setSelectedClass(ticket.key)}
             />
           );
         })}

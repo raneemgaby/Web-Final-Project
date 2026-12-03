@@ -1,6 +1,8 @@
-function TicketOption({ flightClass,formattedPrice,seats }) {
+function TicketOption({ flightClass,formattedPrice,seats,selected,onSelect }) {
   return (
-    <div className="ticket-option">
+    <div
+      className={`ticket-option ${selected ? "selected" : ""}`}
+      onClick={onSelect}>
       <h4>{flightClass}</h4>
        <p className="ticket-price">
         {formattedPrice}
@@ -9,6 +11,11 @@ function TicketOption({ flightClass,formattedPrice,seats }) {
       <p className="ticket-seats">
         {seats} seats left
       </p>
+      {selected && (
+        <span className="selected-label">
+          Selected
+        </span>
+      )}
 
 
     </div>

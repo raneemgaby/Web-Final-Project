@@ -60,6 +60,15 @@ function FlightCard({ flight }) {
         })}
 
       </div>
+      <button
+        className="select-flight-button"
+        onClick={() => {
+          console.log("Selected flight:", flight.id);
+          console.log("Selected class:", selectedClass);
+        }}
+      >
+        Select Flight
+      </button>
     </div>
   );
 }

@@ -55,13 +55,13 @@ export function BookingNavigation({ activePage, onBack, onConfirmationContinue, 
     return (
         <nav className="booking-navigation" aria-label="Booking navigation" >
             {pages.map((page, index) => {
-                const isActive = page.id === activePage; //Identifies the current step
-                const isCompleted = index < activeIndex; //Identifies previous steps
+                const isActive = page.id === activePage; {/*Identifies the current step*/}
+                const isCompleted = index < activeIndex; {/*Identifies previous steps*/}
                 const action = getPageAction(page.id);
 
                 return (
                     <button key={page.id} ref={isActive ? activeStepRef : null} type="button" className={`booking-step ${ isActive ? "active" : isCompleted ? "completed" : "upcoming" }`} aria-current={ isActive ? "step" : undefined } disabled={isActive || !action} onClick={action} >
-                        <span className="booking-step-number"> {isCompleted ? "✓" : index + 1} </span> //Displays step numbers
+                        <span className="booking-step-number"> {isCompleted ? "✓" : index + 1} </span> {/*Displays step numbers*/}
                         <span className="booking-step-label"> {page.label} </span>
                     </button>
                 );

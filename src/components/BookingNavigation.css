@@ -14,11 +14,11 @@
     box-sizing: border-box;
 
     font-family: Arial, sans-serif;
-
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-width: none;
 }
-
+.booking-navigation::-webkit-scrollbar {
+    display: none;
+}
 /* Individual navigation step */
 .booking-step {
     flex: 1 0 auto;

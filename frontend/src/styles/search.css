@@ -114,6 +114,17 @@
   font-size: 13px;
   color: var(--text);
   margin-bottom: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.ticket-option:hover {
+  border-color: var(--secondary);
+  background: #F6FAFE;
+}
+
+.ticket-option.selected {
+  border: 2px solid var(--primary);
+  background: #EDF6FD;
 }
 .ticket-price {
   font-size: 21px;
@@ -125,4 +136,11 @@
 .ticket-seats {
   font-size: 11px;
   color: var(--muted);
+}
+.selected-label {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 10px;
+  color: var(--primary);
+  font-weight: 700;
 }

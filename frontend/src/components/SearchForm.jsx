@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function SearchForm({ searchData,onSearch }) {
+function SearchForm({ searchData,onSearch,onClear }) {
 
   const [formData, setFormData] = useState({
     ...searchData
@@ -33,6 +33,18 @@ function SearchForm({ searchData,onSearch }) {
     to: formData.to.trim()
     });
   }
+  function handleClear() {
+  setFormData({
+    from: "",
+    to: "",
+    departureDate: "",
+    returnDate: "",
+    adults: 1,
+    children: 0
+  });
+
+  onClear();
+}
 
   return (
     <form
@@ -145,6 +157,13 @@ function SearchForm({ searchData,onSearch }) {
           className="search-submit-button"
         >
           Search Flights
+        </button>
+        <button
+          type="button"
+          className="search-clear-button"
+          onClick={handleClear}
+        >
+          Clear All
         </button>
       </div>
 

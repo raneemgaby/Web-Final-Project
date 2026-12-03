@@ -27,9 +27,16 @@ const hasInitialSearch = Boolean(
 
 const [searchData, setSearchData] = useState(initialSearch);
 const [isEditing, setIsEditing] = useState(!hasInitialSearch);
+const [hasSearched, setHasSearched] = useState(hasInitialSearch);
 function handleSearch(data) {
   setSearchData(data);
   setIsEditing(false);
+  setHasSearched(true);
+}
+function handleClearSearch() {
+  setSearchData({ ...emptySearch });
+  setHasSearched(false);
+  setIsEditing(true);
 }
 const filteredFlights = flights.filter((flight) => {
 
@@ -56,6 +63,7 @@ const filteredFlights = flights.filter((flight) => {
         <SearchForm 
           searchData={searchData} 
           onSearch={handleSearch}
+          onClear={handleClearSearch}
         />
         ) : (
           <div className="search-summary-section">
@@ -77,12 +85,22 @@ const filteredFlights = flights.filter((flight) => {
               >
                 Edit Search
               </button>
+              <button
+                type="button"
+                className="search-clear-button"
+                onClick={handleClearSearch}
+              >
+                Clear All
+              </button>
 
             </div>
 
           </div>
 
         )}
+         {hasSearched ? (
+
+          <>
          <div className="flight-list">
           {filteredFlights.length > 0 ? (
 
@@ -102,6 +120,17 @@ const filteredFlights = flights.filter((flight) => {
           )}
 
         </div>
+      </>  
+       ) : (
+
+          <div className="search-empty-state">
+            <h2>Find your next flight</h2>
+            <p>
+              Enter your travel details to find available flights.
+            </p>
+          </div>
+
+        )}
       </div>
 
     </div>

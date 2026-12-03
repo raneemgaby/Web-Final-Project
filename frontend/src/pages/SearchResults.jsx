@@ -19,10 +19,17 @@ const initialSearch = {
   ...emptySearch,
   ...location.state
 };
+const hasInitialSearch = Boolean(
+  initialSearch.from &&
+  initialSearch.to &&
+  initialSearch.departureDate
+);
 
 const [searchData, setSearchData] = useState(initialSearch);
+const [isEditing, setIsEditing] = useState(!hasInitialSearch);
 function handleSearch(data) {
   setSearchData(data);
+  setIsEditing(false);
 }
 const filteredFlights = flights.filter((flight) => {
 
@@ -45,13 +52,13 @@ const filteredFlights = flights.filter((flight) => {
     <div className="search-page">
       <div className="search-container">
         <h1>Available Flights</h1>
+        {isEditing ? (
         <SearchForm 
           searchData={searchData} 
           onSearch={handleSearch}
         />
-        {searchData.from &&
-          searchData.to &&
-          searchData.departureDate && (
+        ) : (
+          <div className="search-summary-section">
 
             <SearchSummary
               from={searchData.from}
@@ -61,6 +68,19 @@ const filteredFlights = flights.filter((flight) => {
               adults={searchData.adults}
               children={searchData.children}
             />
+            <div className="search-summary-actions">
+
+              <button
+                type="button"
+                className="search-edit-button"
+                onClick={() => setIsEditing(true)}
+              >
+                Edit Search
+              </button>
+
+            </div>
+
+          </div>
 
         )}
          <div className="flight-list">

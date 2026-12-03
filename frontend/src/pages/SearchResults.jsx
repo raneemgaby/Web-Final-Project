@@ -30,6 +30,7 @@ const [searchData, setSearchData] = useState(initialSearch);
 const [isEditing, setIsEditing] = useState(!hasInitialSearch);
 const [hasSearched, setHasSearched] = useState(hasInitialSearch);
 const [selectedFilter, setSelectedFilter] = useState("All");
+const [selectedStops, setSelectedStops] = useState("All");
 
 function handleSearch(data) {
   setSearchData(data);
@@ -40,6 +41,8 @@ function handleClearSearch() {
   setSearchData({ ...emptySearch });
   setHasSearched(false);
   setIsEditing(true);
+  setSelectedFilter("All");
+  setSelectedStops("All");
 }
 const filteredFlights = flights.filter((flight) => {
 
@@ -56,7 +59,12 @@ const filteredFlights = flights.filter((flight) => {
     flight.arrival.city.toLowerCase() === to ||
     flight.arrival.airport.toLowerCase() === to;
 
-  return matchesFrom && matchesTo;
+
+  const matchesStops =
+    selectedStops === "All" ||
+    (selectedStops === "Non-stop" && flight.stops === 0) ||
+    (selectedStops === "With stops" && flight.stops > 0);  
+  return matchesFrom && matchesTo && matchesStops;
 });
   return (
     <div className="search-page">
@@ -108,6 +116,8 @@ const filteredFlights = flights.filter((flight) => {
               <FilterBar
                 selectedFilter={selectedFilter}
                 onFilterChange={setSelectedFilter}
+                selectedStops={selectedStops}
+                onStopsChange={setSelectedStops}
               />
 
             </div>

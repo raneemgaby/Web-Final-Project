@@ -1,9 +1,14 @@
-function FilterBar({ selectedFilter, onFilterChange }) {
+function FilterBar({ selectedFilter, onFilterChange,selectedStops,onStopsChange }) {
   const filters = [
     "All",
     "Economy",
     "Comfort",
     "VIP"
+  ];
+  const stopFilters = [
+  "All",
+  "Non-stop",
+  "With stops"
   ];
 
   return (
@@ -30,6 +35,28 @@ function FilterBar({ selectedFilter, onFilterChange }) {
         ))}
 
       </div>
+      <span className="filter-title">
+        Stops:
+      </span>
+
+        <div className="filter-options">
+
+        {stopFilters.map((stop) => (
+            <button
+            key={stop}
+            type="button"
+            className={
+                selectedStops === stop
+                ? "filter-button active"
+                : "filter-button"
+            }
+            onClick={() => onStopsChange(stop)}
+            >
+            {stop}
+            </button>
+        ))}
+
+        </div>
 
     </div>
   );

@@ -115,3 +115,14 @@
   color: var(--text);
   margin-bottom: 12px;
 }
+.ticket-price {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 7px;
+}
+
+.ticket-seats {
+  font-size: 11px;
+  color: var(--muted);
+}

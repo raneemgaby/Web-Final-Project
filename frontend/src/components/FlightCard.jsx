@@ -41,14 +41,20 @@ function FlightCard({ flight }) {
       </div>
 
       <div className="ticket-options">
-      {allTicketClasses.map((ticket) => (
+        {allTicketClasses.map((ticket) => {
 
-        <TicketOption
-          key={ticket.key}
-          flightClass={ticket.label}
-        />
+          const option = flight.classes[ticket.key];
 
-      ))}
+          return (
+            <TicketOption
+              key={ticket.key}
+              flightClass={ticket.label}
+              formattedPrice={`$${option.price}`}
+              seats={option.seats}
+            />
+          );
+        })}
+
       </div>
     </div>
   );

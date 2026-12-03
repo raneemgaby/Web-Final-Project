@@ -3,6 +3,7 @@ import { PassengerInfoPage } from "./components/PassengerInfoPage";
 import { PaymentPage } from "./components/paymentPage.jsx";
 import { mockBookingData } from "./data/mockBookingData";
 import { getAccount } from "./services/accountApi.js";
+import { BookingConfirmation } from "./components/BookingConfirmation.jsx";
 
 function App() {
     const [currentPage, setCurrentPage]= useState("passenger-info");
@@ -21,9 +22,7 @@ function App() {
          id: "USER-001",
          coinBalance: 100
     });
-
     const accountId = signedInUser?.id;
-
     useEffect(() => {
         if (!accountId) {
             return;
@@ -42,12 +41,13 @@ function App() {
             }
             }catch (error) {
                 console.error( "Unable to retrieve account balance:", error );
+            }
         }
-    }
-    loadAccount();
-    return () => { cancelled = true; };
+        loadAccount();
+        return () => { cancelled = true; };
 
-}, [accountId]);
+    }, [accountId]);
+    const [completedPayment, setCompletedPayment] = useState(null);
 
     function handlePassengerContinue(validatedPassengers) {
         setPassengers(validatedPassengers);
@@ -59,20 +59,28 @@ function App() {
     }
     
     function handlePaymentSuccess(paymentResult) {
-        if ( paymentResult.updatedCoinBalance !== null && typeof paymentResult.updatedCoinBalance === "number" ) {
+        setCompletedPayment(paymentResult);
+        if(paymentResult.updatedCoinBalance !== null && typeof paymentResult.updatedCoinBalance === "number" ) {
             setSignedInUser(previous => {
                 if (!previous) {
                     return previous;
                 }
-                return { ...previous, coinBalance: paymentResult.updatedCoinBalance };
+            return { ...previous, coinBalance: paymentResult.updatedCoinBalance };
             });
+        }
+    }
+
+    function handleConfirmationContinue() {
+        if (completedPayment?.status === "success") {
+            setCurrentPage("confirmation");
         }
     }
     return (
         <>
-            {currentPage === "passenger-info" && (<PassengerInfoPage signedInUser={signedInUser} initialPassengers={passengers} onContinue={handlePassengerContinue}/>)}
-            {currentPage === "payment" && ( <PaymentPage passengers={passengers} signedInUser={signedInUser} booking={mockBookingData} onBack={handlePaymentBack} onPaymentSuccess={handlePaymentSuccess} /> )}
-        </>
+            {currentPage === "passenger-info" && ( <PassengerInfoPage signedInUser={signedInUser} initialPassengers={passengers} onContinue={handlePassengerContinue} /> )}
+            {currentPage === "payment" && ( <PaymentPage passengers={passengers} signedInUser={signedInUser} booking={mockBookingData} onBack={handlePaymentBack} onPaymentSuccess={handlePaymentSuccess} onConfirmationContinue={handleConfirmationContinue} /> )}
+            {currentPage === "confirmation" && completedPayment && ( <BookingConfirmation passengers={passengers} booking={mockBookingData} paymentResult={completedPayment} /> )}
+        </> 
     );
 }
 

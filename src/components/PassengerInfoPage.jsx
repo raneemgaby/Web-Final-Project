@@ -239,10 +239,12 @@ function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHol
             <h2>Passenger {passengerNumber}.{" "} {passenger.passengerType?? getPassengerIdentityType(passenger.DateOfBirth)}</h2>
             {passengerNumber===1 && signedInUser && (
                 <>
-                    <fieldset>
-                        <legend>Is this ticket for the signed-in account name( {signedInUser.FirstName?? signedInUser.firstName}{" "}{signedInUser.lastName?? signedInUser.LastName} )?</legend>
-                        <button type="button" aria-pressed={isAccountHolder === true} onClick={()=> onAccountHolderChange(true)}>Yes</button>
-                        <button type="button" aria-pressed={isAccountHolder === false}onClick={()=> onAccountHolderChange(false)}>No</button>
+                    <fieldset className="account-holder-question" aria-labelledby="account-holder-question-title" >
+                        <p id="account-holder-question-title"> Is this ticket for the signed-in account holder {" "} ({signedInUser.FirstName ?? signedInUser.firstName} {" "} {signedInUser.lastName ?? signedInUser.LastName})? </p>
+                            <div className="account-holder-options">
+                                <button type="button" aria-pressed={isAccountHolder === true} onClick={() => onAccountHolderChange(true)} > Yes </button>
+                                <button type="button" aria-pressed={isAccountHolder === false} onClick={() => onAccountHolderChange(false)} > No </button>
+                            </div>
                     </fieldset>
                     {isAccountHolder===true && (<p className="autofill-message">Available account details were filled in automatically. Please complete any missing information.</p>)}
                 </>
@@ -293,6 +295,7 @@ function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHol
             </label>
 
             <label>
+                Nationality
                 <select name="Nationality" value={passenger.Nationality ?? ""} onChange={handleChange} className={isFieldEmpty("Nationality") ||getFieldError("Nationality")? "invalid-input": ""}required>
                 <option value="">Select nationality</option>
                 {nationalities.map((nationality)=> ( <option key={nationality} value={nationality}>{nationality}</option>))}

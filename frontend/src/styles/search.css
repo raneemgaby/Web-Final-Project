@@ -6,10 +6,93 @@
   max-width: 1150px;
   margin: 0 auto;
 }
-
 .search-container > h1 {
   font-size: 32px;
   font-weight: 800;
   margin-bottom: 28px;
   color: var(--text);
+}
+
+/* List */
+.flight-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+/* Card */
+
+.flight-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 25px;
+  box-shadow: 0 5px 20px rgba(30, 70, 110, 0.04);
+  transition: 0.25s ease;
+}
+.flight-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(30, 70, 110, 0.09);
+}
+.flight-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.flight-header h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.flight-header p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+/* Route */
+
+.flight-route {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 0 25px;
+  border-bottom: 1px solid var(--border);
+}
+.airport h2 {
+  font-size: 25px;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+.airport p {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.airport span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.flight-duration {
+  text-align: center;
+}
+
+.flight-duration p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+.flight-duration span {
+  font-size: 11px;
+  color: var(--success);
+}
+.route-line {
+  color: var(--primary);
+  border-top: 2px dashed #A9CBE7;
+  position: relative;
+  margin: 10px 0;
+  font-size: 18px;
 }

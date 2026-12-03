@@ -4,6 +4,7 @@ import FlightCard from "../components/FlightCard";
 import SearchForm from "../components/SearchForm";
 import flights from "../data/flights";
 import SearchSummary from "../components/SearchSummary";
+import FilterBar from "../components/FilterBar";
 
 function SearchResults() {
   const location = useLocation();
@@ -28,6 +29,8 @@ const hasInitialSearch = Boolean(
 const [searchData, setSearchData] = useState(initialSearch);
 const [isEditing, setIsEditing] = useState(!hasInitialSearch);
 const [hasSearched, setHasSearched] = useState(hasInitialSearch);
+const [selectedFilter, setSelectedFilter] = useState("All");
+
 function handleSearch(data) {
   setSearchData(data);
   setIsEditing(false);
@@ -101,6 +104,13 @@ const filteredFlights = flights.filter((flight) => {
          {hasSearched ? (
 
           <>
+            <div className="filter-panel">
+              <FilterBar
+                selectedFilter={selectedFilter}
+                onFilterChange={setSelectedFilter}
+              />
+
+            </div>
          <div className="flight-list">
           {filteredFlights.length > 0 ? (
 

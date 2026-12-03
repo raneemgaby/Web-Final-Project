@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import FlightCard from "../components/FlightCard";
 import SearchForm from "../components/SearchForm";
 import flights from "../data/flights";
+import SearchSummary from "../components/SearchSummary";
 
 function SearchResults() {
   const location = useLocation();
@@ -48,6 +49,20 @@ const filteredFlights = flights.filter((flight) => {
           searchData={searchData} 
           onSearch={handleSearch}
         />
+        {searchData.from &&
+          searchData.to &&
+          searchData.departureDate && (
+
+            <SearchSummary
+              from={searchData.from}
+              to={searchData.to}
+              departureDate={searchData.departureDate}
+              returnDate={searchData.returnDate}
+              adults={searchData.adults}
+              children={searchData.children}
+            />
+
+        )}
          <div className="flight-list">
           {filteredFlights.length > 0 ? (
 

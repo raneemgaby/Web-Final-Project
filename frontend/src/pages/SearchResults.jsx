@@ -14,11 +14,17 @@ function SearchResults() {
 };
 
 const [searchData, setSearchData] = useState(emptySearch);
+function handleSearch(data) {
+  setSearchData(data);
+}
   return (
     <div className="search-page">
       <div className="search-container">
         <h1>Available Flights</h1>
-        <SearchForm searchData={searchData} />
+        <SearchForm 
+          searchData={searchData} 
+          onSearch={handleSearch}
+        />
          <div className="flight-list">
 
           {flights.map((flight) => (

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function SearchForm({ searchData }) {
+function SearchForm({ searchData,onSearch }) {
 
   const [formData, setFormData] = useState({
     ...searchData
@@ -27,6 +27,11 @@ function SearchForm({ searchData }) {
 
   function handleSubmit(event) {
     event.preventDefault();
+    onSearch({
+    ...formData,
+    from: formData.from.trim(),
+    to: formData.to.trim()
+    });
   }
 
   return (

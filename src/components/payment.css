@@ -428,3 +428,9 @@
     color: #b58a16;
     font-size: 18px;
 }
+.payment-nav-link {
+    background: none; border: none; font: inherit; color: #102e64; cursor: pointer; padding: 0; } 
+.payment-nav-link:disabled { 
+    color: #777777; cursor: default; } 
+.payment-nav-link:not(:disabled):hover { 
+    text-decoration: underline; }

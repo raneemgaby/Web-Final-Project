@@ -203,21 +203,35 @@ function AccountHeader({ signedInUser }){ //Displays the signed-in user's name
         </header>
     );
 }
-function BookingNavigation({ activePage }){ //Displays the booking progress navigation
-    const pages= [{id: "search-results",label: "Search Results and Filter"},
-        {id: "passenger-info",label: "Flight Details & Passenger info"},
-        {id: "booking-confirmation",label: "Booking Confirmation/E-Ticket"},
-        {id: "my-trips",label: "My Trips"}];
+function BookingNavigation({ activePage }) {
+    const pages = [
+        {
+            id: "search-results",
+            label: "Search Results and Filter"
+        },
+        {
+            id: "passenger-info",
+            label: "Flight Details & Passenger Info"
+        },
+        {
+            id: "payment",
+            label: "Payment"
+        },
+        {
+            id: "booking-confirmation",
+            label: "Booking Confirmation"
+        },
+        {
+            id: "e-ticket",
+            label: "E-Ticket"
+        },
+        {
+            id: "my-trips",
+            label: "My Trips"
+        }
+    ];
 
-    return (
-        <nav className="booking-navigation">
-            {pages.map((page) => (
-                <span key={page.id} className={activePage === page.id? "navigation-item active": "navigation-item"} aria-current={activePage === page.id? "step": undefined}>
-                    {page.label}
-                </span>
-            ))}
-        </nav>
-    );
+    return ( <nav className="payment-navigation"> {pages.map(page => ( <span key={page.id} aria-current={ activePage === page.id ? "step" : undefined } > {page.label} </span> ))} </nav> );
 }
 
 function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHolderChange,passengerNumber,signedInUser,submitAttempted,serverFieldError}) { //Displays and updates an individual passenger's form

@@ -6,7 +6,7 @@ import {detectCardNetwork,formatCardNumber,formatExpiryDate,formatCVV} from "../
 import { validatePaymentDetails } from "../utils/paymentValidation.js";
 import { submitPayment } from "../services/paymentApi.js";
 
-export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPaymentSuccess}){
+export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPaymentSuccess,onConfirmationContinue}){
 
     const [isDiscountApplied, setIsDiscountApplied] = useState(false);
     const [cardDetails, setCardDetails] = useState({cardNumber: "",cardHolderName: "",expiryDate: "",cvv: ""});
@@ -24,8 +24,8 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
     const baggageTotal = calculateBaggageTotal(booking.extraBaggageWeight,booking.baggagePricePerKg);
     const totalPayment = calculateBookingTotal(ticketTotal,baggageTotal);
 
-    const coinBalance = signedInUser?.coinBalance ?? 0;
-    const canApplyDiscount =Boolean(signedInUser) && coinBalance >= REQUIRED_COINS;
+    const coinBalance = paymentResult?.updatedCoinBalance ?? signedInUser?.coinBalance ?? 0;
+    const canApplyDiscount = Boolean(signedInUser) && !paymentResult && coinBalance >= REQUIRED_COINS;
     const discountActive = canApplyDiscount && isDiscountApplied;
     const earnedCoins = signedInUser? calculateEarnedCoins(ticketCount): 0;
     const discountAmount = discountActive? calculateCoinDiscount(totalPayment): 0;
@@ -35,8 +35,8 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
     const remainingCoins = discountActive? coinBalance - REQUIRED_COINS: coinBalance;
     const coinProgress = Math.max(0,Math.min((remainingCoins / REQUIRED_COINS) * 100, 100));
 
-    function handleDiscountToggle() {
-        if (!canApplyDiscount) {
+   function handleDiscountToggle() {
+        if (!canApplyDiscount || isSubmitting || paymentResult) {
             return;
         }
         setIsDiscountApplied(previous => !previous);
@@ -98,13 +98,10 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
             <nav className="payment-navigation">
 
                 <span>Search Results and Filter</span>
-
-                <button type="button" onClick={onBack} disabled={isSubmitting || Boolean(paymentResult)}>Flight Details & Passenger Info</button>
-
+                <button type="button" onClick={onBack} disabled={isSubmitting || Boolean(paymentResult)} > Flight Details & Passenger Info </button>
                 <span aria-current="step">Payment</span>
-
-                <span>Booking Confirmation/E-Ticket</span>
-
+                <button type="button" onClick={onConfirmationContinue} disabled={paymentResult?.status !== "success"} > Booking Confirmation </button>
+                <span>E-Ticket</span>
                 <span>My Trips</span>
 
             </nav>
@@ -112,7 +109,6 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
             <div className="payment-container">
                 <div className="payment-header">
                     <h1>Payment</h1>
-                    <button type="button" onClick={onBack} disabled={isSubmitting || Boolean(paymentResult)} aria-label="Return to passenger information">×</button>
                 </div>
 
                 <section className="payment-summary">
@@ -145,21 +141,30 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
                     <section className="payment-coins">
                         <div className="payment-coins-header">
                             <h2>Your coins</h2>
-                            <strong>{discountActive? `${remainingCoins} coins left · 100 selected`: `${coinBalance} coins`}</strong>
+                            <strong> {discountActive ? `${remainingCoins} coins left · 100 selected` : `${coinBalance} coins`} </strong>
                         </div>
 
-                        <div className="coin-progress" role="progressbar" aria-label="Progress toward coin discount" aria-valuemin={0} aria-valuemax={100} aria-valuenow={coinProgress}>
-                            <div className="coin-progress-fill" style={{ width: `${coinProgress}%` }}/>
+                        <div className="coin-progress" role="progressbar" aria-label="Progress toward coin discount" aria-valuemin={0} aria-valuemax={100} aria-valuenow={coinProgress} >
+                            <div className="coin-progress-fill" style={{ width: `${coinProgress}%` }} />
                         </div>
 
-                        <p>Earn 5 coins for every ticket. This booking earns +{earnedCoins} coins after payment. Reach 100 coins to unlock a 10% discount.</p>
+                        {paymentResult ? (
+                            <>
+                                <p> This booking earned +{paymentResult.earnedCoins} coins. </p>
+                                <p> Coins redeemed: {paymentResult.redeemedCoins} </p>
+                                <strong> {coinBalance >= REQUIRED_COINS ? "You have enough coins for a discount on your next booking." : `${REQUIRED_COINS - coinBalance} more coins to unlock your next discount`} </strong>
+                            </>
+                            ) : (
+                                <>
+                                    <p> Earn 5 coins for every ticket. This booking earns +{earnedCoins} coins after payment. Reach 100 coins to unlock a 10% discount. </p>
 
-                        <div className="coin-discount-actions">
-                            <strong>{discountActive? "10% discount applied to this booking": canApplyDiscount? "You reached 100 coins — get 10% off this booking": `${REQUIRED_COINS - coinBalance} more coins to unlock your discount`}</strong>
-                            <button type="button" className={`coin-discount-button ${ discountActive ? "discount-applied" : "" }`}disabled={!canApplyDiscount ||isSubmitting || Boolean(paymentResult)} aria-pressed={discountActive} onClick={handleDiscountToggle}>
-                                {discountActive? "Applied ✓ Remove": "Apply 10% discount"}
-                            </button>
-                        </div>
+                                    <div className="coin-discount-actions">
+                                        <strong> {discountActive ? "10% discount applied to this booking" : canApplyDiscount ? "You reached 100 coins — get 10% off this booking" : `${REQUIRED_COINS - coinBalance} more coins to unlock your discount`} </strong>
+                                        <button type="button" className={`coin-discount-button ${discountActive ? "discount-applied" : ""}`} disabled={!canApplyDiscount || isSubmitting} aria-pressed={discountActive} onClick={handleDiscountToggle} > {discountActive ? "Applied ✓ Remove" : "Apply 10% discount"} </button>
+
+                                    </div>
+                                </>
+                            )}
 
                     </section>
                 )}
@@ -230,16 +235,14 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
                         {paymentResult.updatedCoinBalance !== null && (
                             <div className="payment-coin-result">
                                 <h4>Cloud Coins</h4>
-                                {paymentResult.redeemedCoins > 0 && ( <p> Coins redeemed: <strong className="payment-coins-redeemed"> {" "}-{paymentResult.redeemedCoins} </strong> </p> )}
+                                <p> Coins redeemed: <strong className="payment-coins-redeemed"> {" "} {paymentResult.redeemedCoins > 0 ? `-${paymentResult.redeemedCoins}` : "0"} </strong> </p>
                                 <p> Coins earned: <strong className="payment-coins-earned"> {" "}+{paymentResult.earnedCoins} </strong> </p>
                                 <p> Updated balance: <strong className="payment-coins-balance"> {" "}{paymentResult.updatedCoinBalance} Coins </strong> </p>
                             </div>
-    )}
+                        )}
+                        <button type="button" className="payment-pay-button" onClick={onConfirmationContinue} > View Booking Confirmation </button>
                     </div>
                 )}
-
-                <button type="button" onClick={onBack} disabled={isSubmitting || Boolean(paymentResult)}> Back to Passenger Information</button>
-
             </div>
         </div>
     );

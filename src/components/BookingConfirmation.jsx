@@ -1,5 +1,5 @@
 import "./BookingConfirmation.css";
-import "./payment.css";
+import { BookingNavigation } from "./BookingNavigation.jsx";
 
 export function BookingConfirmation({ passengers = [], booking, paymentResult }) {
 
@@ -13,17 +13,9 @@ export function BookingConfirmation({ passengers = [], booking, paymentResult })
 
     return (
         <div className="confirmation-page">
+            <BookingNavigation activePage="booking-confirmation" isPaymentCompleted={true} />
 
-            <nav className="payment-navigation">
-                <span>Search Results and Filter</span>
-                <span>Flight Details & Passenger Info</span>
-                <span>Payment</span>
-                <span aria-current="step"> Booking Confirmation </span>
-                <span>E-Ticket</span>
-                <span>My Trips</span>
-            </nav>
-
-    <div className="confirmation-container"></div>
+        <div className="confirmation-container"></div>
 
             <div className="confirmation-container">
                 <h2 className="confirmation-airline"> Cloud Airlines </h2>
@@ -51,7 +43,7 @@ export function BookingConfirmation({ passengers = [], booking, paymentResult })
                         <span>Ticket class</span>
                         <strong>{booking.ticketClass}</strong>
                     </div>
-                    
+
                     <div className="confirmation-row">
                         <span>Payment status</span>
                         <strong className="confirmation-success"> Successful </strong>

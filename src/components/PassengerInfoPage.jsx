@@ -3,6 +3,8 @@ import { submitPassengerInformation } from "../services/passengerApi.js";
 import "./PassengerInfo.css";
 import {validateField,isPassengerValid} from "../utils/passengerValidation.js"
 import { nationalities } from "../../shared/nationalities.js";
+import { BookingNavigation } from "./BookingNavigation.jsx";
+
 function getPassengerIdentityType(dateOfBirth) {
     if (typeof dateOfBirth!=="string"){
         return "Unknown";
@@ -202,36 +204,6 @@ function AccountHeader({ signedInUser }){ //Displays the signed-in user's name
             </div>
         </header>
     );
-}
-function BookingNavigation({ activePage }) {
-    const pages = [
-        {
-            id: "search-results",
-            label: "Search Results and Filter"
-        },
-        {
-            id: "passenger-info",
-            label: "Flight Details & Passenger Info"
-        },
-        {
-            id: "payment",
-            label: "Payment"
-        },
-        {
-            id: "booking-confirmation",
-            label: "Booking Confirmation"
-        },
-        {
-            id: "e-ticket",
-            label: "E-Ticket"
-        },
-        {
-            id: "my-trips",
-            label: "My Trips"
-        }
-    ];
-
-    return ( <nav className="payment-navigation"> {pages.map(page => ( <span key={page.id} aria-current={ activePage === page.id ? "step" : undefined } > {page.label} </span> ))} </nav> );
 }
 
 function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHolderChange,passengerNumber,signedInUser,submitAttempted,serverFieldError}) { //Displays and updates an individual passenger's form

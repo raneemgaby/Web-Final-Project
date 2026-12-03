@@ -1,5 +1,4 @@
 /* General payment page */
-
 .payment-page {
     min-height: 100vh;
     background-color: #f5f7fa;
@@ -8,48 +7,11 @@
     padding: 24px;
     box-sizing: border-box;
 }
-
 .payment-page * {
     box-sizing: border-box;
 }
 
-/* Booking navigation */
-
-.payment-navigation {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-    margin-bottom: 30px;
-    font-size: 14px;
-}
-
-.payment-navigation span {
-    color: #777777;
-}
-
-.payment-navigation button {
-    background: none;
-    border: none;
-    color: #102e64;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.payment-navigation button:hover {
-    text-decoration: underline;
-}
-
-.payment-navigation span[aria-current="step"] {
-    color: #102e64;
-    font-weight: bold;
-    border-bottom: 3px solid #102e64;
-    padding-bottom: 8px;
-}
-
 /* Main payment container */
-
 .payment-container {
     max-width: 850px;
     margin: 0 auto;
@@ -60,7 +22,6 @@
 }
 
 /* Payment header */
-
 .payment-header {
     display: flex;
     justify-content: space-between;
@@ -71,17 +32,6 @@
 .payment-header h1 {
     margin: 0;
     font-size: 30px;
-}
-
-.payment-header button {
-    width: 42px;
-    height: 42px;
-    border: none;
-    border-radius: 50%;
-    background-color: #e5effa;
-    color: #102e64;
-    font-size: 26px;
-    cursor: pointer;
 }
 
 /* Payment summary */
@@ -226,20 +176,6 @@
     cursor: not-allowed;
 }
 
-/* Back button */
-.payment-container > button:last-child {
-    display: block;
-    margin: 20px auto 0;
-    border: none;
-    background: none;
-    color: #102e64;
-    font-size: 15px;
-    cursor: pointer;
-}
-.payment-container > button:last-child:hover {
-    text-decoration: underline;
-}
-
 /* Responsive design */
 @media (max-width: 600px) {
     .payment-page {
@@ -264,6 +200,7 @@
         font-size: 18px;
     }
 }
+
 .payment-card-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -277,6 +214,7 @@
     color: #64748b;
     margin-bottom: 20px;
 }
+
 @media (max-width: 480px) {
     .payment-card-row {
         grid-template-columns: 1fr;
@@ -403,9 +341,7 @@
 .payment-success-message p {
     margin: 10px 0;
 }
-.payment-page button:disabled {
-    cursor: not-allowed;
-}
+
 
 /* Successful payment coin information */
 .payment-coin-result {
@@ -428,9 +364,3 @@
     color: #b58a16;
     font-size: 18px;
 }
-.payment-nav-link {
-    background: none; border: none; font: inherit; color: #102e64; cursor: pointer; padding: 0; } 
-.payment-nav-link:disabled { 
-    color: #777777; cursor: default; } 
-.payment-nav-link:not(:disabled):hover { 
-    text-decoration: underline; }

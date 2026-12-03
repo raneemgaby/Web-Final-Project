@@ -5,6 +5,7 @@ import { cardNetworks } from "../data/cardNetworks.js";
 import {detectCardNetwork,formatCardNumber,formatExpiryDate,formatCVV} from "../utils/cardUtils.js";
 import { validatePaymentDetails } from "../utils/paymentValidation.js";
 import { submitPayment } from "../services/paymentApi.js";
+import { BookingNavigation } from "./BookingNavigation.jsx";
 
 export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPaymentSuccess,onConfirmationContinue}){
 
@@ -94,18 +95,8 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
     }
     return (
         <div className="payment-page">
-
-            <nav className="payment-navigation">
-
-                <span>Search Results and Filter</span>
-                <button type="button" onClick={onBack} disabled={isSubmitting || Boolean(paymentResult)} > Flight Details & Passenger Info </button>
-                <span aria-current="step">Payment</span>
-                <button type="button" onClick={onConfirmationContinue} disabled={paymentResult?.status !== "success"} > Booking Confirmation </button>
-                <span>E-Ticket</span>
-                <span>My Trips</span>
-
-            </nav>
-
+            <BookingNavigation activePage="payment" onBack={onBack} onConfirmationContinue={onConfirmationContinue} isSubmitting={isSubmitting} isPaymentCompleted={paymentResult?.status === "success"} />
+            
             <div className="payment-container">
                 <div className="payment-header">
                     <h1>Payment</h1>

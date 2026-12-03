@@ -1,7 +1,18 @@
+import { useState } from "react";
 import FlightCard from "../components/FlightCard";
 import flights from "../data/flights";
 
 function SearchResults() {
+  const emptySearch = {
+  from: "",
+  to: "",
+  departureDate: "",
+  returnDate: "",
+  adults: 1,
+  children: 0
+};
+
+const [searchData, setSearchData] = useState(emptySearch);
   return (
     <div className="search-page">
       <div className="search-container">

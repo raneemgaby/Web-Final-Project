@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import FlightCard from "../components/FlightCard";
 import SearchForm from "../components/SearchForm";
 import flights from "../data/flights";
 
 function SearchResults() {
+  const location = useLocation();
   const emptySearch = {
   from: "",
   to: "",
@@ -12,8 +14,12 @@ function SearchResults() {
   adults: 1,
   children: 0
 };
+const initialSearch = {
+  ...emptySearch,
+  ...location.state
+};
 
-const [searchData, setSearchData] = useState(emptySearch);
+const [searchData, setSearchData] = useState(initialSearch);
 function handleSearch(data) {
   setSearchData(data);
 }

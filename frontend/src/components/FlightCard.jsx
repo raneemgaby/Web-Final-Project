@@ -7,6 +7,19 @@ function FlightCard({ flight }) {
           <p>{flight.flightNumber}</p>
         </div>
       </div>
+      <div className="flight-route">
+        <div className="airport">
+          <h2>{flight.departure.time}</h2>
+          <p>{flight.departure.airport}</p>
+          <span>{flight.departure.city}</span>
+        </div>
+
+        <div className="airport">
+          <h2>{flight.arrival.time}</h2>
+          <p>{flight.arrival.airport}</p>
+          <span>{flight.arrival.city}</span>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,10 @@
+import TicketOption from "./TicketOption";
 function FlightCard({ flight }) {
+  const allTicketClasses = [
+  { key: "economy", label: "Economy" },
+  { key: "comfort", label: "Comfort" },
+  { key: "vip", label: "VIP" }
+];
   return (
     <div className="flight-card">
       <div className="flight-header">
@@ -32,6 +38,17 @@ function FlightCard({ flight }) {
           <p>{flight.arrival.airport}</p>
           <span>{flight.arrival.city}</span>
         </div>
+      </div>
+
+      <div className="ticket-options">
+      {allTicketClasses.map((ticket) => (
+
+        <TicketOption
+          key={ticket.key}
+          flightClass={ticket.label}
+        />
+
+      ))}
       </div>
     </div>
   );

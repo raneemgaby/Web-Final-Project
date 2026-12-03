@@ -23,6 +23,23 @@ const [searchData, setSearchData] = useState(initialSearch);
 function handleSearch(data) {
   setSearchData(data);
 }
+const filteredFlights = flights.filter((flight) => {
+
+  const from = searchData.from.trim().toLowerCase();
+  const to = searchData.to.trim().toLowerCase();
+
+  const matchesFrom =
+    !from ||
+    flight.departure.city.toLowerCase() === from ||
+    flight.departure.airport.toLowerCase() === from;
+
+  const matchesTo =
+    !to ||
+    flight.arrival.city.toLowerCase() === to ||
+    flight.arrival.airport.toLowerCase() === to;
+
+  return matchesFrom && matchesTo;
+});
   return (
     <div className="search-page">
       <div className="search-container">
@@ -32,15 +49,22 @@ function handleSearch(data) {
           onSearch={handleSearch}
         />
          <div className="flight-list">
+          {filteredFlights.length > 0 ? (
 
-          {flights.map((flight) => (
+            filteredFlights.map((flight) => (
 
-            <FlightCard
-              key={flight.id}
-              flight={flight}
-            />
+              <FlightCard
+                key={flight.id}
+                flight={flight}
+              />
+            ))
+          ) : (
 
-          ))}
+            <div className="no-flights">
+              <h3>No flights found</h3>
+              <p>Try another departure or destination.</p>
+            </div>
+          )}
 
         </div>
       </div>

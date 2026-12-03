@@ -13,7 +13,20 @@ function FlightCard({ flight }) {
           <p>{flight.departure.airport}</p>
           <span>{flight.departure.city}</span>
         </div>
+        <div className="flight-duration">
+          <p>
+            {Math.floor(flight.duration / 60)}h{" "}
+            {flight.duration % 60}m
+          </p>
 
+          <div className="route-line">✈</div>
+
+          <span>
+            {flight.stops === 0
+              ? "Non-stop"
+              : `${flight.stops} stop`}
+          </span>
+        </div>
         <div className="airport">
           <h2>{flight.arrival.time}</h2>
           <p>{flight.arrival.airport}</p>

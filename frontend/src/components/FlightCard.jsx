@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import TicketOption from "./TicketOption";
 function FlightCard({ flight, displayFilter }) {
   const [selectedClass, setSelectedClass] = useState("economy");
@@ -13,6 +13,14 @@ function FlightCard({ flight, displayFilter }) {
     ticket.label === displayFilter
     );
   });
+  // Select the visible class automatically
+  useEffect(() => {
+    if (displayFilter !== "All") {
+      setSelectedClass(displayFilter.toLowerCase());
+    } else {
+      setSelectedClass("economy");
+    }
+  }, [displayFilter]);
 
   return (
     <div className="flight-card">

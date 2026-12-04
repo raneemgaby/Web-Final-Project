@@ -1,9 +1,9 @@
 import { useState,useEffect } from "react";
-import { PassengerInfoPage } from "./components/PassengerInfoPage";
-import { PaymentPage } from "./components/paymentPage.jsx";
+import { PassengerInfoPage } from "./pages/PassengerInfoPage.jsx";
+import { PaymentPage } from "./pages/paymentPage.jsx";
 import { mockBookingData } from "./data/mockBookingData";
 import { getAccount } from "./services/accountApi.js";
-import { BookingConfirmation } from "./components/BookingConfirmation.jsx";
+import { BookingConfirmation } from "./pages/BookingConfirmation.jsx";
 
 function App() {
     const [currentPage, setCurrentPage]= useState("passenger-info");

@@ -3,7 +3,7 @@ import { submitPassengerInformation } from "../services/passengerApi.js";
 import "./PassengerInfo.css";
 import {validateField,isPassengerValid} from "../utils/passengerValidation.js"
 import { nationalities } from "../../shared/nationalities.js";
-import { BookingNavigation } from "./BookingNavigation.jsx";
+import { BookingNavigation } from "../components/BookingNavigation.jsx";
 
 function getPassengerIdentityType(dateOfBirth) {
     if (typeof dateOfBirth!=="string"){

@@ -1,5 +1,5 @@
 import "./BookingConfirmation.css";
-import { BookingNavigation } from "./BookingNavigation.jsx";
+import { BookingNavigation } from "../components/BookingNavigation.jsx";
 
 export function BookingConfirmation({ passengers = [], booking, paymentResult }) {
 

@@ -5,7 +5,7 @@ import { cardNetworks } from "../data/cardNetworks.js";
 import {detectCardNetwork,formatCardNumber,formatExpiryDate,formatCVV} from "../utils/cardUtils.js";
 import { validatePaymentDetails } from "../utils/paymentValidation.js";
 import { submitPayment } from "../services/paymentApi.js";
-import { BookingNavigation } from "./BookingNavigation.jsx";
+import { BookingNavigation } from "../components/BookingNavigation.jsx";
 
 export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPaymentSuccess,onConfirmationContinue}){
 

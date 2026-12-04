@@ -1,6 +1,47 @@
 function FlightDetails({ flight, selectedClass }) {
-  const ticket = flight.classes[selectedClass];
-  const services = flight.services;
+  const ticket = flight.classes?.[selectedClass] ?? {};
+  const services = flight.services ?? {};
+  function formatBaggage(weight) {
+    if (weight == null) {
+        return "Not specified";
+    }
+
+    return `${weight} kg`;
+  }
+
+  function formatAvailability(value) {
+    if (value == null) {
+      return "Not specified";
+    }
+
+    return value ? "Available" : "Not available";
+  }
+
+  function formatCondition(value) {
+    if (value == null) {
+      return "Not specified";
+    }
+
+    return value ? "Yes" : "No";
+  }
+
+  function formatWifi() {
+    if (services.wifi == null) {
+      return "Not specified";
+    }
+
+    if (!services.wifi) {
+      return "Not available";
+    }
+
+    if (ticket.wifiIncluded == null) {
+      return "Available — cost not specified";
+    }
+
+    return ticket.wifiIncluded
+      ? "Included"
+      : "Available at extra cost";
+  }
   return (
     <div className="flight-details">
 

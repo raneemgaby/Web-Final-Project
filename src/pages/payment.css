@@ -1,16 +1,3 @@
-/* General payment page */
-.payment-page {
-    min-height: 100vh;
-    background-color: #f5f7fa;
-    font-family: Arial, sans-serif;
-    color: #172033;
-    padding: 24px;
-    box-sizing: border-box;
-}
-.payment-page * {
-    box-sizing: border-box;
-}
-
 /* Main payment container */
 .payment-container {
     max-width: 850px;
@@ -142,9 +129,6 @@
 
 /* Responsive design */
 @media (max-width: 600px) {
-    .payment-page {
-        padding: 12px;
-    }
     .payment-container {
         padding: 20px;
     }

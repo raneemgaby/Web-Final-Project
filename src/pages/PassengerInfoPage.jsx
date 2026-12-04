@@ -3,8 +3,8 @@ import { submitPassengerInformation } from "../services/passengerApi.js";
 import "./PassengerInfo.css";
 import {validateField,isPassengerValid} from "../utils/passengerValidation.js"
 import { nationalities } from "../../shared/nationalities.js";
-import { BookingNavigation } from "../components/BookingNavigation.jsx";
-import {AccountHeader} from "../components/AccountHeader.jsx";
+import { BookingLayout } from "../layouts/BookingLayout.jsx";
+import { PassengerCard } from "../components/PassengerCard.jsx";
 
 //automatically fills the signed-in user's information for passenger 1
 export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinue}){
@@ -107,9 +107,7 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
         }
     }
     return (
-        <main className="passenger-info-page">
-            <AccountHeader signedInUser={signedInUser} />
-            <BookingNavigation activePage="passenger-info" />
+        <BookingLayout activePage="passenger-info" signedInUser={signedInUser} isSubmitting={isSubmitting} className="passenger-info-page" >
             <form className="passenger-list" onSubmit={handleContinue} noValidate>
                 <fieldset  disabled={isSubmitting} className="passenger-fields">
                     {passengers.map((passenger, index) => (
@@ -131,7 +129,7 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
                 {serverError && (<p className="server-error" role="alert">{serverError}</p>)}
                 <button type="submit" className="continue-button" disabled={isSubmitting}>{isSubmitting? "Processing...":"Continue"}</button>
             </form>
-        </main>
+        </BookingLayout>
     );
 }
 

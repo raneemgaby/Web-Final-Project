@@ -79,7 +79,7 @@ function App() {
         <>
             {currentPage === "passenger-info" && ( <PassengerInfoPage signedInUser={signedInUser} initialPassengers={passengers} onContinue={handlePassengerContinue} /> )}
             {currentPage === "payment" && ( <PaymentPage passengers={passengers} signedInUser={signedInUser} booking={mockBookingData} onBack={handlePaymentBack} onPaymentSuccess={handlePaymentSuccess} onConfirmationContinue={handleConfirmationContinue} /> )}
-            {currentPage === "confirmation" && completedPayment && ( <BookingConfirmation passengers={passengers} booking={mockBookingData} paymentResult={completedPayment} /> )}
+            {currentPage === "confirmation" && completedPayment && ( <BookingConfirmation passengers={passengers} booking={mockBookingData} paymentResult={completedPayment} signedInUser={signedInUser} /> )}
         </> 
     );
 }

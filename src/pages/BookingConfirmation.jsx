@@ -1,8 +1,9 @@
 import "./BookingConfirmation.css";
-import { BookingNavigation } from "../components/BookingNavigation.jsx";
+import { BookingLayout } from "../layouts/BookingLayout.jsx";
 import { CloudCoinsSummary } from "../components/CloudCoinsSummary.jsx";
+import { SummaryRow } from "../components/SummaryRow.jsx";
 
-export function BookingConfirmation({ passengers = [], booking, paymentResult }) {
+export function BookingConfirmation({ passengers = [], booking, paymentResult ,signedInUser}) {
 
     if (!paymentResult || paymentResult.status !== "success") {
         return ( <p>No successful payment found.</p> );
@@ -13,9 +14,7 @@ export function BookingConfirmation({ passengers = [], booking, paymentResult })
     }
 
     return (
-        <div className="confirmation-page">
-            <BookingNavigation activePage="booking-confirmation" isPaymentCompleted={true} />
-
+        <BookingLayout activePage="booking-confirmation" isPaymentCompleted={true} signedInUser={signedInUser} className="confirmation-page" >
             <div className="confirmation-container">
                 <h2 className="confirmation-airline"> Cloud Airlines </h2>
 
@@ -38,10 +37,18 @@ export function BookingConfirmation({ passengers = [], booking, paymentResult })
                         <strong>{passengers.length}</strong>
                     </div>
 
-                    <div className="confirmation-row">
-                        <span>Ticket class</span>
-                        <strong>{booking.ticketClass}</strong>
-                    </div>
+                    <SummaryRow className="confirmation-row" label="Number of tickets" value={passengers.length} />
+                    <SummaryRow className="confirmation-row" label="Ticket class" value={booking.ticketClass} />
+                    <SummaryRow className="confirmation-row" label="Payment status" value="Successful" valueClassName="confirmation-success" />
+                    <SummaryRow className="confirmation-row" label="Original amount" value={formatAmount(paymentResult.originalAmount)} />
+
+                    {paymentResult.discountAmount > 0 && (
+                        <SummaryRow className="confirmation-row" label="Cloud Coins discount" value={`-${formatAmount(paymentResult.discountAmount)}`} valueClassName="confirmation-success" />
+                 )}
+
+                <hr />
+
+                <SummaryRow className="confirmation-row confirmation-total" label="Amount paid" value={formatAmount(paymentResult.amount)} />
 
                     <div className="confirmation-row">
                         <span>Payment status</span>
@@ -68,6 +75,6 @@ export function BookingConfirmation({ passengers = [], booking, paymentResult })
                 <p className="confirmation-footer"> Thank you for choosing Cloud Airlines. </p>
 
             </div>
-        </div>
+        </BookingLayout>
     );
 }

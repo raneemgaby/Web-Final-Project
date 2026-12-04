@@ -5,7 +5,7 @@ import { cardNetworks } from "../data/cardNetworks.js";
 import {detectCardNetwork,formatCardNumber,formatExpiryDate,formatCVV} from "../utils/cardUtils.js";
 import { validatePaymentDetails } from "../utils/paymentValidation.js";
 import { submitPayment } from "../services/paymentApi.js";
-import { BookingNavigation } from "../components/BookingNavigation.jsx";
+import { BookingLayout } from "../layouts/BookingLayout.jsx";
 import { CloudCoinsSummary } from "../components/CloudCoinsSummary.jsx";
 import { SummaryRow } from "../components/SummaryRow.jsx";
 import { CardDetailsForm } from "../components/CardDetailsForm.jsx";
@@ -97,13 +97,11 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
         }
     }
     return (
-        <div className="payment-page">
-            <BookingNavigation activePage="payment" onBack={onBack} onConfirmationContinue={onConfirmationContinue} isSubmitting={isSubmitting} isPaymentCompleted={paymentResult?.status === "success"} />
-            
-            <div className="payment-container">
-                <div className="payment-header">
-                    <h1>Payment</h1>
-            </div>
+        <BookingLayout activePage="payment" signedInUser={signedInUser} onBack={onBack} onConfirmationContinue={onConfirmationContinue} isSubmitting={isSubmitting} isPaymentCompleted={Boolean(paymentResult)} className="payment-page" >
+                <div className="payment-container">
+                    <div className="payment-header">
+                        <h1>Payment</h1>
+                </div>
 
             <section className="payment-summary">
                 <SummaryRow className="payment-summary-row" label={`${booking.ticketClass} tickets × ${ticketCount}`} value={formatPrice(ticketTotal, booking.currency)} />
@@ -184,6 +182,6 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
                     </div>
                 )}
             </div>
-        </div>
+        </BookingLayout>
     );
 }

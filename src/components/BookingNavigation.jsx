@@ -8,7 +8,7 @@ const pages = [
     },
     {
         id: "passenger-info",
-        label: "Flight Details & Passenger Info"
+        label: "Passenger Info"
     },
     {
         id: "payment",

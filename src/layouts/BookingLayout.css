@@ -1,0 +1,19 @@
+/* Shared booking page layout */
+.booking-layout {
+    min-height: 100vh;
+    background-color: #f5f7fa;
+    font-family: Arial, sans-serif;
+    color: #172033;
+    padding: 24px;
+    box-sizing: border-box;
+}
+.booking-layout * {
+    box-sizing: border-box;
+}
+
+/* Mobile responsive design */
+@media (max-width: 600px) {
+    .booking-layout {
+        padding: 12px;
+    }
+}

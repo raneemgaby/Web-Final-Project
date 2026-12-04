@@ -47,18 +47,18 @@ function FlightDetails({ flight, selectedClass }) {
 
       <div className="flight-details-aircraft">
         <strong>Aircraft:</strong>
-        <span>{flight.aircraft}</span>
+        <span>{flight.aircraft ?? "Not specified"}</span>
       </div>
       <div className="flight-details-grid">
         <div className="flight-details-section">
           <h4>Baggage</h4>
 
           <p>
-            Cabin baggage: {ticket.cabinBaggage} kg
+            Cabin baggage: {formatBaggage(ticket.cabinBaggage)}
           </p>
 
           <p>
-            Checked baggage: {ticket.checkedBaggage} kg
+            Checked baggage: {formatBaggage(ticket.checkedBaggage)}
           </p>
 
         </div>
@@ -67,46 +67,28 @@ function FlightDetails({ flight, selectedClass }) {
           <h4>Onboard Services</h4>
 
           <p>
-            Meal: {ticket.meal}
+            Meal: {ticket.meal ?? "Not specified"}
           </p>
 
           <p>
-            Wi-Fi: {
-              services.wifi
-                ? ticket.wifiIncluded
-                  ? "Included"
-                  : "Available at extra cost"
-                : "Not available"
-            }
+            Wi-Fi: {formatWifi()}
           </p>
 
           <p>
-            Entertainment: {
-              services.entertainment
-                ? "Available"
-                : "Not available"
-            }
+            Entertainment: {formatAvailability(services.entertainment)}
           </p>
 
           <p>
-            USB charging: {
-              services.usbCharging
-                ? "Available"
-                : "Not available"
-            }
+            USB charging: {formatAvailability(services.usbCharging)}
           </p>
         </div> 
         <div className="flight-details-section">
           <h4>Ticket Conditions</h4>
           <p>
-            Refundable: {
-              ticket.refundable ? "Yes" : "No"
-            }
+            Refundable: {formatCondition(ticket.refundable)}
           </p>
           <p>
-            Priority boarding: {
-              ticket.priorityBoarding ? "Yes" : "No"
-            }
+            Priority boarding: {formatCondition(ticket.priorityBoarding)}
           </p>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import FlightDetails from "./FlightDetails";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import TicketOption from "./TicketOption";
-function FlightCard({ flight, displayFilter, currency, exchangeRate }) {
+function FlightCard({ flight, displayFilter, currency, exchangeRate,passengerCount }) {
   const [selectedClass, setSelectedClass] = useState("economy");
   const [showDetails, setShowDetails] = useState(false);
   const allTicketClasses = [
@@ -11,18 +11,20 @@ function FlightCard({ flight, displayFilter, currency, exchangeRate }) {
   ];
   const ticketClasses = allTicketClasses.filter((ticket) => {
   return (
+    flight.classes[ticket.key] &&
     displayFilter === "All" ||
     ticket.label === displayFilter
     );
   });
-  // Select the visible class automatically
-  useEffect(() => {
-    if (displayFilter !== "All") {
-      setSelectedClass(displayFilter.toLowerCase());
-    } else {
-      setSelectedClass("economy");
-    }
-  }, [displayFilter]);
+  const availableClasses = ticketClasses.filter((ticket) =>
+    flight.classes[ticket.key].seats >= passengerCount
+  );
+  const activeClass = availableClasses.some(
+    (ticket) => ticket.key === selectedClass
+  )
+    ? selectedClass
+    : availableClasses[0]?.key;
+
   const currencyCodes = {
     USD: "USD",
     TL: "TRY",
@@ -83,7 +85,8 @@ function FlightCard({ flight, displayFilter, currency, exchangeRate }) {
               flightClass={ticket.label}
               formattedPrice={formatPrice(option.price)}
               seats={option.seats}
-              selected={selectedClass === ticket.key}
+              selected={activeClass === ticket.key}
+              disabled={!(option.seats >= passengerCount)}
               onSelect={() => setSelectedClass(ticket.key)}
             />
           );
@@ -93,7 +96,8 @@ function FlightCard({ flight, displayFilter, currency, exchangeRate }) {
       <button
         type="button"
         className="flight-details-button"
-        aria-expanded={showDetails}
+        aria-expanded={showDetails && Boolean(activeClass)}
+        disabled={!activeClass}
         onClick={() => setShowDetails((prev) => !prev)}
       >
         {showDetails
@@ -101,17 +105,23 @@ function FlightCard({ flight, displayFilter, currency, exchangeRate }) {
           : "View Flight Details ▼"}
       </button>
 
-      {showDetails && (
+      {showDetails && activeClass && (
         <FlightDetails
           flight={flight}
-          selectedClass={selectedClass}
+          selectedClass={activeClass}
         />
       )}
       <button
+        type="button"
         className="select-flight-button"
+        disabled={!activeClass}
         onClick={() => {
+          if (!activeClass) {
+            return;
+          }
           console.log("Selected flight:", flight.id);
-          console.log("Selected class:", selectedClass);
+          console.log("Selected class:", activeClass);
+          console.log("Passengers:", passengerCount);
         }}
       >
         Select Flight

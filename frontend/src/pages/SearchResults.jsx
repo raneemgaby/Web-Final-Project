@@ -40,11 +40,20 @@ const exchangeRates = {
   TL: 40,
   EURO: 0.92
 };
+const passengerCount =
+    Number(searchData.adults) +
+    Number(searchData.children);
 
+function handleResetFilters() {
+  setSelectedFilter("All");
+  setSelectedStops("All");
+  setSelectedSort("Cheapest");
+}    
 function handleSearch(data) {
   setSearchData(data);
   setIsEditing(false);
   setHasSearched(true);
+  handleResetFilters();
 }
 function handleClearSearch() {
   setSearchData({ ...emptySearch });
@@ -76,8 +85,13 @@ const filteredFlights = flights.filter((flight) => {
     (selectedStops === "With stops" && flight.stops > 0); 
     
   const matchesClass =
-  selectedFilter === "All" ||
-  flight.classes[selectedFilter.toLowerCase()]?.seats > 0;  
+  selectedFilter === "All"
+    ? Object.values(flight.classes).some(
+        (ticket) => ticket.seats >= passengerCount
+      )
+    : flight.classes[selectedFilter.toLowerCase()]?.seats
+        >= passengerCount;
+         
   return matchesFrom && matchesTo && matchesStops && matchesClass;
 });
   const sortedFlights = [...filteredFlights].sort((a, b) => {
@@ -87,14 +101,14 @@ const filteredFlights = flights.filter((flight) => {
       const priceA =
         selectedFilter === "All"
           ? Math.min(
-              ...Object.values(a.classes).map((c) => c.price)
+              ...Object.values(a.classes).filter((c) => c.seats >= passengerCount).map((c) => c.price)
             )
           : a.classes[selectedFilter.toLowerCase()].price;
 
       const priceB =
         selectedFilter === "All"
           ? Math.min(
-              ...Object.values(b.classes).map((c) => c.price)
+             ...Object.values(b.classes).filter((c) => c.seats >= passengerCount).map((c) => c.price)
             )
           : b.classes[selectedFilter.toLowerCase()].price;
 
@@ -172,8 +186,15 @@ const filteredFlights = flights.filter((flight) => {
                 selectedCurrency={selectedCurrency}
                 onCurrencyChange={setSelectedCurrency}
               />
-
+              <button type="button" className="reset-filters-button" onClick={handleResetFilters}>
+                Reset Filters
+              </button>
             </div>
+            <div className="results-heading">
+              <h2>Search Results</h2>
+              <span aria-live="polite">{sortedFlights.length}{" "}{sortedFlights.length === 1 ? "flight found" : "flights found"}</span>
+            </div>
+
          <div className="flight-list">
           {sortedFlights.length > 0 ? (
 
@@ -185,6 +206,7 @@ const filteredFlights = flights.filter((flight) => {
                 displayFilter={selectedFilter}
                 currency={selectedCurrency}
                 exchangeRate={exchangeRates[selectedCurrency]}
+                passengerCount={passengerCount}
               />
             ))
           ) : (

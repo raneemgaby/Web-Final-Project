@@ -6,6 +6,11 @@ function SearchForm({ searchData,onSearch,onClear }) {
     ...searchData
   });
   const [error, setError] = useState("");
+  const now = new Date();
+
+  const today = new Date(
+    now.getTime() - now.getTimezoneOffset() * 60000
+  ).toISOString().split("T")[0];
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -14,6 +19,7 @@ function SearchForm({ searchData,onSearch,onClear }) {
       ...previous,
       [name]: value
     }));
+    setError("");
   }
 
   function changePassengers(type, amount) {
@@ -24,6 +30,7 @@ function SearchForm({ searchData,onSearch,onClear }) {
         Number(previous[type]) + amount
       )
     }));
+    setError("");
   }
 
   function handleSubmit(event) {
@@ -37,6 +44,18 @@ function SearchForm({ searchData,onSearch,onClear }) {
     }
     if (from.toLowerCase() === to.toLowerCase()) {
       setError("Departure and destination must be different.");
+      return;
+    }
+    if (formData.departureDate < today) {
+      setError("Departure date cannot be in the past.");
+      return;
+    }
+
+    if (
+      formData.returnDate &&
+      formData.returnDate < formData.departureDate
+    ) {
+      setError("Return date cannot be before departure date.");
       return;
     }
     if (
@@ -66,6 +85,7 @@ function SearchForm({ searchData,onSearch,onClear }) {
     children: 0
   });
 
+  setError("");
   onClear();
 }
 
@@ -108,6 +128,7 @@ function SearchForm({ searchData,onSearch,onClear }) {
             id="departureDate"
             name="departureDate"
             type="date"
+            min={today}
             value={formData.departureDate}
             onChange={handleChange}
             required
@@ -120,7 +141,7 @@ function SearchForm({ searchData,onSearch,onClear }) {
             id="returnDate"
             name="returnDate"
             type="date"
-            min={formData.departureDate}
+            min={formData.departureDate || today}
             value={formData.returnDate}
             onChange={handleChange}
           />
@@ -173,7 +194,7 @@ function SearchForm({ searchData,onSearch,onClear }) {
         </div>
       </div>
       {error && (
-        <p role="alert" style={{ color: "#C62828" }}>
+        <p role="alert" className="search-error">
           {error}
         </p>
       )}

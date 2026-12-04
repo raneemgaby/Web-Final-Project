@@ -63,9 +63,14 @@ const filteredFlights = flights.filter((flight) => {
   const matchesStops =
     selectedStops === "All" ||
     (selectedStops === "Non-stop" && flight.stops === 0) ||
-    (selectedStops === "With stops" && flight.stops > 0);  
-  return matchesFrom && matchesTo && matchesStops;
+    (selectedStops === "With stops" && flight.stops > 0); 
+    
+  const matchesClass =
+  selectedFilter === "All" ||
+  flight.classes[selectedFilter.toLowerCase()]?.seats > 0;  
+  return matchesFrom && matchesTo && matchesStops && matchesClass;
 });
+
   return (
     <div className="search-page">
       <div className="search-container">
@@ -129,6 +134,7 @@ const filteredFlights = flights.filter((flight) => {
               <FlightCard
                 key={flight.id}
                 flight={flight}
+                displayFilter={selectedFilter}
               />
             ))
           ) : (

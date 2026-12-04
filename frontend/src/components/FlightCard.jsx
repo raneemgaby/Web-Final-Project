@@ -1,12 +1,19 @@
 import { useState } from "react";
 import TicketOption from "./TicketOption";
-function FlightCard({ flight }) {
+function FlightCard({ flight, displayFilter }) {
   const [selectedClass, setSelectedClass] = useState("economy");
   const allTicketClasses = [
   { key: "economy", label: "Economy" },
   { key: "comfort", label: "Comfort" },
   { key: "vip", label: "VIP" }
-];
+  ];
+  const ticketClasses = allTicketClasses.filter((ticket) => {
+  return (
+    displayFilter === "All" ||
+    ticket.label === displayFilter
+    );
+  });
+
   return (
     <div className="flight-card">
       <div className="flight-header">
@@ -43,7 +50,7 @@ function FlightCard({ flight }) {
       </div>
 
       <div className="ticket-options">
-        {allTicketClasses.map((ticket) => {
+        {ticketClasses.map((ticket) => {
 
           const option = flight.classes[ticket.key];
 

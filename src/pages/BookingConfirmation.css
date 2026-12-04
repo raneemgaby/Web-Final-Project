@@ -67,7 +67,7 @@
     margin: 16px 0;
 }
 
-.confirmation-summary hr, .confirmation-coins hr {
+.confirmation-summary hr{
     border: none;
     border-top: 1px solid #d5dce5;
     margin: 20px 0;
@@ -89,23 +89,6 @@
     overflow-wrap: anywhere;
 }
 
-.confirmation-coins {
-    background-color: #fffbeb;
-    border: 1px solid #e6d39b;
-    border-radius: 12px;
-    padding: 25px;
-}
-
-.confirmation-coins h2 {
-    color: #b58a16;
-    margin-top: 0;
-}
-
-.confirmation-coin-balance {
-    color: #b58a16;
-    font-size: 22px;
-}
-
 .confirmation-footer {
     text-align: center;
     color: #64748b;
@@ -116,7 +99,7 @@
     .confirmation-container {
         padding: 20px;
     }
-    .confirmation-summary, .confirmation-coins {
+    .confirmation-summary{
         padding: 15px;
     }
     .confirmation-header h1 {

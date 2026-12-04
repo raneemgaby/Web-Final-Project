@@ -1,5 +1,6 @@
 import "./BookingConfirmation.css";
 import { BookingNavigation } from "../components/BookingNavigation.jsx";
+import { CloudCoinsSummary } from "../components/CloudCoinsSummary.jsx";
 
 export function BookingConfirmation({ passengers = [], booking, paymentResult }) {
 
@@ -63,32 +64,7 @@ export function BookingConfirmation({ passengers = [], booking, paymentResult })
                     <p className="confirmation-payment-id"> Payment ID: {paymentResult.paymentId} </p>
 
                 </section>
-
-                {paymentResult.updatedCoinBalance !== null && (
-
-                    <section className="confirmation-coins">
-                        <h2>Cloud Coins</h2>
-
-                        <div className="confirmation-row">
-                            <span>Coins redeemed</span>
-                            <strong> {paymentResult.redeemedCoins > 0 ? `-${paymentResult.redeemedCoins}` : "0"} </strong>
-                        </div>
-
-                        <div className="confirmation-row">
-                            <span>Coins earned</span>
-                            <strong className="confirmation-success"> +{paymentResult.earnedCoins} </strong>
-                        </div>
-
-                        <hr />
-
-                        <div className="confirmation-row">
-                            <span>Current balance</span>
-                            <strong className="confirmation-coin-balance"> {paymentResult.updatedCoinBalance} Coins </strong>
-                        </div>
-
-                    </section>
-
-                )}
+                <CloudCoinsSummary paymentResult={paymentResult} />
                 <p className="confirmation-footer"> Thank you for choosing Cloud Airlines. </p>
 
             </div>

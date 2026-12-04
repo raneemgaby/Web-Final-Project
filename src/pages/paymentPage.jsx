@@ -6,6 +6,7 @@ import {detectCardNetwork,formatCardNumber,formatExpiryDate,formatCVV} from "../
 import { validatePaymentDetails } from "../utils/paymentValidation.js";
 import { submitPayment } from "../services/paymentApi.js";
 import { BookingNavigation } from "../components/BookingNavigation.jsx";
+import { CloudCoinsSummary } from "../components/CloudCoinsSummary.jsx";
 
 export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPaymentSuccess,onConfirmationContinue}){
 
@@ -223,14 +224,7 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
                         <p><strong>Booking ID: </strong>{paymentResult.bookingId}</p>
                         <p><strong>Payment ID: </strong>{paymentResult.paymentId}</p>
                         <p><strong>Amount paid: </strong>{formatPrice(paymentResult.amount,paymentResult.currency)}</p>
-                        {paymentResult.updatedCoinBalance !== null && (
-                            <div className="payment-coin-result">
-                                <h4>Cloud Coins</h4>
-                                <p> Coins redeemed: <strong className="payment-coins-redeemed"> {" "} {paymentResult.redeemedCoins > 0 ? `-${paymentResult.redeemedCoins}` : "0"} </strong> </p>
-                                <p> Coins earned: <strong className="payment-coins-earned"> {" "}+{paymentResult.earnedCoins} </strong> </p>
-                                <p> Updated balance: <strong className="payment-coins-balance"> {" "}{paymentResult.updatedCoinBalance} Coins </strong> </p>
-                            </div>
-                        )}
+                        <CloudCoinsSummary paymentResult={paymentResult} />
                         <button type="button" className="payment-pay-button" onClick={onConfirmationContinue} > View Booking Confirmation </button>
                     </div>
                 )}

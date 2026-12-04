@@ -342,25 +342,8 @@
     margin: 10px 0;
 }
 
-
-/* Successful payment coin information */
-.payment-coin-result {
-    margin-top: 18px;
-    padding-top: 15px;
-    border-top: 1px solid #86efac;
-}
-.payment-coin-result h4 {
-    margin: 0 0 12px;
-    color: #243b64;
-    font-size: 18px;
-}
-.payment-coins-redeemed {
-    color: #dc2626;
-}
-.payment-coins-earned {
-    color: #16a34a;
-}
-.payment-coins-balance {
-    color: #b58a16;
-    font-size: 18px;
+/*Add spacing around the reusable component*/
+.payment-success-message .cloud-coins-summary {
+    margin: 20px 0;
+    color: #172033;
 }

@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import TicketOption from "./TicketOption";
 function FlightCard({ flight, displayFilter, currency, exchangeRate }) {
   const [selectedClass, setSelectedClass] = useState("economy");
+  const [showDetails, setShowDetails] = useState(false);
   const allTicketClasses = [
   { key: "economy", label: "Economy" },
   { key: "comfort", label: "Comfort" },
@@ -89,10 +90,23 @@ function FlightCard({ flight, displayFilter, currency, exchangeRate }) {
         })}
 
       </div>
-      <FlightDetails
-        flight={flight}
-        selectedClass={selectedClass}
-      />
+      <button
+        type="button"
+        className="flight-details-button"
+        aria-expanded={showDetails}
+        onClick={() => setShowDetails((prev) => !prev)}
+      >
+        {showDetails
+          ? "Hide Flight Details ▲"
+          : "View Flight Details ▼"}
+      </button>
+
+      {showDetails && (
+        <FlightDetails
+          flight={flight}
+          selectedClass={selectedClass}
+        />
+      )}
       <button
         className="select-flight-button"
         onClick={() => {

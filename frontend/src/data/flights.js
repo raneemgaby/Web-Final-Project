@@ -19,7 +19,6 @@ const flights = [
 
     duration: 235,
     stops: 0,
-
     aircraft: "Airbus A321",
 
     services: {
@@ -29,9 +28,38 @@ const flights = [
     },
 
     classes: {
-      economy: { price: 320, seats: 15 },
-      comfort: { price: 890, seats: 8 },
-      vip: { price: 1450, seats: 5 }
+      economy: {
+        price: 320,
+        seats: 15,
+        cabinBaggage: 8,
+        checkedBaggage: 23,
+        meal: "Standard meal",
+        wifiIncluded: false,
+        refundable: false,
+        priorityBoarding: false
+      },
+
+      comfort: {
+        price: 890,
+        seats: 8,
+        cabinBaggage: 10,
+        checkedBaggage: 30,
+        meal: "Premium meal",
+        wifiIncluded: true,
+        refundable: false,
+        priorityBoarding: true
+      },
+
+      vip: {
+        price: 1450,
+        seats: 5,
+        cabinBaggage: 12,
+        checkedBaggage: 40,
+        meal: "Premium menu",
+        wifiIncluded: true,
+        refundable: true,
+        priorityBoarding: true
+      }
     }
   },
 
@@ -55,7 +83,6 @@ const flights = [
 
     duration: 235,
     stops: 0,
-
     aircraft: "Airbus A320",
 
     services: {
@@ -65,9 +92,38 @@ const flights = [
     },
 
     classes: {
-      economy: { price: 355, seats: 12 },
-      comfort: { price: 975, seats: 6 },
-      vip: { price: 1620, seats: 3 }
+      economy: {
+        price: 355,
+        seats: 12,
+        cabinBaggage: 8,
+        checkedBaggage: 20,
+        meal: "Standard meal",
+        wifiIncluded: false,
+        refundable: false,
+        priorityBoarding: false
+      },
+
+      comfort: {
+        price: 975,
+        seats: 6,
+        cabinBaggage: 10,
+        checkedBaggage: 30,
+        meal: "Premium meal",
+        wifiIncluded: true,
+        refundable: false,
+        priorityBoarding: true
+      },
+
+      vip: {
+        price: 1620,
+        seats: 3,
+        cabinBaggage: 12,
+        checkedBaggage: 40,
+        meal: "Premium menu",
+        wifiIncluded: true,
+        refundable: true,
+        priorityBoarding: true
+      }
     }
   },
 
@@ -91,7 +147,6 @@ const flights = [
 
     duration: 285,
     stops: 1,
-
     aircraft: "Airbus A320",
 
     services: {
@@ -101,9 +156,38 @@ const flights = [
     },
 
     classes: {
-      economy: { price: 285, seats: 20 },
-      comfort: { price: 760, seats: 10 },
-      vip: { price: 1290, seats: 4 }
+      economy: {
+        price: 285,
+        seats: 20,
+        cabinBaggage: 8,
+        checkedBaggage: 23,
+        meal: "Standard meal",
+        wifiIncluded: false,
+        refundable: false,
+        priorityBoarding: false
+      },
+
+      comfort: {
+        price: 760,
+        seats: 10,
+        cabinBaggage: 10,
+        checkedBaggage: 30,
+        meal: "Premium meal",
+        wifiIncluded: false,
+        refundable: false,
+        priorityBoarding: true
+      },
+
+      vip: {
+        price: 1290,
+        seats: 4,
+        cabinBaggage: 12,
+        checkedBaggage: 40,
+        meal: "Premium menu",
+        wifiIncluded: false,
+        refundable: true,
+        priorityBoarding: true
+      }
     }
   }
 ];

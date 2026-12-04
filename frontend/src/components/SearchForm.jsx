@@ -5,6 +5,7 @@ function SearchForm({ searchData,onSearch,onClear }) {
   const [formData, setFormData] = useState({
     ...searchData
   });
+  const [error, setError] = useState("");
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -27,6 +28,28 @@ function SearchForm({ searchData,onSearch,onClear }) {
 
   function handleSubmit(event) {
     event.preventDefault();
+    const from = formData.from.trim();
+    const to = formData.to.trim();
+
+    if (!from || !to || !formData.departureDate) {
+      setError("Please fill in all required fields.");
+      return;
+    }
+    if (from.toLowerCase() === to.toLowerCase()) {
+      setError("Departure and destination must be different.");
+      return;
+    }
+    if (
+      !Number.isInteger(formData.adults) ||
+      !Number.isInteger(formData.children) ||
+      formData.adults < 1 ||
+      formData.children < 0
+    ) {
+      setError("Please enter a valid number of passengers.");
+      return;
+    }
+    setError("");
+
     onSearch({
     ...formData,
     from: formData.from.trim(),
@@ -148,9 +171,12 @@ function SearchForm({ searchData,onSearch,onClear }) {
             </button>
           </div>
         </div>
-
       </div>
-
+      {error && (
+        <p role="alert" style={{ color: "#C62828" }}>
+          {error}
+        </p>
+      )}
       <div className="search-form-actions">
         <button
           type="submit"

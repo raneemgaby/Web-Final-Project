@@ -93,7 +93,13 @@ const filteredFlights = flights.filter((flight) => {
 
       return priceA - priceB;
     }
+    if (selectedSort === "Fastest") {
+      return a.duration - b.duration;
+    }
 
+    if (selectedSort === "Earliest") {
+      return a.departure.time.localeCompare(b.departure.time);
+    }
     return 0;
   });
 

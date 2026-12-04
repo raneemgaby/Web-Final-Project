@@ -7,6 +7,8 @@ import { validatePaymentDetails } from "../utils/paymentValidation.js";
 import { submitPayment } from "../services/paymentApi.js";
 import { BookingNavigation } from "../components/BookingNavigation.jsx";
 import { CloudCoinsSummary } from "../components/CloudCoinsSummary.jsx";
+import { SummaryRow } from "../components/SummaryRow.jsx";
+import { CardDetailsForm } from "../components/CardDetailsForm.jsx";
 
 export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPaymentSuccess,onConfirmationContinue}){
 
@@ -101,33 +103,21 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
             <div className="payment-container">
                 <div className="payment-header">
                     <h1>Payment</h1>
-                </div>
+            </div>
 
-                <section className="payment-summary">
-                    <div className="payment-summary-row">
-                        <span>{booking.ticketClass} tickets × {ticketCount}</span>
-                        <strong>{formatPrice(ticketTotal, booking.currency)}</strong>
-                    </div>
-                    {booking.extraBaggageWeight > 0 && (
-                        <div className="payment-summary-row">
-                            <span>Extra baggage +{booking.extraBaggageWeight} kg</span>
-                            <strong>{formatPrice(baggageTotal, booking.currency)}</strong>
-                        </div>
-                    )}
+            <section className="payment-summary">
+                <SummaryRow className="payment-summary-row" label={`${booking.ticketClass} tickets × ${ticketCount}`} value={formatPrice(ticketTotal, booking.currency)} />
+                {booking.extraBaggageWeight > 0 && (
+                    <SummaryRow className="payment-summary-row" label={`Extra baggage +${booking.extraBaggageWeight} kg`} value={formatPrice(baggageTotal, booking.currency)} />
+                )}
 
-                    {displayedDiscount > 0 && (
-                        <div className="payment-summary-row">
-                            <span>10% coin discount</span>
-                            <strong>-{formatPrice(displayedDiscount, booking.currency)}</strong>
-                        </div>
-                    )}
+                {displayedDiscount > 0 && (
+                <SummaryRow className="payment-summary-row" label="10% coin discount" value={`-${formatPrice(displayedDiscount, booking.currency)}`} />
+                )}
+ 
+               <SummaryRow className="payment-summary-row payment-total" label="Total" value={formatPrice(displayedPayment, booking.currency)} boldLabel={true} />
 
-                    <div className="payment-summary-row payment-total">
-                        <strong>Total</strong>
-                        <strong>{formatPrice(displayedPayment, booking.currency)}</strong>
-                    </div>
-
-                </section>
+            </section>
 
                 {signedInUser && (
                     <section className="payment-coins">
@@ -177,42 +167,7 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
 
                     </div>
                 </section>
-
-                <section className="payment-card-details">
-                    <h2>Card details</h2>
-                    <p className="payment-test-notice">Demo payment — use test card details only.</p>
-                    <fieldset className="payment-card-fieldset" disabled={isSubmitting || Boolean(paymentResult)}>
-                        <label>
-                            Card number
-                            <input type="text" name="cardNumber" inputMode="numeric" placeholder="Enter test card number" value={cardDetails.cardNumber} onChange={handleCardChange} onBlur={handleCardBlur} maxLength={23} autoComplete="off" className={touchedFields.cardNumber && paymentErrors.cardNumber? "payment-invalid-input": ""}/>
-                            {detectedCard && (<span className="detected-card-network">{detectedCard.name} detected</span>)}
-                            {touchedFields.cardNumber && paymentErrors.cardNumber && (
-                            <span className="payment-field-error"> {paymentErrors.cardNumber}</span>)}
-                        </label>
-
-                        <label>
-                            Name on card
-                            <input type="text" name="cardHolderName" placeholder="Enter name on card" value={cardDetails.cardHolderName} onChange={handleCardChange} onBlur={handleCardBlur} autoComplete="off" className={touchedFields.cardHolderName && paymentErrors.cardHolderName? "payment-invalid-input": ""}/>
-                            {touchedFields.cardHolderName && paymentErrors.cardHolderName && (<span className="payment-field-error">{paymentErrors.cardHolderName}</span>)}
-                        </label>
-
-                        <div className="payment-card-row">
-                            <label>
-                                Expiry date
-                                <input type="text" name="expiryDate" inputMode="numeric" placeholder="MM/YY" value={cardDetails.expiryDate} onChange={handleCardChange} onBlur={handleCardBlur} maxLength={5} autoComplete="off" className={touchedFields.expiryDate && paymentErrors.expiryDate? "payment-invalid-input": ""}/>
-                                {touchedFields.expiryDate && paymentErrors.expiryDate && (<span className="payment-field-error">{paymentErrors.expiryDate}</span>)}
-                            </label>
-
-                            <label>
-                                CVV
-                                <input type="password" name="cvv" inputMode="numeric" placeholder={cvvLength === 4? "••••" : "•••"} value={cardDetails.cvv} onChange={handleCardChange} onBlur={handleCardBlur} maxLength={cvvLength} autoComplete="off" className={touchedFields.cvv && paymentErrors.cvv? "payment-invalid-input": ""}/>
-                                {detectedCard && (<span className="payment-input-hint">{cvvLength}-digit security code</span>)}
-                                {touchedFields.cvv && paymentErrors.cvv && (<span className="payment-field-error">{paymentErrors.cvv}</span>)}
-                            </label>
-                        </div>
-                    </fieldset>
-                </section>
-                
+                <CardDetailsForm cardDetails={cardDetails} touchedFields={touchedFields} paymentErrors={paymentErrors} detectedCard={detectedCard} cvvLength={cvvLength} isSubmitting={isSubmitting} paymentResult={paymentResult} handleCardChange={handleCardChange} handleCardBlur={handleCardBlur} />
                 {paymentError && (<div className="payment-server-error" role="alert">{paymentError}</div>)}
 
                 <button type="button" className="payment-pay-button" disabled={!isPaymentValid ||isSubmitting ||Boolean(paymentResult)} onClick={handlePayment}> {isSubmitting?"Processing payment...": paymentResult? "Payment completed ✓": `Pay ${formatPrice(finalPayment, booking.currency)}`}</button>

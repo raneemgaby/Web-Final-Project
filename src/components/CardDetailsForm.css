@@ -1,0 +1,96 @@
+/* Card details */
+.payment-card-details {
+    margin-bottom: 24px;
+}
+.payment-card-details h2 {
+    font-size: 23px;
+    margin-bottom: 24px;
+}
+.payment-card-details label {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    font-weight: bold;
+}
+.payment-card-details input {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 17px;
+    background-color: white;
+}
+.payment-card-details input:focus {
+    outline: 2px solid #102e64;
+    border-color: #102e64;
+}
+.payment-card-details input::placeholder {
+    color: #9ca3af;
+}
+
+/* Expiry date and CVV layout */
+.payment-card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+.payment-card-row label {
+    min-width: 0;
+}
+
+/* Demo payment notice */
+.payment-test-notice {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+/* Detected network message */
+.detected-card-network {
+    font-size: 13px;
+    font-weight: normal;
+    color: #15803d;
+}
+.payment-input-hint {
+    font-size: 12px;
+    font-weight: normal;
+    color: #64748b;
+}
+
+/* Field validation errors */
+.payment-field-error {
+    display: block;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.4;
+}
+.payment-card-details input.payment-invalid-input {
+    border: 1px solid #dc2626;
+    background-color: #fffafa;
+}
+.payment-card-details input.payment-invalid-input:focus {
+    outline: 2px solid #dc2626;
+    border-color: #dc2626;
+}
+
+/* Processing state */
+.payment-card-fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+.payment-card-fieldset:disabled {
+    opacity: 0.7;
+}
+
+/* Mobile responsive design */
+@media (max-width: 480px) {
+    .payment-card-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

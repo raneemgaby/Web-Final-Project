@@ -20,21 +20,18 @@ const flights = [
     duration: 235,
     stops: 0,
 
+    aircraft: "Airbus A321",
+
+    services: {
+      wifi: true,
+      entertainment: true,
+      usbCharging: true
+    },
+
     classes: {
-      economy: {
-        price: 320,
-        seats: 15
-      },
-
-      comfort: {
-        price: 890,
-        seats: 8
-      },
-
-      vip: {
-        price: 1450,
-        seats: 5
-      }
+      economy: { price: 320, seats: 15 },
+      comfort: { price: 890, seats: 8 },
+      vip: { price: 1450, seats: 5 }
     }
   },
 
@@ -58,21 +55,19 @@ const flights = [
 
     duration: 235,
     stops: 0,
+
+    aircraft: "Airbus A320",
+
+    services: {
+      wifi: true,
+      entertainment: false,
+      usbCharging: true
+    },
+
     classes: {
-      economy: {
-        price: 355,
-        seats: 12
-      },
-
-      comfort: {
-        price: 975,
-        seats: 6
-      },
-
-      vip: {
-        price: 1620,
-        seats: 3
-      }
+      economy: { price: 355, seats: 12 },
+      comfort: { price: 975, seats: 6 },
+      vip: { price: 1620, seats: 3 }
     }
   },
 
@@ -96,21 +91,19 @@ const flights = [
 
     duration: 285,
     stops: 1,
+
+    aircraft: "Airbus A320",
+
+    services: {
+      wifi: false,
+      entertainment: false,
+      usbCharging: true
+    },
+
     classes: {
-      economy: {
-        price: 285,
-        seats: 20
-      },
-
-      comfort: {
-        price: 760,
-        seats: 10
-      },
-
-      vip: {
-        price: 1290,
-        seats: 4
-      }
+      economy: { price: 285, seats: 20 },
+      comfort: { price: 760, seats: 10 },
+      vip: { price: 1290, seats: 4 }
     }
   }
 ];

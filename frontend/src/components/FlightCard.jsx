@@ -1,3 +1,4 @@
+import FlightDetails from "./FlightDetails";
 import { useState, useEffect } from "react";
 import TicketOption from "./TicketOption";
 function FlightCard({ flight, displayFilter, currency, exchangeRate }) {
@@ -88,6 +89,10 @@ function FlightCard({ flight, displayFilter, currency, exchangeRate }) {
         })}
 
       </div>
+      <FlightDetails
+        flight={flight}
+        selectedClass={selectedClass}
+      />
       <button
         className="select-flight-button"
         onClick={() => {

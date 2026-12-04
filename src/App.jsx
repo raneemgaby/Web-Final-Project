@@ -4,9 +4,10 @@ import { PaymentPage } from "./pages/paymentPage.jsx";
 import { mockBookingData } from "./data/mockBookingData";
 import { getAccount } from "./services/accountApi.js";
 import { BookingConfirmation } from "./pages/BookingConfirmation.jsx";
+import { LoginPage } from "./pages/LoginPage.jsx";
 
 function App() {
-    const [currentPage, setCurrentPage]= useState("passenger-info");
+    const [currentPage, setCurrentPage] = useState("login");
     const [passengers, setPassengers]= useState([{id: 1,title: "",Gender: "",FirstName: "",lastName: "",DateOfBirth: "",Nationality: "",passportNumber: "",PassengerExpireDate: "",email: "",phone: ""}]);
     const [signedInUser, setSignedInUser] = useState({
         title: "Ms",
@@ -80,6 +81,7 @@ function App() {
             {currentPage === "passenger-info" && ( <PassengerInfoPage signedInUser={signedInUser} initialPassengers={passengers} onContinue={handlePassengerContinue} /> )}
             {currentPage === "payment" && ( <PaymentPage passengers={passengers} signedInUser={signedInUser} booking={mockBookingData} onBack={handlePaymentBack} onPaymentSuccess={handlePaymentSuccess} onConfirmationContinue={handleConfirmationContinue} /> )}
             {currentPage === "confirmation" && completedPayment && ( <BookingConfirmation passengers={passengers} booking={mockBookingData} paymentResult={completedPayment} signedInUser={signedInUser} /> )}
+            {currentPage === "login" && <LoginPage />}       
         </> 
     );
 }

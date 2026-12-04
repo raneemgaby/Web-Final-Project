@@ -1,0 +1,14 @@
+/* Account header */
+.account-header {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 15px 25px;
+}
+.account-name {
+    background-color: #dbeafe;
+    color: #102e66;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+}

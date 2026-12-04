@@ -4,6 +4,7 @@ import "./PassengerInfo.css";
 import {validateField,isPassengerValid} from "../utils/passengerValidation.js"
 import { nationalities } from "../../shared/nationalities.js";
 import { BookingNavigation } from "../components/BookingNavigation.jsx";
+import {AccountHeader} from "../components/AccountHeader.jsx";
 
 function getPassengerIdentityType(dateOfBirth) {
     if (typeof dateOfBirth!=="string"){
@@ -189,20 +190,6 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
                 <button type="submit" className="continue-button" disabled={isSubmitting}>{isSubmitting? "Processing...":"Continue"}</button>
             </form>
         </main>
-    );
-}
-function AccountHeader({ signedInUser }){ //Displays the signed-in user's name
-    if (!signedInUser) {
-        return null;
-    }
-    const firstName= signedInUser.FirstName ?? signedInUser.firstName??"";
-    const lastName= signedInUser.lastName ?? signedInUser.LastName??"";
-    return (
-        <header className="account-header">
-            <div className="account-name">
-                {firstName}{" "}{lastName? `${lastName.charAt(0)}.`: ""}
-            </div>
-        </header>
     );
 }
 

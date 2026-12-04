@@ -73,6 +73,30 @@ const filteredFlights = flights.filter((flight) => {
   flight.classes[selectedFilter.toLowerCase()]?.seats > 0;  
   return matchesFrom && matchesTo && matchesStops && matchesClass;
 });
+  const sortedFlights = [...filteredFlights].sort((a, b) => {
+
+    if (selectedSort === "Cheapest") {
+
+      const priceA =
+        selectedFilter === "All"
+          ? Math.min(
+              ...Object.values(a.classes).map((c) => c.price)
+            )
+          : a.classes[selectedFilter.toLowerCase()].price;
+
+      const priceB =
+        selectedFilter === "All"
+          ? Math.min(
+              ...Object.values(b.classes).map((c) => c.price)
+            )
+          : b.classes[selectedFilter.toLowerCase()].price;
+
+      return priceA - priceB;
+    }
+
+    return 0;
+  });
+
 
   return (
     <div className="search-page">
@@ -134,9 +158,9 @@ const filteredFlights = flights.filter((flight) => {
 
             </div>
          <div className="flight-list">
-          {filteredFlights.length > 0 ? (
+          {sortedFlights.length > 0 ? (
 
-            filteredFlights.map((flight) => (
+            sortedFlights.map((flight) => (
 
               <FlightCard
                 key={flight.id}

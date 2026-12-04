@@ -5,6 +5,7 @@ import SearchForm from "../components/SearchForm";
 import flights from "../data/flights";
 import SearchSummary from "../components/SearchSummary";
 import FilterBar from "../components/FilterBar";
+import SortSelector from "../components/SortSelector";
 
 function SearchResults() {
   const location = useLocation();
@@ -31,6 +32,7 @@ const [isEditing, setIsEditing] = useState(!hasInitialSearch);
 const [hasSearched, setHasSearched] = useState(hasInitialSearch);
 const [selectedFilter, setSelectedFilter] = useState("All");
 const [selectedStops, setSelectedStops] = useState("All");
+const [selectedSort, setSelectedSort] = useState("Cheapest");
 
 function handleSearch(data) {
   setSearchData(data);
@@ -43,6 +45,7 @@ function handleClearSearch() {
   setIsEditing(true);
   setSelectedFilter("All");
   setSelectedStops("All");
+  setSelectedSort("Cheapest");
 }
 const filteredFlights = flights.filter((flight) => {
 
@@ -123,6 +126,10 @@ const filteredFlights = flights.filter((flight) => {
                 onFilterChange={setSelectedFilter}
                 selectedStops={selectedStops}
                 onStopsChange={setSelectedStops}
+              />
+              <SortSelector
+                selectedSort={selectedSort}
+                onSortChange={setSelectedSort}
               />
 
             </div>

@@ -12,3 +12,9 @@
     border-radius: 8px;
     font-weight: 600;
 }
+
+@media (max-width: 600px) {
+    .account-header {
+        padding: 12px 8px;
+    }
+}

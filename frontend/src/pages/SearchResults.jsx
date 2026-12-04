@@ -6,6 +6,7 @@ import flights from "../data/flights";
 import SearchSummary from "../components/SearchSummary";
 import FilterBar from "../components/FilterBar";
 import SortSelector from "../components/SortSelector";
+import CurrencySelector from "../components/CurrencySelector";
 
 function SearchResults() {
   const location = useLocation();
@@ -33,6 +34,12 @@ const [hasSearched, setHasSearched] = useState(hasInitialSearch);
 const [selectedFilter, setSelectedFilter] = useState("All");
 const [selectedStops, setSelectedStops] = useState("All");
 const [selectedSort, setSelectedSort] = useState("Cheapest");
+const [selectedCurrency, setSelectedCurrency] = useState("USD");
+const exchangeRates = {
+  USD: 1,
+  TL: 40,
+  EURO: 0.92
+};
 
 function handleSearch(data) {
   setSearchData(data);
@@ -161,6 +168,10 @@ const filteredFlights = flights.filter((flight) => {
                 selectedSort={selectedSort}
                 onSortChange={setSelectedSort}
               />
+              <CurrencySelector
+                selectedCurrency={selectedCurrency}
+                onCurrencyChange={setSelectedCurrency}
+              />
 
             </div>
          <div className="flight-list">
@@ -172,6 +183,8 @@ const filteredFlights = flights.filter((flight) => {
                 key={flight.id}
                 flight={flight}
                 displayFilter={selectedFilter}
+                currency={selectedCurrency}
+                exchangeRate={exchangeRates[selectedCurrency]}
               />
             ))
           ) : (

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import TicketOption from "./TicketOption";
-function FlightCard({ flight, displayFilter }) {
+function FlightCard({ flight, displayFilter, currency, exchangeRate }) {
   const [selectedClass, setSelectedClass] = useState("economy");
   const allTicketClasses = [
   { key: "economy", label: "Economy" },
@@ -21,6 +21,19 @@ function FlightCard({ flight, displayFilter }) {
       setSelectedClass("economy");
     }
   }, [displayFilter]);
+  const currencyCodes = {
+    USD: "USD",
+    TL: "TRY",
+    EURO: "EUR"
+  };
+
+  function formatPrice(price) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: currencyCodes[currency],
+      maximumFractionDigits: 2
+    }).format(price * exchangeRate);
+  }
 
   return (
     <div className="flight-card">
@@ -66,7 +79,7 @@ function FlightCard({ flight, displayFilter }) {
             <TicketOption
               key={ticket.key}
               flightClass={ticket.label}
-              formattedPrice={`$${option.price}`}
+              formattedPrice={formatPrice(option.price)}
               seats={option.seats}
               selected={selectedClass === ticket.key}
               onSelect={() => setSelectedClass(ticket.key)}

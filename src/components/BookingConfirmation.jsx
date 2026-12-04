@@ -15,8 +15,6 @@ export function BookingConfirmation({ passengers = [], booking, paymentResult })
         <div className="confirmation-page">
             <BookingNavigation activePage="booking-confirmation" isPaymentCompleted={true} />
 
-        <div className="confirmation-container"></div>
-
             <div className="confirmation-container">
                 <h2 className="confirmation-airline"> Cloud Airlines </h2>
 

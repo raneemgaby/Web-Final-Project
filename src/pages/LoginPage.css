@@ -195,3 +195,17 @@
         font-size: 22px;
     }
 }
+
+/* Login validation errors */
+.login-error {
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 400;
+}
+.login-form input.invalid-input {
+    border-color: #dc2626;
+}
+.login-form input.invalid-input:focus {
+    outline: 2px solid #dc2626;
+    border-color: #dc2626;
+}

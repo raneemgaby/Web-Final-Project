@@ -1,6 +1,32 @@
 import "./LoginPage.css";
+import { useState } from "react";
+import { validateLogin } from "../utils/authValidation.js";
 
 export function LoginPage() {
+    const [loginData, setLoginData] = useState({ identifier: "", password: "", rememberMe: false });
+    const [errors, setErrors] = useState({});
+    const [submitAttempted, setSubmitAttempted] = useState(false);
+    
+    function handleChange(event) {
+        const { name, value, type, checked } = event.target;
+        const updatedData = { ...loginData, [name]: type === "checkbox" ? checked : value };
+        setLoginData(updatedData);
+        if (submitAttempted) {
+            setErrors(validateLogin(updatedData));
+        }
+    }
+     
+    function handleSubmit(event) {
+        event.preventDefault();
+        setSubmitAttempted(true);
+        const validationErrors = validateLogin(loginData);
+        setErrors(validationErrors);
+
+        if (Object.keys(validationErrors).length > 0) { //stops the submission if there are validation errors
+            return;
+        }
+    }
+
     return (
         <div className="login-page">
             <div className="login-container">
@@ -11,22 +37,24 @@ export function LoginPage() {
 
                 <p className="login-description"> Sign in to your Cloud Airlines account to manage your bookings and e-tickets. </p>
 
-                <form className="login-form">
+                <form className="login-form" onSubmit={handleSubmit} noValidate > {/*noValidate disables the browser's automatic validation messages so that we can display our own red error messages*/}
 
                     <label>
                         Passenger ID or Email
-                        <input type="text" name="identifier" placeholder="Enter your passenger ID or email" autoComplete="username" required />
+                        <input type="text" name="identifier" placeholder="Enter your passenger ID or email" autoComplete="username" value={loginData.identifier} onChange={handleChange} className={errors.identifier ? "invalid-input" : ""} aria-invalid={Boolean(errors.identifier)} required />
+                        {errors.identifier && ( <span className="login-error"> {errors.identifier} </span> )}
                     </label>
 
                     <label>
                         Password
-                        <input type="password" name="password" placeholder="Enter your password" autoComplete="current-password" required />
+                        <input type="password" name="password" placeholder="Enter your password" autoComplete="current-password" value={loginData.password} onChange={handleChange} className={errors.password ? "invalid-input" : ""} aria-invalid={Boolean(errors.password)} required />
+                        {errors.password && ( <span className="login-error"> {errors.password} </span> )}
                     </label>
 
                     <div className="login-options">
 
                         <label className="remember-me">
-                            <input type="checkbox" name="rememberMe" />
+                            <input type="checkbox" name="rememberMe" checked={loginData.rememberMe} onChange={handleChange} />
                             Remember me
                         </label>
 

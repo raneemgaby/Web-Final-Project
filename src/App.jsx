@@ -5,6 +5,7 @@ import { mockBookingData } from "./data/mockBookingData";
 import { getAccount } from "./services/accountApi.js";
 import { BookingConfirmation } from "./pages/BookingConfirmation.jsx";
 import { LoginPage } from "./pages/LoginPage.jsx";
+import { CreateAccountPage } from "./pages/CreateAccountPage.jsx";
 
 function App() {
     const [currentPage, setCurrentPage] = useState("login");
@@ -81,7 +82,8 @@ function App() {
             {currentPage === "passenger-info" && ( <PassengerInfoPage signedInUser={signedInUser} initialPassengers={passengers} onContinue={handlePassengerContinue} /> )}
             {currentPage === "payment" && ( <PaymentPage passengers={passengers} signedInUser={signedInUser} booking={mockBookingData} onBack={handlePaymentBack} onPaymentSuccess={handlePaymentSuccess} onConfirmationContinue={handleConfirmationContinue} /> )}
             {currentPage === "confirmation" && completedPayment && ( <BookingConfirmation passengers={passengers} booking={mockBookingData} paymentResult={completedPayment} signedInUser={signedInUser} /> )}
-            {currentPage === "login" && <LoginPage />}       
+            {currentPage === "login" && ( <LoginPage onCreateAccount={() => setCurrentPage("create-account") }/> )}
+            {currentPage === "create-account" && ( <CreateAccountPage onSignIn={() => setCurrentPage("login")} /> )}       
         </> 
     );
 }

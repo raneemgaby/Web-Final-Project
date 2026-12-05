@@ -3,7 +3,7 @@ import { useState } from "react";
 import { validateLogin } from "../utils/authValidation.js";
 import { AuthLayout } from "../layouts/AuthLayout.jsx";
 
-export function LoginPage() {
+export function LoginPage({ onCreateAccount }) {
     const [loginData, setLoginData] = useState({ identifier: "", password: "", rememberMe: false });
     const [errors, setErrors] = useState({});
     const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -71,7 +71,7 @@ export function LoginPage() {
 
                 <div className="create-account-section">
                     <span>Don't have an account?</span>
-                    <button type="button" className="create-account-button" > Create account </button>
+                    <button type="button" className="create-account-button" onClick={onCreateAccount} > Create account </button>
                 </div>
 
         </AuthLayout>

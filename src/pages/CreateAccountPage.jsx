@@ -2,6 +2,8 @@ import { useState } from "react";
 import { AuthLayout } from "../layouts/AuthLayout.jsx";
 import { PasswordInput } from "../components/PasswordInput.jsx";
 import "./CreateAccountPage.css";
+import { validateRegistration } from "../utils/authValidation.js";
+import { nationalities } from "../../shared/nationalities.js";
 
 export function CreateAccountPage({ onSignIn }) {
 
@@ -18,18 +20,33 @@ export function CreateAccountPage({ onSignIn }) {
         confirmPassword: "",
         acceptedTerms: false
     });
-
+ 
+    const [errors, setErrors] = useState({});
+    const [submitAttempted, setSubmitAttempted] = useState(false);
+    
     function handleChange(event) {
         const { name, value, type, checked } = event.target;
+        const updatedData = { ...accountData, [name]: type === "checkbox" ? checked : value };
+        setAccountData(updatedData);
 
-        setAccountData(previous => ({ ...previous, [name]: type === "checkbox" ? checked : value }));
+        if (submitAttempted) {
+            setErrors(validateRegistration(updatedData));
+        }
     }
 
     function handleSubmit(event) {
         event.preventDefault();
 
-        // Registration validation and backend
-        // connection will be added later.
+        setSubmitAttempted(true);
+
+        const validationErrors = validateRegistration(accountData);
+
+        setErrors(validationErrors);
+
+        if (Object.keys(validationErrors).length > 0) {
+            return;
+        }
+    // Backend registration will be added later.
     }
 
     return (
@@ -47,43 +64,57 @@ export function CreateAccountPage({ onSignIn }) {
 
                     <label>
                         Title
-                        <select name="title" value={accountData.title} onChange={handleChange} required >
-                            <option value="">Select title</option>
-                            <option value="Mr">Mr</option>
-                            <option value="Mrs">Mrs</option>
-                            <option value="Ms">Ms</option>
-                            <option value="Miss">Miss</option>
-                            <option value="Dr">Dr</option>
-                        </select>
+                        <label>
+                            Title
+
+                            <select name="title" value={accountData.title} onChange={handleChange} className={errors.title ? "invalid-input" : ""} aria-invalid={Boolean(errors.title)} required >
+                                <option value="">Select title</option>
+                                <option value="Mr">Mr</option>
+                                <option value="Mrs">Mrs</option>
+                                <option value="Ms">Ms</option>
+                                <option value="Miss">Miss</option>
+                                <option value="Dr">Dr</option>
+                            </select>
+                            {errors.title && ( <span className="register-error"> {errors.title} </span> )}
+                        </label>
                     </label>
 
                     <label>
                         Gender
-                        <select name="Gender" value={accountData.Gender} onChange={handleChange} required >
-                            <option value="">Select gender</option>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                        </select>
+                            <select name="Gender" value={accountData.Gender} onChange={handleChange} className={errors.Gender ? "invalid-input" : ""} aria-invalid={Boolean(errors.Gender)} required >
+                                <option value="">Select gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+
+                        {errors.Gender && ( <span className="register-error"> {errors.Gender} </span> )}
                     </label>
 
                     <label>
                         First name
-                        <input type="text" name="FirstName" value={accountData.FirstName} onChange={handleChange} placeholder="First name" autoComplete="given-name" required />
+                        <input type="text" name="FirstName" value={accountData.FirstName} onChange={handleChange} placeholder="First name" autoComplete="given-name" className={errors.FirstName ? "invalid-input" : ""} aria-invalid={Boolean(errors.FirstName)} required />
+                        {errors.FirstName && ( <span className="register-error"> {errors.FirstName} </span> )}
                     </label>
 
                     <label>
                         Last name
-                        <input type="text" name="lastName" value={accountData.lastName} onChange={handleChange} placeholder="Last name" autoComplete="family-name" required />
+                        <input type="text" name="lastName" value={accountData.lastName} onChange={handleChange} placeholder="Last name" autoComplete="family-name" className={errors.lastName ? "invalid-input" : ""} aria-invalid={Boolean(errors.lastName)} required />
+                        {errors.lastName && ( <span className="register-error"> {errors.lastName} </span> )}
                     </label>
 
                     <label>
                         Date of birth
-                        <input type="date" name="DateOfBirth" value={accountData.DateOfBirth} onChange={handleChange} autoComplete="bday" required />
+                        <input type="date" name="DateOfBirth" value={accountData.DateOfBirth} onChange={handleChange} autoComplete="bday" className={errors.DateOfBirth ? "invalid-input" : ""} aria-invalid={Boolean(errors.DateOfBirth)} required />
+                        {errors.DateOfBirth && ( <span className="register-error"> {errors.DateOfBirth} </span> )}
                     </label>
 
                     <label>
                         Nationality
-                        <input type="text" name="Nationality" value={accountData.Nationality} onChange={handleChange} placeholder="Nationality" required />
+                        <select name="Nationality" value={accountData.Nationality} onChange={handleChange} className={errors.Nationality ? "invalid-input" : ""} aria-invalid={Boolean(errors.Nationality)} required >
+                            <option value="">Select nationality</option>
+                            {nationalities.map(nationality => ( <option key={nationality} value={nationality} > {nationality} </option> ))}
+                        </select>
+                        {errors.Nationality && ( <span className="register-error"> {errors.Nationality} </span> )}
                     </label>
 
                 </div>
@@ -92,22 +123,26 @@ export function CreateAccountPage({ onSignIn }) {
 
                 <label>
                     Email address
-                    <input type="email" name="email" value={accountData.email} onChange={handleChange} placeholder="Enter your email address" autoComplete="email" required />
+                    <input type="email" name="email" value={accountData.email} onChange={handleChange} placeholder="Enter your email address" autoComplete="email" className={errors.email ? "invalid-input" : ""} aria-invalid={Boolean(errors.email)} required />
+                    {errors.email && ( <span className="register-error"> {errors.email} </span> )}
                 </label>
 
                 <label>
                     Phone number
-                    <input type="tel" name="phone" value={accountData.phone} onChange={handleChange} placeholder="Enter your phone number" autoComplete="tel" required />
+                    <input type="tel" name="phone" value={accountData.phone} onChange={handleChange} placeholder="Enter your phone number" autoComplete="tel" className={errors.phone ? "invalid-input" : ""} aria-invalid={Boolean(errors.phone)} required />
+                    {errors.phone && ( <span className="register-error"> {errors.phone} </span> )}
                 </label>
 
                 <h3>Account security</h3>
-                <PasswordInput label="Password" name="password" value={accountData.password} onChange={handleChange} placeholder="Create a password" autoComplete="new-password" />
-                <PasswordInput label="Confirm password" name="confirmPassword" value={accountData.confirmPassword} onChange={handleChange} placeholder="Confirm your password" autoComplete="new-password" />
+                    <PasswordInput label="Password" name="password" value={accountData.password} onChange={handleChange} error={errors.password} placeholder="Create a password" autoComplete="new-password" />
+                    {!errors.password && ( <p className="password-requirements"> Use at least 8 characters, including an uppercase letter, a lowercase letter and a number. </p> )}
+                    <PasswordInput label="Confirm password" name="confirmPassword" value={accountData.confirmPassword} onChange={handleChange} error={errors.confirmPassword} placeholder="Confirm your password" autoComplete="new-password" />
                 
                 <label className="register-terms">
-                    <input type="checkbox" name="acceptedTerms" checked={accountData.acceptedTerms} onChange={handleChange} required />
+                    <input type="checkbox" name="acceptedTerms" checked={accountData.acceptedTerms} onChange={handleChange} aria-invalid={Boolean(errors.acceptedTerms)} required />
                     I agree to the Terms and Conditions.
                 </label>
+                {errors.acceptedTerms && ( <span className="register-error"> {errors.acceptedTerms} </span> )}
 
                 <button type="submit" className="register-button" > Create Account </button>
             </form>

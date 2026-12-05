@@ -2,6 +2,26 @@ import { validateRegistration, validateLogin } from "../../shared/authValidation
 import { fromDateInputValue } from "../../shared/dateUtils.js";
 import { hashPassword, verifyPassword } from "../services/passwordService.js";
 import { findAccountByEmail, findAccountByPassengerId, createAccount } from "../data/mockAccounts.js";
+import { createSession, deleteSession } from "../services/sessionService.js";
+import { getSessionId, SESSION_COOKIE_NAME } from "../middleware/authMiddleware.js";
+
+const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/" };
+
+function getPublicAccount(account) {
+    return {
+        id: account.id,
+        passengerId: account.passengerId,
+        title: account.title,
+        Gender: account.Gender,
+        firstName: account.firstName,
+        lastName: account.lastName,
+        DateOfBirth: account.DateOfBirth,
+        Nationality: account.Nationality,
+        email: account.email,
+        phone: account.phone,
+        coinBalance: account.coinBalance
+    };
+}
 
 export async function registerAccount(req, res, next) {
     try {
@@ -65,12 +85,33 @@ export async function loginAccount(req, res, next) {
             return res.status(401).json({ message: "Invalid Passenger ID, email or password." });
         }
 
-        return res.status(200).json({
-            message: "Login successful.",
-            account: { id: account.id, passengerId: account.passengerId, title: account.title, Gender: account.Gender, firstName: account.firstName, lastName: account.lastName, DateOfBirth: account.DateOfBirth, Nationality: account.Nationality, email: account.email, phone: account.phone, coinBalance: account.coinBalance }
-        });
+        const previousSessionId = getSessionId(req);
+        if (previousSessionId) {
+            deleteSession(previousSessionId);
+        }
+
+        const rememberMe = loginData.rememberMe === true;
+        const { sessionId, duration } = createSession( account.id, rememberMe );
+        res.cookie( SESSION_COOKIE_NAME, sessionId, { ...cookieOptions, ...(rememberMe ? { maxAge: duration } : {}) } );
+
+        return res.status(200).json({ message: "Login successful.", account: getPublicAccount(account) });
 
     } catch (error) {
         next(error);
     }
+}
+
+export function getCurrentAccount(req, res) {
+    return res.status(200).json({ account: getPublicAccount(req.account) });
+}
+
+export function logoutAccount(req, res) {
+    const sessionId = getSessionId(req);
+
+    if (sessionId) {
+        deleteSession(sessionId);
+    }
+
+    res.clearCookie( SESSION_COOKIE_NAME, cookieOptions );
+    return res.status(200).json({ message: "Logged out successfully." });
 }

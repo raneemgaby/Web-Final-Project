@@ -8,7 +8,9 @@ export default function corsMiddleware(req, res, next) {
 
     if (origin === allowedOrigin) {
         res.setHeader("Access-Control-Allow-Origin", origin);
-
+        
+        res.setHeader("Access-Control-Allow-Credentials", "true"); //needed to allow credentialed cross-origin requests so that the browser can exchange session cookies with the backend.
+        
         res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");
 
         res.setHeader("Access-Control-Allow-Headers","Content-Type");
@@ -17,6 +19,8 @@ export default function corsMiddleware(req, res, next) {
             return res.status(204).end();
         }
     }
-
+    if ( !["GET", "HEAD", "OPTIONS"].includes(req.method) && origin && origin !== allowedOrigin ) {
+        return res.status(403).json({ message: "Request origin is not allowed." });
+    }
     next();
 }

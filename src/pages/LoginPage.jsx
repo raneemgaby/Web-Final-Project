@@ -1,6 +1,6 @@
 import "./LoginPage.css";
 import { useState } from "react";
-import { validateLogin } from "../utils/authValidation.js";
+import { validateLogin } from "../../shared/authValidation.js";
 import { AuthLayout } from "../layouts/AuthLayout.jsx";
 
 export function LoginPage({ onCreateAccount,onForgotPassword }) {

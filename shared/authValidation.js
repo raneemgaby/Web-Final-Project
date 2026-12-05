@@ -1,9 +1,9 @@
 import { personalFields, validatePersonalField, isValidEmail, parseValidDate } from "./commonValidation.js";
-import { fromDateInputValue } from "./passengerUtils.js";
+import { fromDateInputValue } from "./dateUtils.js";
 
 export function validateLogin(loginData) {
     const errors = {};
-    const identifier = loginData.identifier.trim();
+    const identifier = typeof loginData?.identifier === "string" ? loginData.identifier.trim() : "";
     const passengerIdPattern = /^PAX-\d{6}$/i;
 
     if (!identifier) {
@@ -12,16 +12,23 @@ export function validateLogin(loginData) {
         errors.identifier = "Enter a valid Passenger ID or email.";
     }
 
-    if (!loginData.password) {
-        errors.password = "Password is required.";
+    if ( typeof loginData?.password !== "string" || !loginData.password ) { errors.password = "Password is required."; } else if (loginData.password.length > 128) {
+        errors.password = "Password is too long.";
     }
 
     return errors;
 }
 
 export function validatePassword(password) {
-    const passwordPattern =
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+    const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+    if (typeof password !== "string" || !password) {
+        return "Password is required.";
+    }
+
+    if (password.length > 128) {
+        return "Password must not exceed 128 characters.";
+    }
 
     if (!passwordPattern.test(password)) {
         return "Use at least 8 characters, including uppercase, lowercase and a number.";
@@ -31,22 +38,28 @@ export function validatePassword(password) {
 }
 
 export function validateConfirmPassword(password, confirmPassword) {
-    if (!confirmPassword) {
+    if ( typeof confirmPassword !== "string" || !confirmPassword ) {
         return "Please confirm your password.";
     }
+
     if (password !== confirmPassword) {
         return "Passwords do not match.";
     }
+
     return "";
 }
 
 export function validateRegistration(accountData) {
     const errors = {};
-    const passwordError = validatePassword(accountData.password);
-    const confirmPasswordError = validateConfirmPassword( accountData.password, accountData.confirmPassword );
 
-    personalFields.forEach(field => { const value = field === "DateOfBirth" ? fromDateInputValue(accountData[field]) : accountData[field];
+    if ( !accountData || typeof accountData !== "object" || Array.isArray(accountData) ) {
+        return { general: "Invalid registration information." };
+    }
+
+    personalFields.forEach(field => {
+        const value = field === "DateOfBirth" ? fromDateInputValue(accountData[field]) : accountData[field];
         const error = validatePersonalField(field, value);
+
         if (error) {
             errors[field] = error;
         }
@@ -54,7 +67,9 @@ export function validateRegistration(accountData) {
 
     if (!errors.DateOfBirth) {
         const birthDate = parseValidDate( fromDateInputValue(accountData.DateOfBirth) );
+
         const today = new Date();
+
         const minimumBirthDate = new Date( today.getFullYear() - 18, today.getMonth(), today.getDate() );
 
         if (birthDate > minimumBirthDate) {
@@ -62,23 +77,27 @@ export function validateRegistration(accountData) {
         }
     }
 
+    const passwordError = validatePassword(accountData.password);
+    const confirmPasswordError = validateConfirmPassword( accountData.password, accountData.confirmPassword );
+
     if (passwordError) {
         errors.password = passwordError;
     }
+
     if (confirmPasswordError) {
         errors.confirmPassword = confirmPasswordError;
     }
 
-    if (!accountData.acceptedTerms) {
-        errors.acceptedTerms = "You must accept the Terms and Conditions.";
+    if (accountData.acceptedTerms !== true) {
+        errors.acceptedTerms =
+            "You must accept the Terms and Conditions.";
     }
 
     return errors;
 }
 
-//steps for passwrod recovery and reset validation
-export function validateRecoveryEmail(email) { //validate the emial address for password recovery
-    if (!email.trim()) {
+export function validateRecoveryEmail(email) {
+    if (typeof email !== "string" || !email.trim()) {
         return "Email address is required.";
     }
 
@@ -89,21 +108,25 @@ export function validateRecoveryEmail(email) { //validate the emial address for 
     return "";
 }
 
-export function validateVerificationCode(code) { //Validate the new password reset code
-    if (!/^\d{6}$/.test(code)) {
+export function validateVerificationCode(code) {
+    if ( typeof code !== "string" || !/^\d{6}$/.test(code) ) {
         return "Please enter a valid six-digit code.";
     }
+
     return "";
 }
 
-export function validatePasswordReset(passwordData) {  //Validate password reset and confirmation password
+export function validatePasswordReset(passwordData) {
     const errors = {};
-    const passwordError = validatePassword( passwordData.password );
-    const confirmPasswordError = validateConfirmPassword( passwordData.password, passwordData.confirmPassword );
+
+    const passwordError = validatePassword( passwordData?.password );
+
+    const confirmPasswordError = validateConfirmPassword( passwordData?.password, passwordData?.confirmPassword );
 
     if (passwordError) {
         errors.password = passwordError;
     }
+
     if (confirmPasswordError) {
         errors.confirmPassword = confirmPasswordError;
     }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AuthLayout } from "../layouts/AuthLayout.jsx";
 import { PasswordInput } from "../components/PasswordInput.jsx";
 import "./CreateAccountPage.css";
-import { validateRegistration } from "../utils/authValidation.js";
+import { validateRegistration } from "../../shared/authValidation.js";
 import { nationalities } from "../../shared/nationalities.js";
 
 export function CreateAccountPage({ onSignIn }) {

@@ -1,4 +1,4 @@
-import { nationalities } from "../../shared/nationalities.js";
+import { nationalities } from "./nationalities.js";
 
 const allowedTitles = ["Mr", "Mrs", "Ms", "Miss", "Dr"];
 const allowedGenders = ["Male", "Female"];

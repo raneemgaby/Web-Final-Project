@@ -36,5 +36,8 @@ export function validateField(fieldName, rawValue) {
 }
 
 export function isPassengerValid(passenger) {
+    if ( !passenger || typeof passenger !== "object" || Array.isArray(passenger) ) {
+        return false;
+    }
     return requiredFields.every( field => validateField(field, passenger[field]) === "" );
 }

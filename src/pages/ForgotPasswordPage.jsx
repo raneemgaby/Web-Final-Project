@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AuthLayout } from "../layouts/AuthLayout.jsx";
-import { validateRecoveryEmail,validateVerificationCode, validatePasswordReset } from "../utils/authValidation.js";
+import { validateRecoveryEmail, validateVerificationCode, validatePasswordReset } from "../../shared/authValidation.js";
 import "./ForgotPasswordPage.css";
 
 export function ForgotPasswordPage({ onSignIn }) {

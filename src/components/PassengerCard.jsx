@@ -1,7 +1,8 @@
 import "./PassengerCard.css";
-import { validateField } from "../utils/passengerValidation.js";
+import { validateField } from "../../shared/passengerValidation.js";
 import { nationalities } from "../../shared/nationalities.js";
-import { getPassengerIdentityType, toDateInputValue, fromDateInputValue } from "../utils/passengerUtils.js";
+import { getPassengerIdentityType } from "../utils/passengerUtils.js";
+import { toDateInputValue, fromDateInputValue } from "../../shared/dateUtils.js";
 
 export function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHolderChange,passengerNumber,signedInUser,submitAttempted,serverFieldError}) { //Displays and updates an individual passenger's form
     const updatePassengerField= (name,value)=> { onPassengerChange({...passenger,[name]:value},name); };

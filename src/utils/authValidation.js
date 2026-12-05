@@ -19,9 +19,31 @@ export function validateLogin(loginData) {
     return errors;
 }
 
+export function validatePassword(password) {
+    const passwordPattern =
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+    if (!passwordPattern.test(password)) {
+        return "Use at least 8 characters, including uppercase, lowercase and a number.";
+    }
+
+    return "";
+}
+
+export function validateConfirmPassword(password, confirmPassword) {
+    if (!confirmPassword) {
+        return "Please confirm your password.";
+    }
+    if (password !== confirmPassword) {
+        return "Passwords do not match.";
+    }
+    return "";
+}
+
 export function validateRegistration(accountData) {
     const errors = {};
-    const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+    const passwordError = validatePassword(accountData.password);
+    const confirmPasswordError = validateConfirmPassword( accountData.password, accountData.confirmPassword );
 
     personalFields.forEach(field => { const value = field === "DateOfBirth" ? fromDateInputValue(accountData[field]) : accountData[field];
         const error = validatePersonalField(field, value);
@@ -40,18 +62,50 @@ export function validateRegistration(accountData) {
         }
     }
 
-    if (!passwordPattern.test(accountData.password)) {
-        errors.password = "Use at least 8 characters, including uppercase, lowercase and a number.";
+    if (passwordError) {
+        errors.password = passwordError;
     }
-
-    if (!accountData.confirmPassword) {
-        errors.confirmPassword = "Please confirm your password.";
-    } else if ( accountData.password !== accountData.confirmPassword ) {
-        errors.confirmPassword = "Passwords do not match.";
+    if (confirmPasswordError) {
+        errors.confirmPassword = confirmPasswordError;
     }
 
     if (!accountData.acceptedTerms) {
         errors.acceptedTerms = "You must accept the Terms and Conditions.";
+    }
+
+    return errors;
+}
+
+//steps for passwrod recovery and reset validation
+export function validateRecoveryEmail(email) { //validate the emial address for password recovery
+    if (!email.trim()) {
+        return "Email address is required.";
+    }
+
+    if (!isValidEmail(email)) {
+        return "Please enter a valid email address.";
+    }
+
+    return "";
+}
+
+export function validateVerificationCode(code) { //Validate the new password reset code
+    if (!/^\d{6}$/.test(code)) {
+        return "Please enter a valid six-digit code.";
+    }
+    return "";
+}
+
+export function validatePasswordReset(passwordData) {  //Validate password reset and confirmation password
+    const errors = {};
+    const passwordError = validatePassword( passwordData.password );
+    const confirmPasswordError = validateConfirmPassword( passwordData.password, passwordData.confirmPassword );
+
+    if (passwordError) {
+        errors.password = passwordError;
+    }
+    if (confirmPasswordError) {
+        errors.confirmPassword = confirmPasswordError;
     }
 
     return errors;

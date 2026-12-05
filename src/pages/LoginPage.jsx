@@ -5,6 +5,8 @@ export function LoginPage() {
         <div className="login-page">
             <div className="login-container">
 
+                <h2 className="login-airline">Cloud Airlines</h2>
+
                 <h1>Welcome back</h1>
 
                 <p className="login-description"> Sign in to your Cloud Airlines account to manage your bookings and e-tickets. </p>

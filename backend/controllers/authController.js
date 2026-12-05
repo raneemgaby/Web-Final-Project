@@ -1,10 +1,7 @@
-import { validateRegistration } from "../../shared/authValidation.js";
-
+import { validateRegistration, validateLogin } from "../../shared/authValidation.js";
 import { fromDateInputValue } from "../../shared/dateUtils.js";
-
-import { hashPassword } from "../services/passwordService.js";
-
-import { findAccountByEmail, createAccount } from "../data/mockAccounts.js";
+import { hashPassword, verifyPassword } from "../services/passwordService.js";
+import { findAccountByEmail, findAccountByPassengerId, createAccount } from "../data/mockAccounts.js";
 
 export async function registerAccount(req, res, next) {
     try {
@@ -46,6 +43,34 @@ export async function registerAccount(req, res, next) {
     }
 }
 
-export function loginAccount(req, res) {
-    return res.status(501).json({ message: "Account login is not implemented yet." });
+export async function loginAccount(req, res, next) {
+    try {
+        const loginData = req.body;
+        const errors = validateLogin(loginData);
+
+        if (Object.keys(errors).length > 0) {
+            return res.status(400).json({ message: "Invalid login information.", errors });
+        }
+
+        const identifier = loginData.identifier.trim();
+        const account = identifier.includes("@") ? findAccountByEmail(identifier) : findAccountByPassengerId(identifier);
+
+        if (!account || !account.passwordHash) {
+            return res.status(401).json({ message: "Invalid Passenger ID, email or password." });
+        }
+
+        const isPasswordCorrect = await verifyPassword( loginData.password, account.passwordHash );
+
+        if (!isPasswordCorrect) {
+            return res.status(401).json({ message: "Invalid Passenger ID, email or password." });
+        }
+
+        return res.status(200).json({
+            message: "Login successful.",
+            account: { id: account.id, passengerId: account.passengerId, title: account.title, Gender: account.Gender, firstName: account.firstName, lastName: account.lastName, DateOfBirth: account.DateOfBirth, Nationality: account.Nationality, email: account.email, phone: account.phone, coinBalance: account.coinBalance }
+        });
+
+    } catch (error) {
+        next(error);
+    }
 }

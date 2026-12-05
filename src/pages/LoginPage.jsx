@@ -1,6 +1,7 @@
 import "./LoginPage.css";
 import { useState } from "react";
 import { validateLogin } from "../utils/authValidation.js";
+import { AuthLayout } from "../layouts/AuthLayout.jsx";
 
 export function LoginPage() {
     const [loginData, setLoginData] = useState({ identifier: "", password: "", rememberMe: false });
@@ -28,11 +29,7 @@ export function LoginPage() {
     }
 
     return (
-        <div className="login-page">
-            <div className="login-container">
-
-                <h2 className="login-airline">Cloud Airlines</h2>
-
+        <AuthLayout>
                 <h1>Welcome back</h1>
 
                 <p className="login-description"> Sign in to your Cloud Airlines account to manage your bookings and e-tickets. </p>
@@ -77,7 +74,6 @@ export function LoginPage() {
                     <button type="button" className="create-account-button" > Create account </button>
                 </div>
 
-            </div>
-        </div>
+        </AuthLayout>
     );
 }

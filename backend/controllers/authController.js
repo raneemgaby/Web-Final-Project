@@ -1,9 +1,10 @@
-import { validateRegistration, validateLogin } from "../../shared/authValidation.js";
+import { validateRegistration, validateLogin, validateRecoveryEmail, validateVerificationCode, validatePasswordReset } from "../../shared/authValidation.js";
 import { fromDateInputValue } from "../../shared/dateUtils.js";
 import { hashPassword, verifyPassword } from "../services/passwordService.js";
 import { findAccountByEmail, findAccountByPassengerId, createAccount } from "../data/mockAccounts.js";
-import { createSession, deleteSession } from "../services/sessionService.js";
+import { createSession, deleteSession, deleteAccountSessions } from "../services/sessionService.js";
 import { getSessionId, SESSION_COOKIE_NAME } from "../middleware/authMiddleware.js";
+import { requestPasswordReset, verifyPasswordResetCode, consumePasswordResetToken } from "../services/passwordResetService.js";
 
 const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/" };
 
@@ -79,9 +80,10 @@ export async function loginAccount(req, res, next) {
             return res.status(401).json({ message: "Invalid Passenger ID, email or password." });
         }
 
-        const isPasswordCorrect = await verifyPassword( loginData.password, account.passwordHash );
+        const currentPasswordHash = account.passwordHash;
+        const isPasswordCorrect = await verifyPassword( loginData.password, currentPasswordHash );
 
-        if (!isPasswordCorrect) {
+        if ( !isPasswordCorrect || account.passwordHash !== currentPasswordHash ) {
             return res.status(401).json({ message: "Invalid Passenger ID, email or password." });
         }
 
@@ -96,6 +98,78 @@ export async function loginAccount(req, res, next) {
 
         return res.status(200).json({ message: "Login successful.", account: getPublicAccount(account) });
 
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function forgotPassword(req, res, next) {
+    try {
+        const email = req.body?.email;
+        const error = validateRecoveryEmail(email);
+
+        if (error) {
+            return res.status(400).json({ message: error });
+        }
+        const account = findAccountByEmail( email.trim().toLowerCase() );
+        if (account && account.passwordHash) {
+            try {
+                await requestPasswordReset(account);
+            } catch {
+                console.error("Password recovery email delivery failed.");
+            }
+        }
+        return res.status(200).json({ message: "If an account exists with this email, a verification code will be sent." });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export function verifyRecoveryCode(req, res, next) {
+    try {
+        const { email, code } = req.body || {};
+        const emailError = validateRecoveryEmail(email);
+        const codeError = validateVerificationCode(code);
+
+        if (emailError || codeError) {
+            return res.status(400).json({ message: emailError || codeError });
+        }
+        const account = findAccountByEmail( email.trim().toLowerCase() );
+        const resetToken = account ? verifyPasswordResetCode(account.id, code) : false;
+        if (!resetToken) {
+            return res.status(400).json({ message: "Invalid or expired verification code." });
+        }
+        return res.status(200).json({ message: "Verification successful.", resetToken });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function resetPassword(req, res, next) {
+    try {
+        const { email, resetToken, password, confirmPassword } = req.body || {};
+        const emailError = validateRecoveryEmail(email);
+        if (emailError) {
+            return res.status(400).json({ message: emailError });
+        }
+
+        const errors = validatePasswordReset({ password, confirmPassword });
+        if (Object.keys(errors).length > 0) {
+            return res.status(400).json({ message: "Invalid password information.", errors });
+        }
+
+        const account = findAccountByEmail( email.trim().toLowerCase() );
+        if ( !account || typeof resetToken !== "string" || !/^[a-f0-9]{64}$/.test(resetToken) ) {
+            return res.status(400).json({ message: "Invalid or expired password reset authorization." });
+        }
+        const passwordHash = await hashPassword(password);
+        const isAuthorized = consumePasswordResetToken( account.id, resetToken );
+        if (!isAuthorized) {
+            return res.status(400).json({ message: "Invalid or expired password reset authorization." });
+        }
+        account.passwordHash = passwordHash;
+        deleteAccountSessions(account.id);
+        return res.status(200).json({ message: "Password reset successfully. Please sign in with your new password." });
     } catch (error) {
         next(error);
     }

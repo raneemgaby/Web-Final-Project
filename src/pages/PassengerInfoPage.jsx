@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { submitPassengerInformation } from "../services/passengerApi.js";
 import "./PassengerInfo.css";
-import {validateField,isPassengerValid} from "../../shared/passengerValidation.js"
-import { nationalities } from "../../shared/nationalities.js";
+import {isPassengerValid} from "../../shared/passengerValidation.js"
 import { BookingLayout } from "../layouts/BookingLayout.jsx";
 import { PassengerCard } from "../components/PassengerCard.jsx";
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PassengerInfoPage } from "./pages/PassengerInfoPage.jsx";
 import { PaymentPage } from "./pages/paymentPage.jsx";
 import { BookingConfirmation } from "./pages/BookingConfirmation.jsx";
@@ -6,7 +6,8 @@ import { LoginPage } from "./pages/LoginPage.jsx";
 import { CreateAccountPage } from "./pages/CreateAccountPage.jsx";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage.jsx";
 import { mockBookingData } from "./data/mockBookingData";
-import { logoutAccount } from "./services/authApi.js";
+import { logoutAccount, getCurrentAccount } from "./services/authApi.js";
+import "./App.css";
 
 function App() {
     const [currentPage, setCurrentPage] = useState("login");
@@ -25,10 +26,46 @@ function App() {
             phone: ""
         }
     ]);
-
     const [signedInUser, setSignedInUser] = useState(null);
     const [completedPayment, setCompletedPayment] = useState(null);
     const [registrationMessage, setRegistrationMessage] = useState("");
+    const [isCheckingSession, setIsCheckingSession] = useState(true);
+
+    useEffect(() => {
+        let cancelled = false; //tells whether the current effect is still active
+        async function restoreSession() {
+            try {
+                const response = await getCurrentAccount(); //waiting for the backend response
+                if (cancelled) { //prevent outdated response to update our application state
+                    return;
+                }
+                if (response.ok) {
+                    setSignedInUser(response.data.account);
+                    setCurrentPage("passenger-info");
+                } else {
+                    setSignedInUser(null);
+                    setCurrentPage("login");
+
+                    if (response.status !== 401) {
+                        console.error("Unable to restore session:", response.status);
+                    }
+                }
+
+            } catch (error) {
+                if (!cancelled) {
+                    console.error("Unable to restore session:", error);
+                    setSignedInUser(null);
+                    setCurrentPage("login");
+                }
+            } finally {
+                if (!cancelled) {
+                    setIsCheckingSession(false);
+                }
+            }
+        }
+        restoreSession();
+        return () => { cancelled = true; }; //cleanup function 
+    }, []);
 
     function handleLoginSuccess(account) {
         setSignedInUser(account);
@@ -38,6 +75,7 @@ function App() {
 
     function handleRegistrationSuccess(account) {
         setRegistrationMessage( `Account created successfully. Your Passenger ID is ${account.passengerId}. Please sign in.` );
+
         setCurrentPage("login");
     }
 
@@ -62,11 +100,10 @@ function App() {
 
     function handlePaymentSuccess(paymentResult) {
         setCompletedPayment(paymentResult);
+
         if (typeof paymentResult.updatedCoinBalance === "number") {
             setSignedInUser(previous => {
-                if (!previous) {
-                    return previous;
-                }
+                if (!previous) { return previous; }
                 return { ...previous, coinBalance: paymentResult.updatedCoinBalance };
             });
         }
@@ -76,6 +113,15 @@ function App() {
         if (completedPayment?.status === "success") {
             setCurrentPage("confirmation");
         }
+    }
+    if (isCheckingSession) {
+        return (
+            <div className="session-loading" role="status">
+                <div className="session-spinner"></div>
+                <h2>Cloud Airlines</h2>
+                <p>Loading...</p>
+            </div>
+        );
     }
 
     return (

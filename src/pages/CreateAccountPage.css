@@ -11,6 +11,10 @@
     gap: 18px;
 }
 
+.register-form > .auth-fieldset {
+    gap: 18px;
+}
+
 .register-form h3 {
     color: #102e64;
     font-size: 17px;
@@ -25,7 +29,7 @@
     gap: 16px;
 }
 
-.register-form > label, .register-grid > label {
+.register-form > .auth-fieldset > label, .register-grid > label {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -34,7 +38,7 @@
     min-width: 0;
 }
 
-.register-form > label > input:not([type="checkbox"]), .register-grid input, .register-grid select {
+.register-form > .auth-fieldset > label > input:not([type="checkbox"]), .register-grid input, .register-grid select {
     width: 100%;
     min-width: 0;
     min-height: 48px;
@@ -45,9 +49,10 @@
     color: #172033;
     font-family: inherit;
     font-size: 15px;
+    box-sizing: border-box;
 }
 
-.register-form > label > input:not([type="checkbox"]):focus, .register-grid input:focus, .register-grid select:focus {
+.register-form > .auth-fieldset > label > input:not([type="checkbox"]):focus, .register-grid input:focus, .register-grid select:focus {
     outline: 2px solid #102e64;
     border-color: #102e64;
 }
@@ -56,7 +61,7 @@
     color: #9ca3af;
 }
 
-.register-form > .register-terms {
+.register-form > .auth-fieldset > .register-terms {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -128,15 +133,11 @@
     font-weight: 400;
 }
 
-.register-form > label > input.invalid-input:not([type="checkbox"]),
-.register-grid input.invalid-input,
-.register-grid select.invalid-input {
+.register-form > .auth-fieldset > label > input.invalid-input:not([type="checkbox"]), .register-grid input.invalid-input, .register-grid select.invalid-input {
     border-color: #dc2626;
 }
 
-.register-form > label > input.invalid-input:not([type="checkbox"]):focus,
-.register-grid input.invalid-input:focus,
-.register-grid select.invalid-input:focus {
+.register-form > .auth-fieldset > label > input.invalid-input:not([type="checkbox"]):focus, .register-grid input.invalid-input:focus, .register-grid select.invalid-input:focus {
     outline: 2px solid #dc2626;
     border-color: #dc2626;
 }

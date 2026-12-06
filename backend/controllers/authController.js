@@ -181,11 +181,9 @@ export function getCurrentAccount(req, res) {
 
 export function logoutAccount(req, res) {
     const sessionId = getSessionId(req);
-
     if (sessionId) {
         deleteSession(sessionId);
     }
-
     res.clearCookie( SESSION_COOKIE_NAME, cookieOptions );
     return res.status(200).json({ message: "Logged out successfully." });
 }

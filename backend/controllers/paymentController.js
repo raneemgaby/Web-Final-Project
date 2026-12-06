@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import {mockBookings,demoPaymentTokens} from "../data/mockPaymentData.js";
-import {findAccountById} from "../data/mockAccounts.js";
 import {validatePaymentRequest} from "../validators/paymentValidation.js";
 import {canRedeemCoins,calculateCoinDiscount,calculateEarnedCoins,calculateRedeemedCoins,calculateUpdatedCoinBalance} from "../services/coinService.js";
 import { findPaymentByBookingId, saveCompletedPayment } from "../data/paymentStore.js";
@@ -12,7 +11,7 @@ export function processPayment(req, res) {
         return res.status(400).json({message: "Payment validation failed",errors});
     }
 
-    const {bookingId,paymentToken,useCoins,accountId}= req.body;
+    const { bookingId, paymentToken, useCoins } = req.body;    
     const existingPayment = findPaymentByBookingId(bookingId);
 
     if (existingPayment) {
@@ -20,8 +19,9 @@ export function processPayment(req, res) {
     }
 
     const booking = mockBookings.find(booking=> booking.id === bookingId);
-    const account = accountId? findAccountById(accountId): null;
-    if (useCoins && (!account || !canRedeemCoins(account.coinBalance))) {
+    const account = req.account;
+
+    if (useCoins && (!account || !canRedeemCoins(account.coinBalance)) ) {
         return res.status(403).json({message: "Insufficient coins to redeem the discount"});
     }
 

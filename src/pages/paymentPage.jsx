@@ -77,8 +77,7 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
 
         try {
             const paymentData = { bookingId: booking.id, paymentToken: "demo_payment_success", useCoins:discountActive, accountId: signedInUser?.id ?? null };
-            const response = await submitPayment(paymentData);
-            if (!response.ok) {
+            const response = await submitPayment({ bookingId: booking.id, paymentToken: "demo_payment_success", useCoins: discountActive });            if (!response.ok) {
                 setPaymentError( response.data.message || "Payment failed. Please try again." );
                 return;
             }

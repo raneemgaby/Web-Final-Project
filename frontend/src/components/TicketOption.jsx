@@ -1,24 +1,24 @@
 function TicketOption({ flightClass,formattedPrice,seats,selected,onSelect,disabled }) {
   return (
-    <div
+    <button
+      type="button"
       className={`ticket-option ${selected ? "selected" : ""} ${
         disabled ? "unavailable" : ""
       }`}
-      aria-disabled={disabled}
-      onClick={() => {
-        if (!disabled) {
-          onSelect();
-        }
-      }}
+      aria-pressed={selected}
+      disabled={disabled}
+      onClick={onSelect}
     >
-      <h4>{flightClass}</h4>
-       <p className="ticket-price">
+      <span className="ticket-class-name">
+        {flightClass}
+      </span>
+      <span className="ticket-price">
         {formattedPrice}
-      </p>
-
-      <p className="ticket-seats">
+      </span>
+      <span className="ticket-seats">
         {seats} seats left
-      </p>
+      </span>
+
       {selected && !disabled && (
         <span className="selected-label">
           Selected
@@ -30,8 +30,7 @@ function TicketOption({ flightClass,formattedPrice,seats,selected,onSelect,disab
         </span>
       )}
 
-
-    </div>
+    </button>
   );
 }
 export default TicketOption;

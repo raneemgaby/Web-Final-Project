@@ -15,6 +15,8 @@ function SortSelector({ selectedSort, onSortChange }) {
         {sortOptions.map((option) => (
           <button
             key={option}
+            type="button"
+            aria-pressed={selectedSort === option}
             className={
               selectedSort === option
                 ? "sort-button active"

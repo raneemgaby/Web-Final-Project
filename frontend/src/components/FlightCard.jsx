@@ -1,43 +1,28 @@
 import FlightDetails from "./FlightDetails";
 import { useState } from "react";
 import TicketOption from "./TicketOption";
+import {
+  getVisibleClasses,
+  getAvailableClasses,
+  getActiveClass,
+  formatPrice
+} from "../utils/flightUtils";
 function FlightCard({ flight, displayFilter, currency, exchangeRate,passengerCount }) {
   const [selectedClass, setSelectedClass] = useState("economy");
   const [showDetails, setShowDetails] = useState(false);
-  const allTicketClasses = [
-  { key: "economy", label: "Economy" },
-  { key: "comfort", label: "Comfort" },
-  { key: "vip", label: "VIP" }
-  ];
-  const ticketClasses = allTicketClasses.filter((ticket) => {
-  return (
-    flight.classes[ticket.key] &&
-    displayFilter === "All" ||
-    ticket.label === displayFilter
-    );
-  });
-  const availableClasses = ticketClasses.filter((ticket) =>
-    flight.classes[ticket.key].seats >= passengerCount
-  );
-  const activeClass = availableClasses.some(
-    (ticket) => ticket.key === selectedClass
-  )
-    ? selectedClass
-    : availableClasses[0]?.key;
-
-  const currencyCodes = {
-    USD: "USD",
-    TL: "TRY",
-    EURO: "EUR"
-  };
-
-  function formatPrice(price) {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: currencyCodes[currency],
-      maximumFractionDigits: 2
-    }).format(price * exchangeRate);
-  }
+  const ticketClasses = getVisibleClasses(
+  flight,
+  displayFilter
+);
+  const availableClasses = getAvailableClasses(
+    flight,
+    displayFilter,
+    passengerCount
+);
+  const activeClass = getActiveClass(
+    availableClasses,
+    selectedClass
+);
 
   return (
     <div className="flight-card">
@@ -83,7 +68,11 @@ function FlightCard({ flight, displayFilter, currency, exchangeRate,passengerCou
             <TicketOption
               key={ticket.key}
               flightClass={ticket.label}
-              formattedPrice={formatPrice(option.price)}
+              formattedPrice={formatPrice(
+                option.price,
+                currency,
+                exchangeRate
+              )}
               seats={option.seats}
               selected={activeClass === ticket.key}
               disabled={!(option.seats >= passengerCount)}

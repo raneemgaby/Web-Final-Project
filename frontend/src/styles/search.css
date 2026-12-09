@@ -204,16 +204,24 @@
 }
 .ticket-option {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+  background: white;
+  font: inherit;
+  cursor: pointer;
+  transition: 0.2s ease;
   padding: 17px;
   border: 1px solid var(--border);
   border-radius: 12px;
 }
-.ticket-option h4 {
+.ticket-class-name {
   font-size: 13px;
+  font-weight: 700;
   color: var(--text);
   margin-bottom: 12px;
-  cursor: pointer;
-  transition: 0.2s ease;
 }
 .ticket-option:hover {
   border-color: var(--secondary);
@@ -618,8 +626,20 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.ticket-option { cursor: pointer; }
-.ticket-option.unavailable h4 { cursor: not-allowed; }
+
 .no-flights { background: white; border: 1px solid var(--border); border-radius: 15px; padding: 45px 20px; text-align: center; }
 .no-flights p { color: var(--muted); margin-top: 10px; }
 @media (max-width: 600px) { .results-heading h2 { font-size: 18px; } }
+
+/* KEYBOARD ACCESSIBILITY */
+
+.ticket-option:focus-visible,
+.filter-button:focus-visible,
+.sort-button:focus-visible,
+.currency-button:focus-visible,
+.reset-filters-button:focus-visible,
+.flight-details-button:focus-visible,
+.select-flight-button:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 3px;
+}

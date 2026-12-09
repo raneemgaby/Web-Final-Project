@@ -7,6 +7,12 @@ import SearchSummary from "../components/SearchSummary";
 import FilterBar from "../components/FilterBar";
 import SortSelector from "../components/SortSelector";
 import CurrencySelector from "../components/CurrencySelector";
+import {
+  exchangeRates,
+  getPassengerCount,
+  filterFlights,
+  sortFlights
+} from "../utils/flightUtils";
 
 function SearchResults() {
   const location = useLocation();
@@ -35,14 +41,8 @@ const [selectedFilter, setSelectedFilter] = useState("All");
 const [selectedStops, setSelectedStops] = useState("All");
 const [selectedSort, setSelectedSort] = useState("Cheapest");
 const [selectedCurrency, setSelectedCurrency] = useState("USD");
-const exchangeRates = {
-  USD: 1,
-  TL: 40,
-  EURO: 0.92
-};
-const passengerCount =
-    Number(searchData.adults) +
-    Number(searchData.children);
+
+const passengerCount = getPassengerCount(searchData);
 
 function handleResetFilters() {
   setSelectedFilter("All");
@@ -59,70 +59,20 @@ function handleClearSearch() {
   setSearchData({ ...emptySearch });
   setHasSearched(false);
   setIsEditing(true);
-  setSelectedFilter("All");
-  setSelectedStops("All");
-  setSelectedSort("Cheapest");
+  handleResetFilters();
 }
-const filteredFlights = flights.filter((flight) => {
-
-  const from = searchData.from.trim().toLowerCase();
-  const to = searchData.to.trim().toLowerCase();
-
-  const matchesFrom =
-    !from ||
-    flight.departure.city.toLowerCase() === from ||
-    flight.departure.airport.toLowerCase() === from;
-
-  const matchesTo =
-    !to ||
-    flight.arrival.city.toLowerCase() === to ||
-    flight.arrival.airport.toLowerCase() === to;
-
-
-  const matchesStops =
-    selectedStops === "All" ||
-    (selectedStops === "Non-stop" && flight.stops === 0) ||
-    (selectedStops === "With stops" && flight.stops > 0); 
-    
-  const matchesClass =
-  selectedFilter === "All"
-    ? Object.values(flight.classes).some(
-        (ticket) => ticket.seats >= passengerCount
-      )
-    : flight.classes[selectedFilter.toLowerCase()]?.seats
-        >= passengerCount;
-         
-  return matchesFrom && matchesTo && matchesStops && matchesClass;
-});
-  const sortedFlights = [...filteredFlights].sort((a, b) => {
-
-    if (selectedSort === "Cheapest") {
-
-      const priceA =
-        selectedFilter === "All"
-          ? Math.min(
-              ...Object.values(a.classes).filter((c) => c.seats >= passengerCount).map((c) => c.price)
-            )
-          : a.classes[selectedFilter.toLowerCase()].price;
-
-      const priceB =
-        selectedFilter === "All"
-          ? Math.min(
-             ...Object.values(b.classes).filter((c) => c.seats >= passengerCount).map((c) => c.price)
-            )
-          : b.classes[selectedFilter.toLowerCase()].price;
-
-      return priceA - priceB;
-    }
-    if (selectedSort === "Fastest") {
-      return a.duration - b.duration;
-    }
-
-    if (selectedSort === "Earliest") {
-      return a.departure.time.localeCompare(b.departure.time);
-    }
-    return 0;
-  });
+const filteredFlights = filterFlights(
+  flights,
+  searchData,
+  selectedFilter,
+  selectedStops
+);
+const sortedFlights =sortFlights(
+  filteredFlights,
+  selectedSort,
+  selectedFilter,
+  passengerCount
+);
 
 
   return (
@@ -213,7 +163,7 @@ const filteredFlights = flights.filter((flight) => {
 
             <div className="no-flights">
               <h3>No flights found</h3>
-              <p>Try another departure or destination.</p>
+              <p>Try another route, passenger count or filters</p>
             </div>
           )}
 

@@ -15,6 +15,8 @@ function CurrencySelector({
         {currencies.map((currency) => (
           <button
             key={currency}
+            type="button"
+            aria-pressed={selectedCurrency === currency}
             className={
               selectedCurrency === currency
                 ? "currency-button active"

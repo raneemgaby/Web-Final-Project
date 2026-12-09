@@ -23,6 +23,8 @@ function FilterBar({ selectedFilter, onFilterChange,selectedStops,onStopsChange 
         {filters.map((filter) => (
           <button
             key={filter}
+            type="button"
+            aria-pressed={selectedFilter === filter}
             className={
               selectedFilter === filter
                 ? "filter-button active"
@@ -45,6 +47,7 @@ function FilterBar({ selectedFilter, onFilterChange,selectedStops,onStopsChange 
             <button
             key={stop}
             type="button"
+            aria-pressed={selectedStops === stop}
             className={
                 selectedStops === stop
                 ? "filter-button active"

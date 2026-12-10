@@ -40,6 +40,42 @@ function HomePage() {
         return date.split("-").reverse().join("/");
     }
 
+    function formatDateInput(value, previousValue) {
+        const characters = value.replace(/\//g, "").slice(0, 8);
+
+        if (!characters) {
+            return "";
+        }
+
+        const isDeleting = value.length < previousValue.length;
+
+        let formatted = characters.slice(0, 2);
+
+        if (
+            characters.length > 2 ||
+            (characters.length === 2 && !isDeleting)
+        ) {
+            formatted += "/";
+        }
+
+        if (characters.length > 2) {
+            formatted += characters.slice(2, 4);
+        }
+
+        if (
+            characters.length > 4 ||
+            (characters.length === 4 && !isDeleting)
+        ) {
+            formatted += "/";
+        }
+
+        if (characters.length > 4) {
+            formatted += characters.slice(4, 8);
+        }
+
+        return formatted;
+    }
+
     function validateDate(value) {
         if (!value) {
             return "Please enter a date.";
@@ -86,17 +122,22 @@ function HomePage() {
     }
 
     function handleDepartureInput(value) {
-        setDepartureInput(value);
+        const formattedValue = formatDateInput(
+            value,
+            departureInput
+        );
+
+        setDepartureInput(formattedValue);
         setShowCalendar("");
         setError("");
 
-        const validationError = validateDate(value);
+        const validationError = validateDate(formattedValue);
 
         setDepartureError(
-            value.length === 10 ? validationError : ""
+            formattedValue.length === 10 ? validationError : ""
         );
 
-        const date = parseDate(value);
+        const date = parseDate(formattedValue);
 
         setDepartureDate(date);
 
@@ -108,23 +149,28 @@ function HomePage() {
     }
 
     function handleReturnInput(value) {
-        setReturnInput(value);
+        const formattedValue = formatDateInput(
+            value,
+            returnInput
+        );
+
+        setReturnInput(formattedValue);
         setShowCalendar("");
         setError("");
 
-        const validationError = validateDate(value);
+        const validationError = validateDate(formattedValue);
 
         if (validationError) {
             setReturnDate("");
 
             setReturnError(
-                value.length === 10 ? validationError : ""
+                formattedValue.length === 10 ? validationError : ""
             );
 
             return;
         }
 
-        const date = parseDate(value);
+        const date = parseDate(formattedValue);
 
         if (date < departureDate) {
             setReturnDate("");

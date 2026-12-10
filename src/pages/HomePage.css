@@ -1,0 +1,153 @@
+.home-page {
+    min-height: 100vh;
+    background-color: #8fd1ea;
+    font-family: Arial, sans-serif;
+    padding: 40px 20px;
+    box-sizing: border-box;
+    color: #102b50;
+}
+
+.home-hero {
+    display: none;
+}
+
+.home-search-form {
+    width: 100%;
+    max-width: 500px;
+    margin: 40px auto;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.home-search-form h2 {
+    text-align: center;
+    color: #0b2d6b;
+    font-size: 26px;
+    margin-top: 0;
+    margin-bottom: 25px;
+}
+
+.home-search-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.home-search-row:first-of-type {
+    flex-direction: column;
+}
+
+.home-search-field {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+}
+
+.home-search-field label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #102b50;
+}
+
+.home-search-field input {
+    width: 100%;
+    padding: 15px;
+    background-color: white;
+    border: 1px solid #c3e0f4;
+    border-radius: 8px;
+    color: #102b50;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.home-search-field input::placeholder {
+    color: #999999;
+}
+
+.home-search-field input:focus {
+    outline: 2px solid #0b2d6b;
+}
+
+.home-search-field input[readonly] {
+    background-color: #0b2d6b;
+    color: white;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+}
+
+.home-search-field input[readonly]::placeholder {
+    color: white;
+}
+
+.home-search-field input[type="number"] {
+    text-align: center;
+}
+
+.home-search-button {
+    width: 100%;
+    padding: 15px;
+    background-color: #0b2d6b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+.home-search-button:hover {
+    background-color: #17468a;
+}
+
+.home-search-error {
+    background-color: #ffebee;
+    color: #b71c1c;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.clear-return-date {
+    background: none;
+    border: none;
+    color: #0b2d6b;
+    cursor: pointer;
+    text-decoration: underline;
+    font-size: 12px;
+    padding: 5px 0;
+}
+
+@media (max-width: 600px) {
+    .home-page {
+        padding: 20px 10px;
+    }
+
+    .home-search-form {
+        margin: 20px auto;
+        padding: 10px;
+    }
+
+    .home-search-row {
+        flex-direction: column;
+    }
+
+    .home-search-form h2 {
+        font-size: 22px;
+    }
+}
+
+.home-search-field input:disabled {
+    background-color: #e0e0e0;
+    color: #888888;
+    cursor: not-allowed;
+}
+
+.home-search-field input:disabled::placeholder {
+    color: #888888;
+}

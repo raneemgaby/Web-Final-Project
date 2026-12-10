@@ -146,15 +146,20 @@ function HomePage() {
 
                         <input
                             type="text"
-                            placeholder="Select return date"
+                            placeholder={
+                                departureDate
+                                    ? "Select return date"
+                                    : "Select departure first"
+                            }
                             value={formatDisplayDate(returnDate)}
                             onClick={() => setShowCalendar(
                                 showCalendar === "return" ? "" : "return"
                             )}
+                            disabled={!departureDate}
                             readOnly
                         />
 
-                        {showCalendar === "return" && (
+                        {departureDate && showCalendar === "return" && (
                             <Calendar
                                 value={returnDate}
                                 minDate={departureDate}

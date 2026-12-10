@@ -16,6 +16,8 @@ function HomePage() {
     const [adults, setAdults] = useState(1);
     const [children, setChildren] = useState(0);
     const [error, setError] = useState("");
+    const [departureError, setDepartureError] = useState("");
+    const [returnError, setReturnError] = useState("");
     const [showCalendar, setShowCalendar] = useState("");
 
     function handleTripTypeChange(type) {
@@ -26,6 +28,7 @@ function HomePage() {
         if (type === "one-way") {
             setReturnDate("");
             setReturnInput("");
+            setReturnError("");
         }
     }
 
@@ -37,11 +40,19 @@ function HomePage() {
         return date.split("-").reverse().join("/");
     }
 
-    function parseDate(value) {
+    function validateDate(value) {
+        if (!value) {
+            return "Please enter a date.";
+        }
+
+        if (value.length < 10) {
+            return "Please enter the complete date.";
+        }
+
         const pattern = /^\d{2}\/\d{2}\/\d{4}$/;
 
         if (!pattern.test(value)) {
-            return "";
+            return "Please use DD/MM/YYYY format.";
         }
 
         const [day, month, year] = value.split("/").map(Number);
@@ -53,13 +64,21 @@ function HomePage() {
             date.getMonth() !== month - 1 ||
             date.getFullYear() !== year
         ) {
-            return "";
+            return "This date does not exist.";
         }
 
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
         if (date < today) {
+            return "Past dates are not allowed.";
+        }
+
+        return "";
+    }
+
+    function parseDate(value) {
+        if (validateDate(value)) {
             return "";
         }
 
@@ -71,6 +90,12 @@ function HomePage() {
         setShowCalendar("");
         setError("");
 
+        const validationError = validateDate(value);
+
+        setDepartureError(
+            value.length === 10 ? validationError : ""
+        );
+
         const date = parseDate(value);
 
         setDepartureDate(date);
@@ -78,6 +103,7 @@ function HomePage() {
         if (!date || (returnDate && returnDate < date)) {
             setReturnDate("");
             setReturnInput("");
+            setReturnError("");
         }
     }
 
@@ -86,23 +112,41 @@ function HomePage() {
         setShowCalendar("");
         setError("");
 
+        const validationError = validateDate(value);
+
+        if (validationError) {
+            setReturnDate("");
+
+            setReturnError(
+                value.length === 10 ? validationError : ""
+            );
+
+            return;
+        }
+
         const date = parseDate(value);
 
-        if (!date || date < departureDate) {
+        if (date < departureDate) {
             setReturnDate("");
+            setReturnError(
+                "Return date cannot be before departure date."
+            );
             return;
         }
 
         setReturnDate(date);
+        setReturnError("");
     }
 
     function handleDepartureSelect(date) {
         setDepartureDate(date);
         setDepartureInput(formatDisplayDate(date));
+        setDepartureError("");
 
         if (returnDate && returnDate < date) {
             setReturnDate("");
             setReturnInput("");
+            setReturnError("");
         }
 
         setShowCalendar("");
@@ -112,6 +156,7 @@ function HomePage() {
     function handleReturnSelect(date) {
         setReturnDate(date);
         setReturnInput(formatDisplayDate(date));
+        setReturnError("");
         setShowCalendar("");
         setError("");
     }
@@ -131,20 +176,44 @@ function HomePage() {
             return;
         }
 
-        if (!departureDate) {
-            setError("Please enter a valid departure date in DD/MM/YYYY format. Past dates are not allowed.");
+        if (!departureInput) {
+            setDepartureError("Please enter a departure date.");
             return;
         }
 
-        if (tripType === "round-trip" && !returnDate) {
-            setError("Please enter a valid return date on or after the departure date.");
+        const departureValidation = validateDate(departureInput);
+
+        if (departureValidation) {
+            setDepartureError(departureValidation);
             return;
         }
 
-        if (returnDate && returnDate < departureDate) {
-            setError("Return date cannot be before departure date.");
-            return;
+        if (tripType === "round-trip") {
+
+            if (!returnInput) {
+                setReturnError("Please enter a return date.");
+                return;
+            }
+
+            const returnValidation = validateDate(returnInput);
+
+            if (returnValidation) {
+                setReturnError(returnValidation);
+                return;
+            }
+
+            const parsedReturnDate = parseDate(returnInput);
+
+            if (parsedReturnDate < departureDate) {
+                setReturnError(
+                    "Return date cannot be before departure date."
+                );
+                return;
+            }
         }
+
+        setDepartureError("");
+        setReturnError("");
 
         navigate("/search-results", {
             state: {
@@ -229,6 +298,7 @@ function HomePage() {
                 <div className="home-search-row">
 
                     <div className="home-search-field">
+
                         <label htmlFor="departure-date">
                             Departure Date
                         </label>
@@ -261,9 +331,9 @@ function HomePage() {
 
                         </div>
 
-                        {departureInput.length === 10 && !departureDate && (
+                        {departureError && (
                             <p className="date-input-error">
-                                Please enter a valid date that is not in the past.
+                                {departureError}
                             </p>
                         )}
 
@@ -279,6 +349,7 @@ function HomePage() {
                     {tripType === "round-trip" && (
 
                         <div className="home-search-field">
+
                             <label htmlFor="return-date">
                                 Return Date
                             </label>
@@ -317,9 +388,9 @@ function HomePage() {
 
                             </div>
 
-                            {returnInput.length === 10 && !returnDate && (
+                            {returnError && (
                                 <p className="date-input-error">
-                                    Enter a valid date on or after departure.
+                                    {returnError}
                                 </p>
                             )}
 
@@ -338,6 +409,7 @@ function HomePage() {
                                     onClick={() => {
                                         setReturnDate("");
                                         setReturnInput("");
+                                        setReturnError("");
                                         setShowCalendar("");
                                         setError("");
                                     }}

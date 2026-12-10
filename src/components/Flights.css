@@ -1,0 +1,44 @@
+.current-tickets {
+    background-color: #e5f2fc;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.current-tickets h2 {
+    color: #123366;
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+.current-ticket-card {
+    background-color: white;
+    padding: 16px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    border: 1px solid #dbe4ed;
+}
+
+.current-ticket-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.current-ticket-header h3 {
+    color: #123366;
+    font-size: 18px;
+    margin: 0;
+}
+
+.current-ticket-header span {
+    color: #52657a;
+    font-size: 14px;
+}
+
+.current-ticket-card p {
+    color: #52657a;
+    font-size: 14px;
+    margin: 8px 0;
+}

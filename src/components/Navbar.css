@@ -1,0 +1,87 @@
+.cloud-navbar {
+    width: 100%;
+    background-color: #8fd1ea;
+    padding: 25px 30px 15px;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+.navbar-top {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.navbar-sign-in {
+    display: inline-block;
+    background-color: #c3e0f4;
+    color: #0b2d6b;
+    padding: 15px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.navbar-sign-in:hover {
+    background-color: #e8f3fa;
+}
+
+.navbar-navigation {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: stretch;
+    background-color: #c3e0f4;
+    border-radius: 8px;
+    overflow: hidden;
+    width: 100%;
+}
+
+.navbar-navigation a,
+.navbar-navigation span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #0b2d6b;
+    padding: 18px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.navbar-navigation a:hover {
+    background-color: #e8f3fa;
+}
+
+.navbar-navigation a.active {
+    background-color: #0b2d6b;
+    color: white;
+}
+
+.navbar-disabled {
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .cloud-navbar {
+        padding: 15px;
+    }
+
+    .navbar-navigation {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .navbar-navigation a,
+    .navbar-navigation span {
+        font-size: 12px;
+        padding: 15px 8px;
+    }
+
+    .navbar-sign-in {
+        font-size: 12px;
+        padding: 12px 16px;
+    }
+}

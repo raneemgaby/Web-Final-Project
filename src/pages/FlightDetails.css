@@ -1,0 +1,67 @@
+.flight-details-page {
+    min-height: 100vh;
+    background: linear-gradient(
+        135deg,
+        #0878c9,
+        #9ddedb
+    );
+    padding: 30px 20px;
+    box-sizing: border-box;
+}
+
+.flight-details-page h1 {
+    max-width: 900px;
+    margin: 0 auto 25px;
+    color: white;
+    font-size: 28px;
+}
+
+.flight-details-card {
+    max-width: 900px;
+    margin: 0 auto 15px;
+    padding: 20px;
+    background-color: white;
+    border-radius: 10px;
+    box-sizing: border-box;
+}
+
+.flight-details-card h2 {
+    color: #1e3a5f;
+    font-size: 20px;
+    margin-top: 0;
+}
+
+.flight-details-card p {
+    color: #555;
+    font-size: 14px;
+}
+
+.flight-price-summary {
+    max-width: 900px;
+    margin: 15px auto;
+    padding: 20px;
+    background-color: white;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+.flight-continue-button {
+    display: block;
+    width: 100%;
+    max-width: 900px;
+    margin: 15px auto;
+    padding: 15px;
+    background-color: #123b85;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.flight-continue-button:hover {
+    background-color: #1e4c9e;
+}

@@ -265,6 +265,10 @@ function HomePage() {
         setChildren(previous => Math.max(0, previous - 1));
     }
 
+    function handleTracking() {
+        navigate("/tracking");
+    }
+
     function handleSearch(event) {
         event.preventDefault();
 
@@ -632,6 +636,14 @@ function HomePage() {
                     className="home-search-button"
                 >
                     Search Flights
+                </button>
+
+                <button
+                    type="button"
+                    className="home-tracking-button"
+                    onClick={handleTracking}
+                >
+                    ✈ Airplane Tracking
                 </button>
 
             </form>

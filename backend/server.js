@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import pool, { connectDatabase } from "./database/connection.js";
+import flightsRouter from "./routes/flights.js";
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -34,6 +35,9 @@ app.get("/api/health", async (req, res) => {
     });
   }
 });
+
+// Flight search API
+app.use("/api/flights", flightsRouter);
 
 async function startServer() {
   try {

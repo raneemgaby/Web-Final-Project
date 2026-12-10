@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node --env-file=.env server.js",
     "dev": "node --watch --env-file=.env server.js",
-    "seed:flights": "node --env-file=.env database/seed-flights.js"
+    "seed:flights": "node --env-file=.env database/seed-flights.js",
+    "seed:ticket-classes": "node --env-file=.env database/seed-ticket-classes.js"
   },
   "keywords": [],
   "author": "",

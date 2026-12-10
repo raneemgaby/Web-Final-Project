@@ -42,3 +42,11 @@
     font-size: 14px;
     margin: 8px 0;
 }
+
+.no-tickets {
+    text-align: center;
+    color: #777;
+    padding: 25px;
+    background-color: #f5f7fa;
+    border-radius: 8px;
+}

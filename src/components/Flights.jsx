@@ -24,6 +24,18 @@ const flight = [
 ];
 
 function Flights() {
+    if (flight.length === 0) {
+        return (
+            <section className="current-tickets">
+                <h2>Current Tickets</h2>
+
+                <p className="no-tickets">
+                    You do not have any booked flights yet.
+                </p>
+            </section>
+        );
+    }
+
     return (
         <section className="current-tickets">
             <h2>Current Tickets</h2>
@@ -44,7 +56,6 @@ function Flights() {
 
                     <p>
                         {booking.ticketClass} · Seats{" "}
-                        {/**/}
                         {booking.seats.join(", ")} ·{" "}
                         {booking.passengers} passengers
                     </p>

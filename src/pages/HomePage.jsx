@@ -15,6 +15,14 @@ function HomePage() {
     const [error, setError] = useState("");
     const [showCalendar, setShowCalendar] = useState("");
 
+    function formatDisplayDate(date) {
+        if (!date) {
+            return "";
+        }
+
+        return date.split("-").reverse().join("/");
+    }
+
     function handleDepartureSelect(date) {
         setDepartureDate(date);
 
@@ -112,7 +120,7 @@ function HomePage() {
                         <input
                             type="text"
                             placeholder="Select departure date"
-                            value={departureDate}
+                            value={formatDisplayDate(departureDate)}
                             onClick={() => setShowCalendar(
                                 showCalendar === "departure" ? "" : "departure"
                             )}
@@ -132,7 +140,7 @@ function HomePage() {
                         <input
                             type="text"
                             placeholder="Select return date"
-                            value={returnDate}
+                            value={formatDisplayDate(returnDate)}
                             onClick={() => setShowCalendar(
                                 showCalendar === "return" ? "" : "return"
                             )}

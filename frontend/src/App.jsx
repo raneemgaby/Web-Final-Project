@@ -1,5 +1,6 @@
 import {BrowserRouter,Routes,Route,Navigate} from "react-router-dom";
 import SearchResults from "./pages/SearchResults";
+import MyTrips from "./pages/MyTrips";
 import "./styles/global.css";
 import "./styles/search.css";
 
@@ -14,6 +15,10 @@ function App() {
         <Route
           path="/results"
           element={<SearchResults />}
+        />
+        <Route
+          path="/trips"
+          element={<MyTrips />}
         />
       </Routes>
     </BrowserRouter>

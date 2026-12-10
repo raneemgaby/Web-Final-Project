@@ -40,37 +40,69 @@ function HomePage() {
         return date.split("-").reverse().join("/");
     }
 
-    function formatDateInput(value, previousValue) {
-        const characters = value.replace(/\//g, "").slice(0, 8);
+    function handleDateKeyDown(event) {
+        const allowedKeys = [
+            "Backspace",
+            "Delete",
+            "ArrowLeft",
+            "ArrowRight",
+            "Tab",
+            "Home",
+            "End",
+            "Enter"
+        ];
 
-        if (!characters) {
+        if (event.ctrlKey || event.metaKey) {
+            return;
+        }
+
+        if (
+            !/^[0-9]$/.test(event.key) &&
+            !allowedKeys.includes(event.key)
+        ) {
+            event.preventDefault();
+        }
+    }
+
+    function formatDateInput(value, previousValue) {
+        const digits = value.replace(/\D/g, "").slice(0, 8);
+        const previousDigits = previousValue.replace(/\D/g, "");
+
+        if (!digits) {
             return "";
+        }
+
+        if (
+            digits === previousDigits &&
+            value.length >= previousValue.length
+        ) {
+            return previousValue;
         }
 
         const isDeleting = value.length < previousValue.length;
 
-        let formatted = characters.slice(0, 2);
+        let formatted = digits.slice(0, 2);
 
         if (
-            characters.length > 2 ||
-            (characters.length === 2 && !isDeleting)
+            digits.length > 2 ||
+            (digits.length === 2 && !isDeleting)
         ) {
             formatted += "/";
         }
 
-        if (characters.length > 2) {
-            formatted += characters.slice(2, 4);
+        if (digits.length > 2) {
+            formatted += digits.slice(2, 4);
         }
 
         if (
-            characters.length > 4 ||
-            (characters.length === 4 && !isDeleting)
+            digits.length > 4 ||
+            (digits.length === 4 && !isDeleting)
         ) {
             formatted += "/";
         }
 
-        if (characters.length > 4) {
-            formatted += characters.slice(4, 8);
+        if (digits.length > 4) {
+            formatted += digits.slice(4, 8);
         }
 
         return formatted;
@@ -127,6 +159,10 @@ function HomePage() {
             departureInput
         );
 
+        if (formattedValue === departureInput) {
+            return;
+        }
+
         setDepartureInput(formattedValue);
         setShowCalendar("");
         setError("");
@@ -153,6 +189,10 @@ function HomePage() {
             value,
             returnInput
         );
+
+        if (formattedValue === returnInput) {
+            return;
+        }
 
         setReturnInput(formattedValue);
         setShowCalendar("");
@@ -266,7 +306,9 @@ function HomePage() {
                 from: from.trim().toUpperCase(),
                 to: to.trim().toUpperCase(),
                 departureDate,
-                returnDate,
+                returnDate: tripType === "round-trip"
+                    ? parseDate(returnInput)
+                    : "",
                 adults,
                 children
             }
@@ -354,9 +396,10 @@ function HomePage() {
                             <input
                                 id="departure-date"
                                 type="text"
+                                inputMode="numeric"
                                 placeholder="DD/MM/YYYY"
-                                maxLength={10}
                                 value={departureInput}
+                                onKeyDown={handleDateKeyDown}
                                 onChange={event =>
                                     handleDepartureInput(event.target.value)
                                 }
@@ -405,14 +448,15 @@ function HomePage() {
                                 <input
                                     id="return-date"
                                     type="text"
+                                    inputMode="numeric"
                                     placeholder={
                                         departureDate
                                             ? "DD/MM/YYYY"
                                             : "Select departure first"
                                     }
-                                    maxLength={10}
                                     value={returnInput}
                                     disabled={!departureDate}
+                                    onKeyDown={handleDateKeyDown}
                                     onChange={event =>
                                         handleReturnInput(event.target.value)
                                     }

@@ -1,9 +1,28 @@
 import { useState } from "react";
 import TripDetailsModal from "./TripDetailsModal";
 import BookingQRCode from "./BookingQRCode";
+import { generateETicket } from "../utils/generateETicket";
 function TripCard({ booking }) {
   const flight = booking.flight;
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+  async function handleDownload() {
+  setIsDownloading(true);
+  setDownloadError("");
+
+  try {
+    await generateETicket(booking);
+  } catch (error) {
+    console.error("E-ticket download failed:", error);
+
+    setDownloadError(
+      "Unable to download the e-ticket. Please try again."
+    );
+  } finally {
+    setIsDownloading(false);
+  }
+}
   return (
     <article className="trip-card">
       <div className="trip-card-content">
@@ -100,7 +119,22 @@ function TripCard({ booking }) {
           >
             View Details
           </button>
+          <button
+            type="button"
+            className="trip-download-button"
+            onClick={handleDownload}
+            disabled={isDownloading}
+          >
+            {isDownloading
+              ? "Downloading..."
+              : "Download E-ticket"}
+          </button>
         </div>
+        {downloadError && (
+          <p className="trip-download-error" role="alert">
+            {downloadError}
+          </p>
+        )}
       </div>
 
       <BookingQRCode

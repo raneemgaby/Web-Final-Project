@@ -590,3 +590,42 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* DOWNLOAD E-TICKET BUTTON */
+
+.trips-page .trip-download-button {
+  background: var(--primary, #1769aa);
+  color: var(--white, #ffffff);
+  border: 1px solid var(--primary, #1769aa);
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.trips-page .trip-download-button:hover:not(:disabled) {
+  background: var(--primary-dark, #104b80);
+}
+
+.trips-page .trip-download-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.trips-page .trip-download-button:focus-visible {
+  outline: 3px solid #8cc8f2;
+  outline-offset: 3px;
+}
+
+.trips-page .trip-download-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .trips-page .trip-download-button {
+    width: 100%;
+  }
+}

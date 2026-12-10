@@ -1,13 +1,21 @@
 import { useState } from "react";
 import "./Calendar.css";
 
-function Calendar({ onDateSelect }) {
-
-    const [currentDate, setCurrentDate] = useState(new Date());
-    const [selectedDate, setSelectedDate] = useState(null);
+function Calendar({ onDateSelect, minDate = "" }) {
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
+
+    const minimumDate = minDate
+        ? new Date(`${minDate}T00:00:00`)
+        : today;
+
+    const earliestDate = minimumDate > today
+        ? minimumDate
+        : today;
+
+    const [currentDate, setCurrentDate] = useState(earliestDate);
+    const [selectedDate, setSelectedDate] = useState(null);
 
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
@@ -19,12 +27,12 @@ function Calendar({ onDateSelect }) {
     const firstDay = new Date(year, month, 1).getDay();
     const totalDays = new Date(year, month + 1, 0).getDate();
 
-    const isCurrentMonth =
-        year === today.getFullYear() &&
-        month === today.getMonth();
+    const isMinimumMonth =
+        year === earliestDate.getFullYear() &&
+        month === earliestDate.getMonth();
 
     function previousMonth() {
-        if (!isCurrentMonth) {
+        if (!isMinimumMonth) {
             setCurrentDate(new Date(year, month - 1, 1));
         }
     }
@@ -36,7 +44,7 @@ function Calendar({ onDateSelect }) {
     function handleDateSelect(day) {
         const date = new Date(year, month, day);
 
-        if (date < today) {
+        if (date < earliestDate) {
             return;
         }
 
@@ -69,7 +77,7 @@ function Calendar({ onDateSelect }) {
                 <button
                     type="button"
                     onClick={previousMonth}
-                    disabled={isCurrentMonth}
+                    disabled={isMinimumMonth}
                 >
                     ❮
                 </button>
@@ -104,7 +112,7 @@ function Calendar({ onDateSelect }) {
 
                     const date = new Date(year, month, day);
                     const dateText = date.toDateString();
-                    const isPastDate = date < today;
+                    const isUnavailable = date < earliestDate;
 
                     return (
                         <button
@@ -115,7 +123,7 @@ function Calendar({ onDateSelect }) {
                                     ? "calendar-day selected"
                                     : "calendar-day"
                             }
-                            disabled={isPastDate}
+                            disabled={isUnavailable}
                             onClick={() => handleDateSelect(day)}
                         >
                             {day}

@@ -313,3 +313,203 @@
     width: 100%;
   }
 }
+/* TRIP ACTION BUTTONS */
+
+.trips-page .trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.trips-page .trip-details-button {
+  background: var(--white, #ffffff);
+  color: var(--primary, #1769aa);
+  border: 1px solid var(--primary, #1769aa);
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.trips-page .trip-details-button:hover {
+  background: #e4effa;
+}
+
+/* BOOKING DETAILS MODAL */
+
+.trips-page .trip-details-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(650px, calc(100% - 32px));
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--white, #ffffff);
+  color: var(--text, #172b4d);
+  border: none;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.trips-page .trip-details-modal::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+/* MODAL HEADER */
+
+.trips-page .trip-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.trips-page .trip-modal-header h2 {
+  font-size: 23px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.trips-page .trip-modal-header p {
+  font-size: 13px;
+  color: var(--muted, #64748b);
+}
+
+.trips-page .trip-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: #edf3f9;
+  color: var(--text, #172b4d);
+  border: none;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.trips-page .trip-modal-close:hover {
+  background: #dce8f5;
+}
+
+/* MODAL SECTIONS */
+
+.trips-page .trip-modal-section {
+  background: #f3f7fc;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.trips-page .trip-modal-section h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.trips-page .trip-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.trips-page .trip-modal-section span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted, #64748b);
+  margin-bottom: 5px;
+}
+
+.trips-page .trip-modal-section p {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.trips-page .trip-detail-status {
+  text-transform: capitalize;
+}
+
+/* PASSENGER INFORMATION */
+
+.trips-page .trip-passenger-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px;
+  background: var(--white, #ffffff);
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.trips-page .trip-passenger-row:last-child {
+  margin-bottom: 0;
+}
+
+/* PAYMENT INFORMATION */
+
+.trips-page .trip-modal-section .trip-total-price {
+  color: var(--primary, #1769aa);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* CLOSE BUTTON */
+
+.trips-page .trip-modal-done {
+  width: 100%;
+  background: var(--primary, #1769aa);
+  color: var(--white, #ffffff);
+  border: none;
+  border-radius: 9px;
+  padding: 13px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trips-page .trip-modal-done:hover {
+  background: var(--primary-dark, #12558a);
+}
+
+.trips-page .trip-details-button:focus-visible,
+.trips-page .trip-modal-close:focus-visible,
+.trips-page .trip-modal-done:focus-visible {
+  outline: 3px solid #8cc8f2;
+  outline-offset: 3px;
+}
+
+/* MOBILE MODAL */
+
+@media (max-width: 600px) {
+  .trips-page .trip-details-modal {
+    padding: 18px;
+  }
+
+  .trips-page .trip-modal-header h2 {
+    font-size: 20px;
+  }
+
+  .trips-page .trip-modal-section {
+    padding: 14px;
+  }
+
+  .trips-page .trip-modal-grid {
+    gap: 14px;
+  }
+
+  .trips-page .trip-modal-section p {
+    font-size: 12px;
+  }
+
+  .trips-page .trip-details-button {
+    width: 100%;
+  }
+}

@@ -1,6 +1,8 @@
+import { useState } from "react";
+import TripDetailsModal from "./TripDetailsModal";
 function TripCard({ booking }) {
   const flight = booking.flight;
-
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   return (
     <article className="trip-card">
       <div className="trip-header">
@@ -87,6 +89,22 @@ function TripCard({ booking }) {
           <p>{booking.bookingReference}</p>
         </div>
       </div>
+      <div className="trip-actions">
+        <button
+          type="button"
+          className="trip-details-button"
+          onClick={() => setIsDetailsOpen(true)}
+        >
+          View Details
+        </button>
+      </div>
+
+      {isDetailsOpen && (
+        <TripDetailsModal
+          booking={booking}
+          onClose={() => setIsDetailsOpen(false)}
+        />
+      )}
     </article>
   );
 }

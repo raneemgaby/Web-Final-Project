@@ -3,13 +3,18 @@ import { validateField } from "../../shared/passengerValidation.js";
 import { nationalities } from "../../shared/nationalities.js";
 import { getPassengerIdentityType } from "../utils/passengerUtils.js";
 import { toDateInputValue, fromDateInputValue } from "../../shared/dateUtils.js";
+import { DatePicker } from "./DatePicker.jsx";
+
 
 export function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHolderChange,passengerNumber,signedInUser,submitAttempted,serverFieldError}) { //Displays and updates an individual passenger's form
     const updatePassengerField= (name,value)=> { onPassengerChange({...passenger,[name]:value},name); };
     const handleChange= (event)=> { updatePassengerField(event.target.name,event.target.value); };
-    const handleCalendarChange= (fieldName,event) => { updatePassengerField(fieldName,fromDateInputValue(event.target.value)); };
+    const handleCalendarChange= (fieldName,value) => { updatePassengerField(fieldName,fromDateInputValue(value)); };
     const today = new Date();
-    const todayDate=`${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    
+    today.setHours(0, 0, 0, 0);
+    const earliestBirthDate = new Date(1900, 0, 1);
+    const latestExpiryDate = new Date(today.getFullYear() + 20, 11, 31);
     
     
     function isFieldEmpty(fieldName){ //checks whether a required field is emptya fter the user attempts to continue
@@ -86,11 +91,12 @@ export function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAcc
                 {getFieldError("lastName") && (<span className="field-error">{getFieldError("lastName")}</span>)}
             </label>
 
-            <label>Date of birth
-                <input type="date" value={toDateInputValue(passenger.DateOfBirth)} max={todayDate} onChange={(event)=> handleCalendarChange("DateOfBirth", event)} className={isFieldEmpty("DateOfBirth") || getFieldError("DateOfBirth")? "invalid-input": ""}required/>
-                {isFieldEmpty("DateOfBirth") && (<span className="field-error">Date of birth is required.</span>)}
-                {getFieldError("DateOfBirth") && (<span className="field-error">{getFieldError("DateOfBirth")}</span>)}
-            </label>
+           <div className="passenger-date-field">
+                <span>Date of birth</span>
+                <DatePicker value={toDateInputValue(passenger.DateOfBirth)} onChange={(value) => handleCalendarChange("DateOfBirth", value)} placeholder="Select date of birth" minDate={earliestBirthDate} maxDate={today} error={isFieldEmpty("DateOfBirth") || getFieldError("DateOfBirth")} />
+                {isFieldEmpty("DateOfBirth") && ( <span className="field-error">Date of birth is required.</span> )}
+                {getFieldError("DateOfBirth") && ( <span className="field-error">{getFieldError("DateOfBirth")}</span> )}
+            </div>
 
             <label>
                 Nationality
@@ -109,12 +115,12 @@ export function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAcc
                 {getFieldError("passportNumber") && (<span className="field-error">{getFieldError("passportNumber")}</span>)}
             </label>
 
-            <label>
-                Passport expiry date
-                <input type="date" value={toDateInputValue(passenger.PassengerExpireDate)} min={todayDate} onChange={(event) =>handleCalendarChange("PassengerExpireDate",event)} className={isFieldEmpty("PassengerExpireDate")||getFieldError("PassengerExpireDate")? "invalid-input": ""}required/>
-                {isFieldEmpty("PassengerExpireDate") && (<span className="field-error">Passport expiry date is required.</span>)}
-                {getFieldError("PassengerExpireDate") && (<span className="field-error">{getFieldError("PassengerExpireDate")}</span>)}
-            </label>
+           <div className="passenger-date-field">
+                <span>Passport expiry date</span>
+                <DatePicker value={toDateInputValue(passenger.PassengerExpireDate)} onChange={(value) => handleCalendarChange("PassengerExpireDate", value)} placeholder="Select passport expiry date" minDate={today} maxDate={latestExpiryDate} error={ isFieldEmpty("PassengerExpireDate") || getFieldError("PassengerExpireDate") } />
+                {isFieldEmpty("PassengerExpireDate") && ( <span className="field-error">Passport expiry date is required.</span> )}
+                {getFieldError("PassengerExpireDate") && ( <span className="field-error"> {getFieldError("PassengerExpireDate")} </span> )}
+            </div>
 
             <label>
                 Email

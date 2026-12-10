@@ -5,6 +5,7 @@ import "./CreateAccountPage.css";
 import { validateRegistration } from "../../shared/authValidation.js";
 import { nationalities } from "../../shared/nationalities.js";
 import { registerAccount } from "../services/authApi.js";
+import { DatePicker } from "../components/DatePicker.jsx";
 
 export function CreateAccountPage({ onSignIn, onRegistrationSuccess }) {
 
@@ -26,15 +27,26 @@ export function CreateAccountPage({ onSignIn, onRegistrationSuccess }) {
     const [submitAttempted, setSubmitAttempted] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [serverError, setServerError] = useState("");
+    const earliestBirthDate = new Date(1900, 0, 1);
 
-    function handleChange(event) {
-        const { name, value, type, checked } = event.target;
-        const updatedData = { ...accountData, [name]: type === "checkbox" ? checked : value };
+    const latestBirthDate = new Date();
+    latestBirthDate.setHours(0, 0, 0, 0);
+    latestBirthDate.setFullYear(latestBirthDate.getFullYear() - 18);
+
+    function updateAccountField(name, value) {
+        const updatedData = { ...accountData, [name]: value };
         setAccountData(updatedData);
         setServerError("");
         if (submitAttempted) {
             setErrors(validateRegistration(updatedData));
         }
+    }
+    function handleChange(event) {
+        const { name, value, type, checked } = event.target;
+        updateAccountField( name, type === "checkbox" ? checked : value );
+    }
+    function handleDateChange(value) {
+        updateAccountField("DateOfBirth", value);
     }
 
     async function handleSubmit(event) {
@@ -110,11 +122,11 @@ export function CreateAccountPage({ onSignIn, onRegistrationSuccess }) {
                         {errors.lastName && ( <span className="register-error"> {errors.lastName} </span> )}
                     </label>
 
-                    <label>
-                        Date of birth
-                        <input type="date" name="DateOfBirth" value={accountData.DateOfBirth} onChange={handleChange} autoComplete="bday" className={errors.DateOfBirth ? "invalid-input" : ""} aria-invalid={Boolean(errors.DateOfBirth)} required />
+                    <div className="register-date-field">
+                        <span>Date of birth</span>
+                        <DatePicker value={accountData.DateOfBirth} onChange={handleDateChange} placeholder="Select date of birth" minDate={earliestBirthDate} maxDate={latestBirthDate} error={errors.DateOfBirth} />
                         {errors.DateOfBirth && ( <span className="register-error"> {errors.DateOfBirth} </span> )}
-                    </label>
+                    </div>
 
                     <label>
                         Nationality

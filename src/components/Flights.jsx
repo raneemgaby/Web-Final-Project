@@ -57,7 +57,7 @@ function Flights() {
                     <p>
                         {booking.ticketClass} · Seats{" "}
                         {booking.seats.join(", ")} ·{" "}
-                        {booking.passengers} passengers
+                        {booking.passengers} {booking.passengers === 1 ? "passenger" : "passengers"}
                     </p>
 
                 </div>

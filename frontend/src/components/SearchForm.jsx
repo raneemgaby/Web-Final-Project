@@ -27,7 +27,7 @@ function SearchForm({ searchData, onSearch, onClear }) {
         }
       } catch (error) {
         if (!ignore) {
-          setError("Unable to load airports. Please try again.");
+          setError(`Unable to load airports: ${error.message}`);
         }
       } finally {
         if (!ignore) {
@@ -256,11 +256,21 @@ function SearchForm({ searchData, onSearch, onClear }) {
           </div>
         </div>
       </div>
-      {error && (
-        <p role="alert" className="search-error">
-          {error}
-        </p>
-      )}
+     {isLoadingAirports && (
+      <p role="status">Loading airports...</p>
+     )}
+
+    {!isLoadingAirports && airports.length === 0 && (
+      <p role="alert" className="search-error">
+        Airports are unavailable. Check the backend connection.
+      </p>
+    )}
+
+    {error && (
+      <p role="alert" className="search-error">
+        {error}
+      </p>
+    )}
 
       <div className="search-form-actions">
         <button

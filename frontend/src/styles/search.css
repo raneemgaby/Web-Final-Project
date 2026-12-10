@@ -705,3 +705,27 @@
   color: #239b70;
   font-size: 12px;
 }
+.return-flights-section {
+  margin-top: 40px;
+}
+
+.airport-autocomplete {
+  position: relative;
+}
+
+.airport-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  max-height: 260px;
+  overflow-y: auto;
+  background-color: white;
+  color: #222;
+}
+
+.search-edit-form,
+.search-form-fields {
+  overflow: visible;
+}

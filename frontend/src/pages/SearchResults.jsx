@@ -38,6 +38,7 @@ const [searchData, setSearchData] = useState(initialSearch);
 const [isEditing, setIsEditing] = useState(!hasInitialSearch);
 const [hasSearched, setHasSearched] = useState(hasInitialSearch);
 const [flights, setFlights] = useState([]);
+const [returnFlights, setReturnFlights] = useState([]);
 const [isLoading, setIsLoading] = useState(false);
 const [error, setError] = useState("");
 const [selectedFilter, setSelectedFilter] = useState("All");
@@ -46,6 +47,16 @@ const [selectedSort, setSelectedSort] = useState("Cheapest");
 const [selectedCurrency, setSelectedCurrency] = useState("USD");
 
 const passengerCount = getPassengerCount(searchData);
+const isRoundTrip = Boolean(searchData.returnDate);
+
+const returnSearchData = {
+  ...searchData,
+  from: searchData.to,
+  to: searchData.from,
+  departureDate: searchData.returnDate,
+  returnDate: ""
+};
+
 useEffect(() => {
     if (!hasSearched) {
       return;
@@ -57,12 +68,28 @@ useEffect(() => {
       setIsLoading(true);
       setError("");
       setFlights([]);
+      setReturnFlights([]);
 
-      try {
-        const data = await getFlights(searchData);
+       try {
+        const outboundRequest = getFlights(searchData);
 
+        const returnRequest = searchData.returnDate
+          ? getFlights({
+              ...searchData,
+              from: searchData.to,
+              to: searchData.from,
+              departureDate: searchData.returnDate,
+              returnDate: ""
+            })
+          : Promise.resolve([]);
+
+         const [outboundData, returnData] = await Promise.all([
+          outboundRequest,
+          returnRequest
+        ]);
         if (!ignore) {
-          setFlights(data);
+          setFlights(outboundData);
+          setReturnFlights(returnData);
         }
 
       } catch (error) {
@@ -101,6 +128,7 @@ function handleClearSearch() {
   setHasSearched(false);
   setIsEditing(true);
   setFlights([]);
+  setReturnFlights([]);
   setError("");
   setIsLoading(false);
   handleResetFilters();
@@ -117,7 +145,39 @@ const sortedFlights =sortFlights(
   selectedFilter,
   passengerCount
 );
+const filteredReturnFlights = filterFlights(
+  returnFlights,
+  returnSearchData,
+  selectedFilter,
+  selectedStops
+);
+const sortedReturnFlights = sortFlights(
+  filteredReturnFlights,
+  selectedSort,
+  selectedFilter,
+  passengerCount
+);
+function renderFlightList(flightList, emptyMessage) {
+    if (flightList.length === 0) {
+      return (
+        <div className="no-flights">
+          <h3>{emptyMessage}</h3>
+          <p>Try another date, route or filters.</p>
+        </div>
+      );
+    }
 
+    return flightList.map((flight) => (
+      <FlightCard
+        key={flight.id}
+        flight={flight}
+        displayFilter={selectedFilter}
+        currency={selectedCurrency}
+        exchangeRate={exchangeRates[selectedCurrency]}
+        passengerCount={passengerCount}
+      />
+    ));
+  }
 
   return (
     <div className="search-page">
@@ -184,65 +244,73 @@ const sortedFlights =sortFlights(
                 Reset Filters
               </button>
             </div>
+            {isLoading ? (
+              <div className="loading-flights" role="status">
+                <h3>Searching for flights...</h3>
+                <p>Please wait.</p>
+              </div>
+            ) : error ? (
+              <div className="flight-error" role="alert">
+                <h3>Unable to load flights</h3>
+                <p>{error}</p>
+              </div>
+            ) : (
+              <>
             <div className="results-heading">
-              <h2>Search Results</h2>
-              {!isLoading && !error && (
-                <span aria-live="polite">
-                  {sortedFlights.length}{" "}
-                  {sortedFlights.length === 1
-                    ? "flight found"
-                    : "flights found"}
-                </span>
-              )}
-            </div>
+                  <h2>
+                    {isRoundTrip
+                      ? "Outbound Flights"
+                      : "Search Results"}
+                  </h2>
 
-         <div className="flight-list">
-           {isLoading ? (
-                <div className="loading-flights" role="status">
-                  <h3>Searching for flights...</h3>
-                  <p>Please wait.</p>
+                  <span aria-live="polite">
+                    {sortedFlights.length}{" "}
+                    {sortedFlights.length === 1
+                      ? "flight found"
+                      : "flights found"}
+                  </span>
                 </div>
 
-              ) : error ? (
-                <div className="flight-error" role="alert">
-                  <h3>Unable to load flights</h3>
-                  <p>{error}</p>
+                <div className="flight-list">
+                  {renderFlightList(
+                    sortedFlights,
+                    "No outbound flights found"
+                  )}
                 </div>
 
-              ) : sortedFlights.length > 0 ? (
-                sortedFlights.map((flight) => (
+                {isRoundTrip && (
+                  <section className="return-flights-section">
+                    <div className="results-heading">
+                      <h2>Return Flights</h2>
 
-              <FlightCard
-                key={flight.id}
-                flight={flight}
-                displayFilter={selectedFilter}
-                currency={selectedCurrency}
-                exchangeRate={exchangeRates[selectedCurrency]}
-                passengerCount={passengerCount}
-              />
-            ))
-          ) : (
+                      <span aria-live="polite">
+                        {sortedReturnFlights.length}{" "}
+                        {sortedReturnFlights.length === 1
+                          ? "flight found"
+                          : "flights found"}
+                      </span>
+                    </div>
 
-            <div className="no-flights">
-              <h3>No flights found</h3>
-              <p>Try another route, passenger count or filters</p>
-            </div>
-          )}
-
-        </div>
-      </>  
-       ) : (
-
+                    <div className="flight-list">
+                      {renderFlightList(
+                        sortedReturnFlights,
+                        "No return flights found"
+                      )}
+                    </div>
+                  </section>
+                )}
+              </>
+            )}
+          </>
+        ) : (
           <div className="search-empty-state">
             <h2>Find your next flight</h2>
             <p>
               Enter your travel details to find available flights.
             </p>
           </div>
-
         )}
       </div>
-
     </div>
   );
 }

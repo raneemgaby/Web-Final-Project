@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import TripCard from "../components/TripCard";
+import mockBookings from "../data/mockBookings";
 
 function MyTrips() {
   return (
@@ -8,20 +10,16 @@ function MyTrips() {
 
         <p>View and manage your flight bookings.</p>
 
-        <section className="upcoming-trips">
-          <h2>Upcoming Trips</h2>
-          <p>No upcoming trips.</p>
-        </section>
+       <section className="trips-list">
+        <h2>All Trips</h2>
 
-        <section className="past-trips">
-          <h2>Past Trips</h2>
-          <p>No past trips.</p>
-        </section>
-
-        <section className="cancelled-trips">
-          <h2>Cancelled Trips</h2>
-          <p>No cancelled trips.</p>
-        </section>
+        {mockBookings.map((booking) => (
+          <TripCard
+            key={booking.id}
+            booking={booking}
+          />
+        ))}
+      </section>
 
         <Link to="/results">
           Search Flights

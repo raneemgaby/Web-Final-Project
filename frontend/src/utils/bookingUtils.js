@@ -35,3 +35,10 @@ export function groupBookings(bookings) {
     )
   };
 }
+export function calculateRefund(booking) {
+  if (!booking.cancellationProtection) {
+    return 0;
+  }
+
+  return Number((booking.totalPrice * 0.8).toFixed(2));
+}

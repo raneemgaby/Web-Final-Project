@@ -1,6 +1,6 @@
 import TripCard from "./TripCard";
 
-function TripSection({ title, bookings, emptyMessage }) {
+function TripSection({ title, bookings, emptyMessage, onCancel }) {
   return (
     <section className="trip-section">
       <div className="trip-section-header">
@@ -20,6 +20,7 @@ function TripSection({ title, bookings, emptyMessage }) {
             <TripCard
               key={booking.id}
               booking={booking}
+              onCancel={onCancel}
             />
           ))}
         </div>

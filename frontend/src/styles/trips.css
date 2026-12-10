@@ -629,3 +629,132 @@
     width: 100%;
   }
 }
+/* CANCEL BOOKING BUTTON */
+
+.trips-page .trip-cancel-button {
+  background: #ffffff;
+  color: #c53030;
+  border: 1px solid #e4a0a0;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.trips-page .trip-cancel-button:hover {
+  background: #fde8e8;
+}
+
+.trips-page .trip-cancel-button:focus-visible,
+.trips-page .cancel-confirm-button:focus-visible,
+.trips-page .cancel-keep-button:focus-visible {
+  outline: 3px solid #8cc8f2;
+  outline-offset: 3px;
+}
+
+/* CANCELLATION WARNING */
+
+.trips-page .cancel-warning {
+  background: #fff5f5;
+  border: 1px solid #f5cccc;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.trips-page .cancel-warning strong {
+  display: block;
+  color: #b42318;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+
+.trips-page .cancel-warning p {
+  color: #7f1d1d;
+  font-size: 13px;
+}
+
+/* REFUND RESULT */
+
+.trips-page .cancel-refund-result {
+  background: #ffffff;
+  border: 1px solid var(--border, #dce8f5);
+  border-radius: 9px;
+  padding: 15px;
+  margin-top: 18px;
+}
+
+.trips-page .cancel-refund-result strong {
+  display: block;
+  color: #18794e;
+  font-size: 25px;
+  margin: 7px 0;
+}
+
+.trips-page .cancel-refund-result p {
+  font-size: 12px;
+  color: var(--muted, #64748b);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* MODAL ACTIONS */
+
+.trips-page .cancel-modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.trips-page .cancel-modal-actions button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trips-page .cancel-keep-button {
+  background: #ffffff;
+  color: var(--text, #172b4d);
+  border: 1px solid var(--border, #dce8f5);
+}
+
+.trips-page .cancel-confirm-button {
+  background: #c53030;
+  color: #ffffff;
+  border: 1px solid #c53030;
+}
+
+.trips-page .cancel-confirm-button:hover {
+  background: #a52222;
+}
+
+.trips-page .cancel-keep-button:hover {
+  background: #f3f7fc;
+}
+
+/* CANCELLED BOOKING REFUND DISPLAY */
+
+.trips-page .trip-refund-information {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 9px;
+  background: #e3f6ec;
+  color: #18794e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .trips-page .cancel-modal-actions {
+    flex-direction: column;
+  }
+
+  .trips-page .trip-cancel-button {
+    width: 100%;
+  }
+}

@@ -2,9 +2,12 @@ import { useState } from "react";
 import TripDetailsModal from "./TripDetailsModal";
 import BookingQRCode from "./BookingQRCode";
 import { generateETicket } from "../utils/generateETicket";
-function TripCard({ booking }) {
+import CancelBookingModal from "./CancelBookingModal";
+import { getTripCategory } from "../utils/bookingUtils";
+function TripCard({ booking, onCancel }) {
   const flight = booking.flight;
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isCancelOpen, setIsCancelOpen] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
   async function handleDownload() {
@@ -110,6 +113,15 @@ function TripCard({ booking }) {
             <p>{booking.bookingReference}</p>
           </div>
         </div>
+        {booking.status === "cancelled" && (
+          <div className="trip-refund-information">
+            Refund amount:{" "}
+            {new Intl.NumberFormat("en-US", {
+              style: "currency",
+              currency: booking.currency
+            }).format(booking.refundAmount ?? 0)}
+          </div>
+        )}
 
         <div className="trip-actions">
           <button
@@ -129,6 +141,15 @@ function TripCard({ booking }) {
               ? "Downloading..."
               : "Download E-ticket"}
           </button>
+          {booking.status === "confirmed" && getTripCategory(booking) === "upcoming" && (
+            <button
+              type="button"
+              className="trip-cancel-button"
+              onClick={() => setIsCancelOpen(true)}
+            >
+              Cancel Booking
+            </button>
+          )}
         </div>
         {downloadError && (
           <p className="trip-download-error" role="alert">
@@ -145,6 +166,13 @@ function TripCard({ booking }) {
         <TripDetailsModal
           booking={booking}
           onClose={() => setIsDetailsOpen(false)}
+        />
+      )}
+      {isCancelOpen && (
+        <CancelBookingModal
+          booking={booking}
+          onClose={() => setIsCancelOpen(false)}
+          onConfirm={onCancel}
         />
       )}
     </article>

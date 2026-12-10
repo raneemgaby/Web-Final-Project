@@ -1,150 +1,172 @@
 import express from "express";
 import pool from "../database/connection.js";
+import { validateFlightSearch } from "../middleware/validateFlightSearch.js";
 const router = express.Router();
+const flightQuery = `
+  SELECT
+    f.id,
+    f.flight_number AS "flightNumber",
+    al.name AS airline,
+    al.logo,
 
-router.get("/", async (req, res) => {
+    jsonb_build_object(
+      'city', departure.city,
+      'airport', departure.code,
+      'time', TO_CHAR(
+        f.departure_time AT TIME ZONE departure.timezone,
+        'HH24:MI'
+      ),
+      'date', TO_CHAR(
+        f.departure_time AT TIME ZONE departure.timezone,
+        'YYYY-MM-DD'
+      )
+    ) AS departure,
+
+    jsonb_build_object(
+      'city', arrival.city,
+      'airport', arrival.code,
+      'time', TO_CHAR(
+        f.arrival_time AT TIME ZONE arrival.timezone,
+        'HH24:MI'
+      ),
+      'date', TO_CHAR(
+        f.arrival_time AT TIME ZONE arrival.timezone,
+        'YYYY-MM-DD'
+      )
+    ) AS arrival,
+
+    f.duration,
+    f.stops,
+    f.aircraft,
+
+    CASE
+      WHEN stopover.id IS NULL THEN NULL
+      ELSE jsonb_build_object(
+        'city', stopover.city,
+        'airport', stopover.code,
+        'country', stopover.country
+      )
+    END AS stopover,
+
+    f.layover_minutes AS "layoverMinutes",
+
+    jsonb_build_object(
+      'wifi', f.wifi,
+      'entertainment', f.entertainment,
+      'usbCharging', f.usb_charging
+    ) AS services,
+
+    jsonb_object_agg(
+      tc.class_name,
+      jsonb_build_object(
+        'price', tc.price,
+        'seats', tc.seats,
+        'cabinBaggage', tc.cabin_baggage,
+        'checkedBaggage', tc.checked_baggage,
+        'meal', tc.meal,
+        'wifiIncluded', tc.wifi_included,
+        'refundable', tc.refundable,
+        'priorityBoarding', tc.priority_boarding
+      )
+    ) AS classes
+
+  FROM flights AS f
+
+  JOIN airlines AS al
+    ON f.airline_id = al.id
+
+  JOIN airports AS departure
+    ON f.departure_airport_id = departure.id
+
+  JOIN airports AS arrival
+    ON f.arrival_airport_id = arrival.id
+
+  LEFT JOIN airports AS stopover
+    ON f.stopover_airport_id = stopover.id
+
+  JOIN ticket_classes AS tc
+    ON f.id = tc.flight_id
+`;
+
+const groupQuery = `
+  GROUP BY
+    f.id,
+    al.id,
+    departure.id,
+    arrival.id,
+    stopover.id
+`;
+
+router.get("/", validateFlightSearch, async (req, res) => {
   try {
-    const { from, to, date, class: ticketClass } = req.query;
+    const {
+      from,
+      to,
+      date,
+      passengerCount,
+      ticketClass
+    } = req.flightSearch;
 
     const conditions = [];
     const values = [];
 
     if (from) {
-      values.push(from.toUpperCase());
-      conditions.push(`departure.code = $${values.length}`);
+      values.push(from);
+
+      conditions.push(
+        `departure.code = $${values.length}`
+      );
     }
 
     if (to) {
-      values.push(to.toUpperCase());
-      conditions.push(`arrival.code = $${values.length}`);
+      values.push(to);
+
+      conditions.push(
+        `arrival.code = $${values.length}`
+      );
     }
 
     if (date) {
       values.push(date);
-      conditions.push(
-        `(f.departure_time AT TIME ZONE departure.timezone)::date = $${values.length}::date`
-      );
-    }
-
-    if (ticketClass) {
-      const allowedClasses = ["economy", "comfort", "vip"];
-
-      if (!allowedClasses.includes(ticketClass.toLowerCase())) {
-        return res.status(400).json({
-          error: "Invalid ticket class"
-        });
-      }
-
-      values.push(ticketClass.toLowerCase());
 
       conditions.push(`
-        EXISTS (
-          SELECT 1
-          FROM ticket_classes AS available
-          WHERE available.flight_id = f.id
-          AND available.class_name = $${values.length}
-          AND available.seats > 0
-        )
+        (f.departure_time AT TIME ZONE departure.timezone)::date
+        = $${values.length}::date
       `);
     }
 
-    const whereClause = conditions.length
-      ? `WHERE ${conditions.join(" AND ")}`
-      : "";
+    values.push(passengerCount);
+
+    const seatCondition = `
+      available.seats >= $${values.length}
+    `;
+
+    let classCondition = "";
+
+    if (ticketClass) {
+      values.push(ticketClass);
+
+      classCondition = `
+        AND available.class_name = $${values.length}
+      `;
+    }
+
+    conditions.push(`
+      EXISTS (
+        SELECT 1
+        FROM ticket_classes AS available
+        WHERE available.flight_id = f.id
+        AND ${seatCondition}
+        ${classCondition}
+      )
+    `);
 
     const query = `
-      SELECT
-        f.id,
-        f.flight_number AS "flightNumber",
-        al.name AS airline,
-        al.logo,
+      ${flightQuery}
 
-        jsonb_build_object(
-          'city', departure.city,
-          'airport', departure.code,
-          'time', TO_CHAR(
-            f.departure_time AT TIME ZONE departure.timezone,
-            'HH24:MI'
-          ),
-          'date', TO_CHAR(
-            f.departure_time AT TIME ZONE departure.timezone,
-            'YYYY-MM-DD'
-          )
-        ) AS departure,
+      WHERE ${conditions.join(" AND ")}
 
-        jsonb_build_object(
-          'city', arrival.city,
-          'airport', arrival.code,
-          'time', TO_CHAR(
-            f.arrival_time AT TIME ZONE arrival.timezone,
-            'HH24:MI'
-          ),
-          'date', TO_CHAR(
-            f.arrival_time AT TIME ZONE arrival.timezone,
-            'YYYY-MM-DD'
-          )
-        ) AS arrival,
-
-        f.duration,
-        f.stops,
-        f.aircraft,
-
-        CASE
-          WHEN stopover.id IS NULL THEN NULL
-          ELSE jsonb_build_object(
-            'city', stopover.city,
-            'airport', stopover.code,
-            'country', stopover.country
-          )
-        END AS stopover,
-
-        f.layover_minutes,
-
-        jsonb_build_object(
-          'wifi', f.wifi,
-          'entertainment', f.entertainment,
-          'usbCharging', f.usb_charging
-        ) AS services,
-
-        jsonb_object_agg(
-          tc.class_name,
-          jsonb_build_object(
-            'price', tc.price,
-            'seats', tc.seats,
-            'cabinBaggage', tc.cabin_baggage,
-            'checkedBaggage', tc.checked_baggage,
-            'meal', tc.meal,
-            'wifiIncluded', tc.wifi_included,
-            'refundable', tc.refundable,
-            'priorityBoarding', tc.priority_boarding
-          )
-        ) AS classes
-
-      FROM flights AS f
-
-      JOIN airlines AS al
-        ON f.airline_id = al.id
-
-      JOIN airports AS departure
-        ON f.departure_airport_id = departure.id
-
-      JOIN airports AS arrival
-        ON f.arrival_airport_id = arrival.id
-
-      LEFT JOIN airports AS stopover
-        ON f.stopover_airport_id = stopover.id
-
-      JOIN ticket_classes AS tc
-        ON f.id = tc.flight_id
-
-      ${whereClause}
-
-      GROUP BY
-        f.id,
-        al.id,
-        departure.id,
-        arrival.id,
-        stopover.id
+      ${groupQuery}
 
       ORDER BY f.departure_time ASC
     `;
@@ -161,6 +183,48 @@ router.get("/", async (req, res) => {
 
     res.status(500).json({
       error: "Failed to retrieve flights"
+    });
+  }
+});
+
+router.get("/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (
+      !/^\d+$/.test(req.params.id) ||
+      !Number.isInteger(id) ||
+      id < 1 ||
+      id > 2147483647
+    ) {
+      return res.status(400).json({
+        error: "Invalid flight ID"
+      });
+    }
+
+    const query = `
+      ${flightQuery}
+
+      WHERE f.id = $1
+
+      ${groupQuery}
+    `;
+
+    const result = await pool.query(query, [id]);
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "Flight not found"
+      });
+    }
+
+    res.json(result.rows[0]);
+
+  } catch (error) {
+    console.error("Flight details error:", error.message);
+
+    res.status(500).json({
+      error: "Failed to retrieve flight details"
     });
   }
 });

@@ -1,7 +1,17 @@
-import { useState } from "react";
 import "./FlightDetails.css";
 
-function FlightDetails() {
+function FlightDetails({ flight, ticketClass = "Economy" }) {
+
+    if (!flight) {
+        return (
+            <main className="flight-details-page">
+                <section className="flight-details-card">
+                    <h2>No flight selected</h2>
+                    <p>Please select a flight before continuing.</p>
+                </section>
+            </main>
+        );
+    }
 
     return (
         <main className="flight-details-page">
@@ -10,6 +20,33 @@ function FlightDetails() {
 
             <section className="flight-details-card">
                 <h2>Flight Information</h2>
+
+                <div className="flight-information">
+
+                    <div>
+                        <span>Departure</span>
+                        <h3>{flight.from}</h3>
+                        <p>{flight.departureTime}</p>
+                    </div>
+
+                    <div className="flight-direction">
+                        ✈
+                    </div>
+
+                    <div>
+                        <span>Destination</span>
+                        <h3>{flight.to}</h3>
+                        <p>{flight.arrivalTime}</p>
+                    </div>
+
+                </div>
+
+                <div className="flight-extra-information">
+                    <p>Flight Number: {flight.flightNumber}</p>
+                    <p>Date: {flight.date}</p>
+                    <p>Class: {ticketClass}</p>
+                </div>
+
             </section>
 
             <section className="flight-details-card">

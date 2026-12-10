@@ -112,3 +112,13 @@
         font-size: 24px;
     }
 }
+
+.tracking-error {
+    color: #b91c1c;
+    font-size: 13px;
+    margin: 0;
+}
+
+.tracking-form input[aria-invalid="true"] {
+    border: 1px solid #b91c1c;
+}

@@ -513,3 +513,80 @@
     width: 100%;
   }
 }
+/* BOOKING CARD LAYOUT */
+
+.trips-page .trip-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 25px;
+}
+
+.trips-page .trip-card-content {
+  min-width: 0;
+}
+
+/* BOOKING QR CODE */
+
+.trips-page .booking-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-left: 20px;
+  border-left: 1px dashed var(--border, #dce8f5);
+  text-align: center;
+}
+
+.trips-page .booking-qr-label {
+  font-size: 11px;
+  color: var(--muted, #64748b);
+}
+
+.trips-page .booking-qr-reference {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--text, #172b4d);
+}
+
+.trips-page .booking-qr svg {
+  display: block;
+  width: 110px;
+  height: 110px;
+  background: #ffffff;
+}
+
+.trips-page .booking-qr-caption {
+  font-size: 10px;
+  color: var(--muted, #64748b);
+}
+
+/* RESPONSIVE QR CODE LAYOUT */
+
+@media (max-width: 1100px) {
+  .trips-page .trip-information {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 750px) {
+  .trips-page .trip-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .trips-page .booking-qr {
+    border-left: none;
+    border-top: 1px dashed var(--border, #dce8f5);
+    padding-left: 0;
+    padding-top: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .trips-page .trip-information {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

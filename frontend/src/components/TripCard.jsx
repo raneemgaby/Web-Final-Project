@@ -1,103 +1,111 @@
 import { useState } from "react";
 import TripDetailsModal from "./TripDetailsModal";
+import BookingQRCode from "./BookingQRCode";
 function TripCard({ booking }) {
   const flight = booking.flight;
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   return (
     <article className="trip-card">
-      <div className="trip-header">
-        <div>
-          <h3>{flight.airline}</h3>
-          <p>{flight.flightNumber}</p>
-        </div>
+      <div className="trip-card-content">
+        <div className="trip-header">
+          <div>
+            <h3>{flight.airline}</h3>
+            <p>{flight.flightNumber}</p>
+          </div>
 
-        <span className={`trip-status ${booking.status}`}>
-          {booking.status}
-        </span>
-      </div>
-
-      <div className="trip-route">
-        <div className="trip-airport">
-          <h2>{flight.departure.time}</h2>
-          <strong>{flight.departure.airport}</strong>
-          <p>{flight.departure.city}</p>
-        </div>
-
-        <div className="trip-duration">
-          <p>
-            {Math.floor(flight.duration / 60)}h{" "}
-            {flight.duration % 60}m
-          </p>
-
-          <div className="trip-route-line">✈</div>
-
-          <span>
-            {flight.stops === 0
-              ? "Non-stop"
-              : `${flight.stops} stop(s)`}
+          <span className={`trip-status ${booking.status}`}>
+            {booking.status}
           </span>
         </div>
 
-        <div className="trip-airport">
-          <h2>{flight.arrival.time}</h2>
-          <strong>{flight.arrival.airport}</strong>
-          <p>{flight.arrival.city}</p>
+        <div className="trip-route">
+          <div className="trip-airport">
+            <h2>{flight.departure.time}</h2>
+            <strong>{flight.departure.airport}</strong>
+            <p>{flight.departure.city}</p>
+          </div>
+
+          <div className="trip-duration">
+            <p>
+              {Math.floor(flight.duration / 60)}h{" "}
+              {flight.duration % 60}m
+            </p>
+
+            <div className="trip-route-line">✈</div>
+
+            <span>
+              {flight.stops === 0
+                ? "Non-stop"
+                : `${flight.stops} stop(s)`}
+            </span>
+          </div>
+
+          <div className="trip-airport">
+            <h2>{flight.arrival.time}</h2>
+            <strong>{flight.arrival.airport}</strong>
+            <p>{flight.arrival.city}</p>
+          </div>
+        </div>
+
+        <p className="trip-date">
+          {flight.departure.date}
+        </p>
+
+        <div className="trip-information">
+          <div>
+            <span>Passengers</span>
+            <p>{booking.passengers.length}</p>
+          </div>
+
+          <div>
+            <span>Class</span>
+            <p>{booking.ticketClass}</p>
+          </div>
+
+          <div>
+            <span>Seats</span>
+            <p>
+              {booking.passengers
+                .map((passenger) => passenger.seat)
+                .join(", ")}
+            </p>
+          </div>
+
+          <div>
+            <span>Baggage</span>
+            <p>
+              {booking.baggage.checked} kg
+              {booking.baggage.extra > 0
+                ? ` + ${booking.baggage.extra} kg`
+                : ""}
+            </p>
+          </div>
+
+          <div>
+            <span>Meal</span>
+            <p>{booking.meal}</p>
+          </div>
+
+          <div>
+            <span>Booking reference</span>
+            <p>{booking.bookingReference}</p>
+          </div>
+        </div>
+
+        <div className="trip-actions">
+          <button
+            type="button"
+            className="trip-details-button"
+            onClick={() => setIsDetailsOpen(true)}
+          >
+            View Details
+          </button>
         </div>
       </div>
 
-      <p className="trip-date">
-        {flight.departure.date}
-      </p>
-
-      <div className="trip-information">
-        <div>
-          <span>Passengers</span>
-          <p>{booking.passengers.length}</p>
-        </div>
-
-        <div>
-          <span>Class</span>
-          <p>{booking.ticketClass}</p>
-        </div>
-
-        <div>
-          <span>Seats</span>
-          <p>
-            {booking.passengers
-              .map((passenger) => passenger.seat)
-              .join(", ")}
-          </p>
-        </div>
-
-        <div>
-          <span>Baggage</span>
-          <p>
-            {booking.baggage.checked} kg
-            {booking.baggage.extra > 0
-              ? ` + ${booking.baggage.extra} kg`
-              : ""}
-          </p>
-        </div>
-
-        <div>
-          <span>Meal</span>
-          <p>{booking.meal}</p>
-        </div>
-
-        <div>
-          <span>Booking reference</span>
-          <p>{booking.bookingReference}</p>
-        </div>
-      </div>
-      <div className="trip-actions">
-        <button
-          type="button"
-          className="trip-details-button"
-          onClick={() => setIsDetailsOpen(true)}
-        >
-          View Details
-        </button>
-      </div>
+      <BookingQRCode
+        bookingReference={booking.bookingReference}
+      />
 
       {isDetailsOpen && (
         <TripDetailsModal

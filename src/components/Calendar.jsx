@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./Calendar.css";
 
-function Calendar({ onDateSelect, minDate = "" }) {
+function Calendar({ onDateSelect, minDate = "", value = "" }) {
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -14,8 +14,15 @@ function Calendar({ onDateSelect, minDate = "" }) {
         ? minimumDate
         : today;
 
-    const [currentDate, setCurrentDate] = useState(earliestDate);
-    const [selectedDate, setSelectedDate] = useState(null);
+    const initialDate = value
+        ? new Date(`${value}T00:00:00`)
+        : earliestDate;
+
+    const [currentDate, setCurrentDate] = useState(initialDate);
+
+    const [selectedDate, setSelectedDate] = useState(
+        value ? initialDate.toDateString() : null
+    );
 
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();

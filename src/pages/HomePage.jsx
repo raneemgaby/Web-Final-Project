@@ -90,8 +90,10 @@ function HomePage() {
                 <h2>Find Your Flight</h2>
 
                 <div className="home-search-row">
+
                     <div className="home-search-field">
                         <label>From</label>
+
                         <input
                             type="text"
                             placeholder="Departure airport"
@@ -103,6 +105,7 @@ function HomePage() {
 
                     <div className="home-search-field">
                         <label>To</label>
+
                         <input
                             type="text"
                             placeholder="Destination airport"
@@ -111,9 +114,11 @@ function HomePage() {
                             required
                         />
                     </div>
+
                 </div>
 
                 <div className="home-search-row">
+
                     <div className="home-search-field">
                         <label>Departure Date</label>
 
@@ -129,9 +134,11 @@ function HomePage() {
 
                         {showCalendar === "departure" && (
                             <Calendar
+                                value={departureDate}
                                 onDateSelect={handleDepartureSelect}
                             />
                         )}
+
                     </div>
 
                     <div className="home-search-field">
@@ -149,6 +156,7 @@ function HomePage() {
 
                         {showCalendar === "return" && (
                             <Calendar
+                                value={returnDate}
                                 minDate={departureDate}
                                 onDateSelect={handleReturnSelect}
                             />
@@ -158,17 +166,24 @@ function HomePage() {
                             <button
                                 type="button"
                                 className="clear-return-date"
-                                onClick={() => setReturnDate("")}
+                                onClick={() => {
+                                    setReturnDate("");
+                                    setShowCalendar("");
+                                }}
                             >
                                 Clear return date
                             </button>
                         )}
+
                     </div>
+
                 </div>
 
                 <div className="home-search-row">
+
                     <div className="home-search-field">
                         <label>Adults</label>
+
                         <input
                             type="number"
                             min="1"
@@ -180,6 +195,7 @@ function HomePage() {
 
                     <div className="home-search-field">
                         <label>Children</label>
+
                         <input
                             type="number"
                             min="0"
@@ -188,6 +204,7 @@ function HomePage() {
                             required
                         />
                     </div>
+
                 </div>
 
                 {error && (
@@ -196,7 +213,10 @@ function HomePage() {
                     </p>
                 )}
 
-                <button type="submit" className="home-search-button">
+                <button
+                    type="submit"
+                    className="home-search-button"
+                >
                     Search Flights
                 </button>
 

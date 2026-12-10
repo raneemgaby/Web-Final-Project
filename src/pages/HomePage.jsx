@@ -20,6 +20,8 @@ function HomePage() {
     const [returnError, setReturnError] = useState("");
     const [showCalendar, setShowCalendar] = useState("");
 
+    const totalPassengers = adults + children;
+
     function handleTripTypeChange(type) {
         setTripType(type);
         setShowCalendar("");
@@ -612,6 +614,11 @@ function HomePage() {
 
                     </div>
 
+                </div>
+
+                <div className="passenger-total" aria-live="polite">
+                    <span>Total passengers</span>
+                    <strong>{totalPassengers}</strong>
                 </div>
 
                 {error && (

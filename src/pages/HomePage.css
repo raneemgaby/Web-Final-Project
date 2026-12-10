@@ -268,3 +268,12 @@
     color: #0b2d6b;
     min-width: 0;
 }
+
+.passenger-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #0b2d6b;
+    font-size: 14px;
+    margin-bottom: 15px;
+}

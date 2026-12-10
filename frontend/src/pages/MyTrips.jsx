@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
-import TripCard from "../components/TripCard";
+import TripSection from "../components/TripSection";
 import mockBookings from "../data/mockBookings";
+import { groupBookings } from "../utils/bookingUtils";
 
 function MyTrips() {
+  const { upcoming, past, cancelled } =
+  groupBookings(mockBookings);
   return (
     <main className="trips-page">
       <div className="trips-container">
@@ -10,16 +13,23 @@ function MyTrips() {
 
         <p>View and manage your flight bookings.</p>
 
-       <section className="trips-list">
-        <h2>All Trips</h2>
+       <TripSection
+        title="Upcoming Trips"
+        bookings={upcoming}
+        emptyMessage="You have no upcoming trips."
+      />
 
-        {mockBookings.map((booking) => (
-          <TripCard
-            key={booking.id}
-            booking={booking}
-          />
-        ))}
-      </section>
+      <TripSection
+        title="Past Trips"
+        bookings={past}
+        emptyMessage="You have no past trips."
+      />
+
+      <TripSection
+        title="Cancelled Trips"
+        bookings={cancelled}
+        emptyMessage="You have no cancelled trips."
+      />
 
         <Link to="/results">
           Search Flights

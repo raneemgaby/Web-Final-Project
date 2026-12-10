@@ -1,0 +1,37 @@
+export function getTripCategory(booking) {
+  if (booking.status === "cancelled") {
+    return "cancelled";
+  }
+
+  if (booking.status === "completed") {
+    return "past";
+  }
+
+  const arrivalDate = new Date(
+    `${booking.flight.arrival.date}T${booking.flight.arrival.time}`
+  );
+
+  const currentDate = new Date();
+
+  if (arrivalDate <= currentDate) {
+    return "past";
+  }
+
+  return "upcoming";
+}
+
+export function groupBookings(bookings) {
+  return {
+    upcoming: bookings.filter(
+      (booking) => getTripCategory(booking) === "upcoming"
+    ),
+
+    past: bookings.filter(
+      (booking) => getTripCategory(booking) === "past"
+    ),
+
+    cancelled: bookings.filter(
+      (booking) => getTripCategory(booking) === "cancelled"
+    )
+  };
+}

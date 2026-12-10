@@ -1,6 +1,6 @@
 import "./Coins.css";
 
-function Coins({ coinBalance }) {
+function Coins({ coinBalance = 0}) {
     const requiredCoins = 100;
 
     const progress = Math.min(

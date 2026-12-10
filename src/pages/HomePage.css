@@ -151,3 +151,36 @@
 .home-search-field input:disabled::placeholder {
     color: #888888;
 }
+
+.trip-type-selector {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.trip-type-button {
+    flex: 1;
+    padding: 12px;
+    background-color: white;
+    color: #0b2d6b;
+    border: 1px solid #0b2d6b;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.trip-type-button.active {
+    background-color: #0b2d6b;
+    color: white;
+}
+
+.trip-type-button:hover {
+    background-color: #c3e0f4;
+    color: #0b2d6b;
+}
+
+.trip-type-button.active:hover {
+    background-color: #17468a;
+    color: white;
+}

@@ -6,6 +6,7 @@ import "./HomePage.css";
 function HomePage() {
     const navigate = useNavigate();
 
+    const [tripType, setTripType] = useState("one-way");
     const [from, setFrom] = useState("");
     const [to, setTo] = useState("");
     const [departureDate, setDepartureDate] = useState("");
@@ -14,6 +15,16 @@ function HomePage() {
     const [children, setChildren] = useState(0);
     const [error, setError] = useState("");
     const [showCalendar, setShowCalendar] = useState("");
+
+    function handleTripTypeChange(type) {
+        setTripType(type);
+        setShowCalendar("");
+        setError("");
+
+        if (type === "one-way") {
+            setReturnDate("");
+        }
+    }
 
     function formatDisplayDate(date) {
         if (!date) {
@@ -60,6 +71,11 @@ function HomePage() {
             return;
         }
 
+        if (tripType === "round-trip" && !returnDate) {
+            setError("Please select a return date.");
+            return;
+        }
+
         if (returnDate && returnDate < departureDate) {
             setError("Return date cannot be before departure date.");
             return;
@@ -88,6 +104,34 @@ function HomePage() {
             <form className="home-search-form" onSubmit={handleSearch}>
 
                 <h2>Find Your Flight</h2>
+
+                <div className="trip-type-selector">
+
+                    <button
+                        type="button"
+                        className={
+                            tripType === "one-way"
+                                ? "trip-type-button active"
+                                : "trip-type-button"
+                        }
+                        onClick={() => handleTripTypeChange("one-way")}
+                    >
+                        One-way
+                    </button>
+
+                    <button
+                        type="button"
+                        className={
+                            tripType === "round-trip"
+                                ? "trip-type-button active"
+                                : "trip-type-button"
+                        }
+                        onClick={() => handleTripTypeChange("round-trip")}
+                    >
+                        Round-trip
+                    </button>
+
+                </div>
 
                 <div className="home-search-row">
 
@@ -141,46 +185,50 @@ function HomePage() {
 
                     </div>
 
-                    <div className="home-search-field">
-                        <label>Return Date (Optional)</label>
+                    {tripType === "round-trip" && (
 
-                        <input
-                            type="text"
-                            placeholder={
-                                departureDate
-                                    ? "Select return date"
-                                    : "Select departure first"
-                            }
-                            value={formatDisplayDate(returnDate)}
-                            onClick={() => setShowCalendar(
-                                showCalendar === "return" ? "" : "return"
-                            )}
-                            disabled={!departureDate}
-                            readOnly
-                        />
+                        <div className="home-search-field">
+                            <label>Return Date</label>
 
-                        {departureDate && showCalendar === "return" && (
-                            <Calendar
-                                value={returnDate}
-                                minDate={departureDate}
-                                onDateSelect={handleReturnSelect}
+                            <input
+                                type="text"
+                                placeholder={
+                                    departureDate
+                                        ? "Select return date"
+                                        : "Select departure first"
+                                }
+                                value={formatDisplayDate(returnDate)}
+                                onClick={() => setShowCalendar(
+                                    showCalendar === "return" ? "" : "return"
+                                )}
+                                disabled={!departureDate}
+                                readOnly
                             />
-                        )}
 
-                        {returnDate && (
-                            <button
-                                type="button"
-                                className="clear-return-date"
-                                onClick={() => {
-                                    setReturnDate("");
-                                    setShowCalendar("");
-                                }}
-                            >
-                                Clear return date
-                            </button>
-                        )}
+                            {departureDate && showCalendar === "return" && (
+                                <Calendar
+                                    value={returnDate}
+                                    minDate={departureDate}
+                                    onDateSelect={handleReturnSelect}
+                                />
+                            )}
 
-                    </div>
+                            {returnDate && (
+                                <button
+                                    type="button"
+                                    className="clear-return-date"
+                                    onClick={() => {
+                                        setReturnDate("");
+                                        setShowCalendar("");
+                                    }}
+                                >
+                                    Clear return date
+                                </button>
+                            )}
+
+                        </div>
+
+                    )}
 
                 </div>
 

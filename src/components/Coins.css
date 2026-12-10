@@ -21,3 +21,9 @@
     font-size: 28px;
     font-weight: bold;
 }
+
+.remaining-coins {
+    color: #1e3a5f;
+    font-size: 14px;
+    font-weight: bold;
+}

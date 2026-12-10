@@ -9,6 +9,7 @@ function Coins({ coinBalance = 0}) {
     );
 
     const canUseDiscount = coinBalance >= requiredCoins;
+    const remainingCoins = requiredCoins - coinBalance;
 
     return (
         <section className="coins-card">
@@ -37,6 +38,12 @@ function Coins({ coinBalance = 0}) {
                 Earn 5 coins for every ticket.
                 At 100 coins you can use a 10% discount.
             </p>
+            
+            {!canUseDiscount && (
+                <p className="remaining-coins">
+                    You need {remainingCoins} more coins to use the discount.
+                </p>
+            )}
         </section>
     );
 }

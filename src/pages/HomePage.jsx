@@ -11,6 +11,8 @@ function HomePage() {
     const [to, setTo] = useState("");
     const [departureDate, setDepartureDate] = useState("");
     const [returnDate, setReturnDate] = useState("");
+    const [departureInput, setDepartureInput] = useState("");
+    const [returnInput, setReturnInput] = useState("");
     const [adults, setAdults] = useState(1);
     const [children, setChildren] = useState(0);
     const [error, setError] = useState("");
@@ -23,6 +25,7 @@ function HomePage() {
 
         if (type === "one-way") {
             setReturnDate("");
+            setReturnInput("");
         }
     }
 
@@ -34,11 +37,72 @@ function HomePage() {
         return date.split("-").reverse().join("/");
     }
 
+    function parseDate(value) {
+        const pattern = /^\d{2}\/\d{2}\/\d{4}$/;
+
+        if (!pattern.test(value)) {
+            return "";
+        }
+
+        const [day, month, year] = value.split("/").map(Number);
+
+        const date = new Date(year, month - 1, day);
+
+        if (
+            date.getDate() !== day ||
+            date.getMonth() !== month - 1 ||
+            date.getFullYear() !== year
+        ) {
+            return "";
+        }
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (date < today) {
+            return "";
+        }
+
+        return value.split("/").reverse().join("-");
+    }
+
+    function handleDepartureInput(value) {
+        setDepartureInput(value);
+        setShowCalendar("");
+        setError("");
+
+        const date = parseDate(value);
+
+        setDepartureDate(date);
+
+        if (!date || (returnDate && returnDate < date)) {
+            setReturnDate("");
+            setReturnInput("");
+        }
+    }
+
+    function handleReturnInput(value) {
+        setReturnInput(value);
+        setShowCalendar("");
+        setError("");
+
+        const date = parseDate(value);
+
+        if (!date || date < departureDate) {
+            setReturnDate("");
+            return;
+        }
+
+        setReturnDate(date);
+    }
+
     function handleDepartureSelect(date) {
         setDepartureDate(date);
+        setDepartureInput(formatDisplayDate(date));
 
         if (returnDate && returnDate < date) {
             setReturnDate("");
+            setReturnInput("");
         }
 
         setShowCalendar("");
@@ -47,6 +111,7 @@ function HomePage() {
 
     function handleReturnSelect(date) {
         setReturnDate(date);
+        setReturnInput(formatDisplayDate(date));
         setShowCalendar("");
         setError("");
     }
@@ -67,12 +132,12 @@ function HomePage() {
         }
 
         if (!departureDate) {
-            setError("Please select a departure date.");
+            setError("Please enter a valid departure date in DD/MM/YYYY format. Past dates are not allowed.");
             return;
         }
 
         if (tripType === "round-trip" && !returnDate) {
-            setError("Please select a return date.");
+            setError("Please enter a valid return date on or after the departure date.");
             return;
         }
 
@@ -164,17 +229,43 @@ function HomePage() {
                 <div className="home-search-row">
 
                     <div className="home-search-field">
-                        <label>Departure Date</label>
+                        <label htmlFor="departure-date">
+                            Departure Date
+                        </label>
 
-                        <input
-                            type="text"
-                            placeholder="Select departure date"
-                            value={formatDisplayDate(departureDate)}
-                            onClick={() => setShowCalendar(
-                                showCalendar === "departure" ? "" : "departure"
-                            )}
-                            readOnly
-                        />
+                        <div className="date-input-group">
+
+                            <input
+                                id="departure-date"
+                                type="text"
+                                placeholder="DD/MM/YYYY"
+                                maxLength={10}
+                                value={departureInput}
+                                onChange={event =>
+                                    handleDepartureInput(event.target.value)
+                                }
+                            />
+
+                            <button
+                                type="button"
+                                className="calendar-toggle-button"
+                                aria-label="Open departure calendar"
+                                onClick={() => setShowCalendar(
+                                    showCalendar === "departure"
+                                        ? ""
+                                        : "departure"
+                                )}
+                            >
+                                📅
+                            </button>
+
+                        </div>
+
+                        {departureInput.length === 10 && !departureDate && (
+                            <p className="date-input-error">
+                                Please enter a valid date that is not in the past.
+                            </p>
+                        )}
 
                         {showCalendar === "departure" && (
                             <Calendar
@@ -188,22 +279,49 @@ function HomePage() {
                     {tripType === "round-trip" && (
 
                         <div className="home-search-field">
-                            <label>Return Date</label>
+                            <label htmlFor="return-date">
+                                Return Date
+                            </label>
 
-                            <input
-                                type="text"
-                                placeholder={
-                                    departureDate
-                                        ? "Select return date"
-                                        : "Select departure first"
-                                }
-                                value={formatDisplayDate(returnDate)}
-                                onClick={() => setShowCalendar(
-                                    showCalendar === "return" ? "" : "return"
-                                )}
-                                disabled={!departureDate}
-                                readOnly
-                            />
+                            <div className="date-input-group">
+
+                                <input
+                                    id="return-date"
+                                    type="text"
+                                    placeholder={
+                                        departureDate
+                                            ? "DD/MM/YYYY"
+                                            : "Select departure first"
+                                    }
+                                    maxLength={10}
+                                    value={returnInput}
+                                    disabled={!departureDate}
+                                    onChange={event =>
+                                        handleReturnInput(event.target.value)
+                                    }
+                                />
+
+                                <button
+                                    type="button"
+                                    className="calendar-toggle-button"
+                                    aria-label="Open return calendar"
+                                    disabled={!departureDate}
+                                    onClick={() => setShowCalendar(
+                                        showCalendar === "return"
+                                            ? ""
+                                            : "return"
+                                    )}
+                                >
+                                    📅
+                                </button>
+
+                            </div>
+
+                            {returnInput.length === 10 && !returnDate && (
+                                <p className="date-input-error">
+                                    Enter a valid date on or after departure.
+                                </p>
+                            )}
 
                             {departureDate && showCalendar === "return" && (
                                 <Calendar
@@ -213,13 +331,15 @@ function HomePage() {
                                 />
                             )}
 
-                            {returnDate && (
+                            {returnInput && (
                                 <button
                                     type="button"
                                     className="clear-return-date"
                                     onClick={() => {
                                         setReturnDate("");
+                                        setReturnInput("");
                                         setShowCalendar("");
+                                        setError("");
                                     }}
                                 >
                                     Clear return date
@@ -241,7 +361,9 @@ function HomePage() {
                             type="number"
                             min="1"
                             value={adults}
-                            onChange={event => setAdults(Number(event.target.value))}
+                            onChange={event =>
+                                setAdults(Number(event.target.value))
+                            }
                             required
                         />
                     </div>
@@ -253,7 +375,9 @@ function HomePage() {
                             type="number"
                             min="0"
                             value={children}
-                            onChange={event => setChildren(Number(event.target.value))}
+                            onChange={event =>
+                                setChildren(Number(event.target.value))
+                            }
                             required
                         />
                     </div>

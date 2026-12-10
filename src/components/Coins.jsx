@@ -1,0 +1,43 @@
+import "./Coins.css";
+
+function Coins({ coinBalance }) {
+    const requiredCoins = 100;
+
+    const progress = Math.min(
+        (coinBalance / requiredCoins) * 100,
+        100
+    );
+
+    const canUseDiscount = coinBalance >= requiredCoins;
+
+    return (
+        <section className="coins-card">
+            <h2>My Coins</h2>
+
+            <div className="coins-header">
+                <p className="coins-balance">
+                    {coinBalance} coins
+                </p>
+
+                {canUseDiscount && (
+                    <span className="discount-status">
+                        10% discount available
+                    </span>
+                )}
+            </div>
+
+            <progress
+                className="coins-progress"
+                value={progress}
+                max={100}
+            />
+
+            <p>
+                Earn 5 coins for every ticket.
+                At 100 coins you can use a 10% discount.
+            </p>
+        </section>
+    );
+}
+
+export default Coins;

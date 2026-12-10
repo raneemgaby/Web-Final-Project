@@ -1,0 +1,23 @@
+.coins-card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #dddddd;
+    width: 300px;
+}
+
+.coins-card h2 {
+    color: #243b64;
+    font-size: 22px;
+}
+
+.coins-card p {
+    font-size: 14px;
+    color: #555555;
+}
+
+.coins-card .coins-balance {
+    color: #d5a52a;
+    font-size: 28px;
+    font-weight: bold;
+}

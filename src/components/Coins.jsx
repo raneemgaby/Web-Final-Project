@@ -30,6 +30,7 @@ function Coins({ coinBalance = 0}) {
                 className="coins-progress"
                 value={progress}
                 max={100}
+                aria-label="Progress towards coin discount"
             />
 
             <p>

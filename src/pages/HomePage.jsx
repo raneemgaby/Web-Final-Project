@@ -247,6 +247,22 @@ function HomePage() {
         setError("");
     }
 
+    function increaseAdults() {
+        setAdults(previous => previous + 1);
+    }
+
+    function decreaseAdults() {
+        setAdults(previous => Math.max(1, previous - 1));
+    }
+
+    function increaseChildren() {
+        setChildren(previous => previous + 1);
+    }
+
+    function decreaseChildren() {
+        setChildren(previous => Math.max(0, previous - 1));
+    }
+
     function handleSearch(event) {
         event.preventDefault();
 
@@ -517,31 +533,83 @@ function HomePage() {
                 <div className="home-search-row">
 
                     <div className="home-search-field">
-                        <label>Adults</label>
 
-                        <input
-                            type="number"
-                            min="1"
-                            value={adults}
-                            onChange={event =>
-                                setAdults(Number(event.target.value))
-                            }
-                            required
-                        />
+                        <label id="adults-label">Adults</label>
+
+                        <div
+                            className="passenger-counter"
+                            role="group"
+                            aria-labelledby="adults-label"
+                        >
+
+                            <button
+                                type="button"
+                                className="passenger-counter-button"
+                                onClick={decreaseAdults}
+                                disabled={adults <= 1}
+                                aria-label="Decrease adults"
+                            >
+                                −
+                            </button>
+
+                            <span
+                                className="passenger-count"
+                                aria-live="polite"
+                            >
+                                {adults}
+                            </span>
+
+                            <button
+                                type="button"
+                                className="passenger-counter-button"
+                                onClick={increaseAdults}
+                                aria-label="Increase adults"
+                            >
+                                +
+                            </button>
+
+                        </div>
+
                     </div>
 
                     <div className="home-search-field">
-                        <label>Children</label>
 
-                        <input
-                            type="number"
-                            min="0"
-                            value={children}
-                            onChange={event =>
-                                setChildren(Number(event.target.value))
-                            }
-                            required
-                        />
+                        <label id="children-label">Children</label>
+
+                        <div
+                            className="passenger-counter"
+                            role="group"
+                            aria-labelledby="children-label"
+                        >
+
+                            <button
+                                type="button"
+                                className="passenger-counter-button"
+                                onClick={decreaseChildren}
+                                disabled={children <= 0}
+                                aria-label="Decrease children"
+                            >
+                                −
+                            </button>
+
+                            <span
+                                className="passenger-count"
+                                aria-live="polite"
+                            >
+                                {children}
+                            </span>
+
+                            <button
+                                type="button"
+                                className="passenger-counter-button"
+                                onClick={increaseChildren}
+                                aria-label="Increase children"
+                            >
+                                +
+                            </button>
+
+                        </div>
+
                     </div>
 
                 </div>

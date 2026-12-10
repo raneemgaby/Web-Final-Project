@@ -224,3 +224,47 @@
     font-size: 12px;
     margin: 0;
 }
+
+.passenger-counter {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+}
+
+.passenger-counter-button {
+    background-color: #0b2d6b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    width: 45px;
+    min-height: 50px;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.passenger-counter-button:hover {
+    background-color: #17468a;
+}
+
+.passenger-counter-button:disabled {
+    background-color: #aebbc5;
+    color: white;
+    cursor: not-allowed;
+}
+
+.passenger-count {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: white;
+    border: 1px solid #c3e0f4;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #0b2d6b;
+    min-width: 0;
+}

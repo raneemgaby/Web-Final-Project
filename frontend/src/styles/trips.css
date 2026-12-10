@@ -1,0 +1,315 @@
+.trips-page {
+  min-height: 100vh;
+  padding: 45px 24px;
+  background: var(--background);
+}
+
+.trips-page .trips-container {
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+.trips-container > h1 {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.trips-container > p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 32px;
+}
+
+/* TRIP SECTIONS */
+
+.trips-page .trip-section {
+  margin-bottom: 32px;
+}
+
+.trips-page .trip-section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.trips-page .trip-section-header h2 {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.trips-page .trip-count {
+  background: #E4EFFA;
+  color: var(--primary);
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.trips-page .trips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* TRIP CARD */
+
+.trips-page .trip-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 5px 20px rgba(30, 70, 110, 0.04);
+  transition: box-shadow 0.2s ease;
+}
+
+.trips-page .trip-card:hover {
+  box-shadow: 0 8px 25px rgba(30, 70, 110, 0.08);
+}
+
+/* CARD HEADER */
+
+.trips-page .trip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.trips-page .trip-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+
+.trips-page .trip-header p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* BOOKING STATUS */
+
+.trips-page .trip-status {
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.trips-page .trip-status.confirmed {
+  background: #E3F6EC;
+  color: #18794E;
+}
+
+.trips-page .trip-status.completed {
+  background: #EDF0F4;
+  color: #526174;
+}
+
+.trips-page .trip-status.cancelled {
+  background: #FDE8E8;
+  color: #C53030;
+}
+
+/* FLIGHT ROUTE */
+
+.trips-page .trip-route {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 18px;
+}
+
+.trips-page .trip-airport h2 {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+
+.trips-page .trip-airport strong {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.trips-page .trip-airport p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.trips-page .trip-airport:last-child {
+  text-align: right;
+}
+
+.trips-page .trip-duration {
+  text-align: center;
+}
+
+.trips-page .trip-duration p {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.trips-page .trip-duration span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.trips-page .trip-route-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--primary);
+  font-size: 22px;
+  margin: 6px 0;
+}
+
+.trips-page .trip-route-line::before,
+.trips-page .trip-route-line::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+}
+
+/* FLIGHT DATE */
+
+.trips-page .trip-date {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+/* BOOKING INFORMATION */
+
+.trips-page .trip-information {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.trips-page .trip-information > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.trips-page .trip-information span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.trips-page .trip-information p {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* EMPTY SECTIONS */
+
+.trips-page .trips-empty {
+  background: var(--white);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* SEARCH FLIGHTS LINK */
+
+.trips-container > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  color: var(--white);
+  padding: 13px 24px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.trips-container > a:hover {
+  background: var(--primary-dark);
+}
+
+.trips-container > a:focus-visible {
+  outline: 3px solid #8CC8F2;
+  outline-offset: 3px;
+}
+
+/* TABLET DESIGN */
+
+@media (max-width: 900px) {
+  .trips-page .trip-information {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/* MOBILE DESIGN */
+
+@media (max-width: 600px) {
+  .trips-page {
+    padding: 25px 15px;
+  }
+
+  .trips-container > h1 {
+    font-size: 26px;
+  }
+
+  .trips-page .trip-section-header h2 {
+    font-size: 18px;
+  }
+
+  .trips-page .trip-card {
+    padding: 18px;
+  }
+
+  .trips-page .trip-route {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .trips-page .trip-airport h2 {
+    font-size: 23px;
+  }
+
+  .trips-page .trip-airport p {
+    font-size: 11px;
+  }
+
+  .trips-page .trip-duration p,
+  .trips-page .trip-duration span {
+    font-size: 11px;
+  }
+
+  .trips-page .trip-information {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .trips-container > a {
+    width: 100%;
+  }
+}

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import TripSection from "../components/TripSection";
 import mockBookings from "../data/mockBookings";
 import { groupBookings } from "../utils/bookingUtils";
-
+import "../styles/trips.css";
 function MyTrips() {
   const { upcoming, past, cancelled } =
   groupBookings(mockBookings);

@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import FlightCard from "../components/FlightCard";
 import SearchForm from "../components/SearchForm";
-import flights from "../data/flights";
+import { getFlights } from "../services/flightApi";
 import SearchSummary from "../components/SearchSummary";
 import FilterBar from "../components/FilterBar";
 import SortSelector from "../components/SortSelector";
@@ -37,12 +37,53 @@ const hasInitialSearch = Boolean(
 const [searchData, setSearchData] = useState(initialSearch);
 const [isEditing, setIsEditing] = useState(!hasInitialSearch);
 const [hasSearched, setHasSearched] = useState(hasInitialSearch);
+const [flights, setFlights] = useState([]);
+const [isLoading, setIsLoading] = useState(false);
+const [error, setError] = useState("");
 const [selectedFilter, setSelectedFilter] = useState("All");
 const [selectedStops, setSelectedStops] = useState("All");
 const [selectedSort, setSelectedSort] = useState("Cheapest");
 const [selectedCurrency, setSelectedCurrency] = useState("USD");
 
 const passengerCount = getPassengerCount(searchData);
+useEffect(() => {
+    if (!hasSearched) {
+      return;
+    }
+
+    let ignore = false;
+
+    async function loadFlights() {
+      setIsLoading(true);
+      setError("");
+      setFlights([]);
+
+      try {
+        const data = await getFlights(searchData);
+
+        if (!ignore) {
+          setFlights(data);
+        }
+
+      } catch (error) {
+        if (!ignore) {
+          setError(error.message);
+        }
+
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadFlights();
+
+    return () => {
+      ignore = true;
+    };
+
+  }, [searchData, hasSearched]);
 
 function handleResetFilters() {
   setSelectedFilter("All");
@@ -50,7 +91,7 @@ function handleResetFilters() {
   setSelectedSort("Cheapest");
 }    
 function handleSearch(data) {
-  setSearchData(data);
+  setSearchData({...data});
   setIsEditing(false);
   setHasSearched(true);
   handleResetFilters();
@@ -59,6 +100,9 @@ function handleClearSearch() {
   setSearchData({ ...emptySearch });
   setHasSearched(false);
   setIsEditing(true);
+  setFlights([]);
+  setError("");
+  setIsLoading(false);
   handleResetFilters();
 }
 const filteredFlights = filterFlights(
@@ -142,13 +186,31 @@ const sortedFlights =sortFlights(
             </div>
             <div className="results-heading">
               <h2>Search Results</h2>
-              <span aria-live="polite">{sortedFlights.length}{" "}{sortedFlights.length === 1 ? "flight found" : "flights found"}</span>
+              {!isLoading && !error && (
+                <span aria-live="polite">
+                  {sortedFlights.length}{" "}
+                  {sortedFlights.length === 1
+                    ? "flight found"
+                    : "flights found"}
+                </span>
+              )}
             </div>
 
          <div className="flight-list">
-          {sortedFlights.length > 0 ? (
+           {isLoading ? (
+                <div className="loading-flights" role="status">
+                  <h3>Searching for flights...</h3>
+                  <p>Please wait.</p>
+                </div>
 
-            sortedFlights.map((flight) => (
+              ) : error ? (
+                <div className="flight-error" role="alert">
+                  <h3>Unable to load flights</h3>
+                  <p>{error}</p>
+                </div>
+
+              ) : sortedFlights.length > 0 ? (
+                sortedFlights.map((flight) => (
 
               <FlightCard
                 key={flight.id}

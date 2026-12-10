@@ -2,12 +2,14 @@ import express from "express";
 import cors from "cors";
 import pool, { connectDatabase } from "./database/connection.js";
 import flightsRouter from "./routes/flights.js";
+import airportsRouter from "./routes/airports.js";
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 app.use(cors({
   origin: process.env.CLIENT_ORIGIN
 }));
+app.use("/api/airports", airportsRouter);
 
 app.use(express.json());
 

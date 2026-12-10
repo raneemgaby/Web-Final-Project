@@ -1,16 +1,51 @@
-import { useState } from "react";
-
-function SearchForm({ searchData,onSearch,onClear }) {
-
+import { useState, useEffect } from "react";
+import { getAirports } from "../services/airportApi";
+import { AirportAutocomplete } from "./AirportAutocomplete";
+function SearchForm({ searchData, onSearch, onClear }) {
+  const [airports, setAirports] = useState([]);
   const [formData, setFormData] = useState({
     ...searchData
   });
   const [error, setError] = useState("");
+  const [resetKey, setResetKey] = useState(0);
+  const [isLoadingAirports, setIsLoadingAirports] = useState(true);
   const now = new Date();
 
   const today = new Date(
     now.getTime() - now.getTimezoneOffset() * 60000
   ).toISOString().split("T")[0];
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadAirports() {
+      try {
+        const data = await getAirports();
+
+        if (!ignore) {
+          setAirports(data);
+        }
+      } catch (error) {
+        if (!ignore) {
+          setError("Unable to load airports. Please try again.");
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoadingAirports(false);
+        }
+      }
+    }
+
+    loadAirports();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    setFormData({ ...searchData });
+  }, [searchData]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -19,6 +54,16 @@ function SearchForm({ searchData,onSearch,onClear }) {
       ...previous,
       [name]: value
     }));
+
+    setError("");
+  }
+
+  function handleAirportChange(name, value) {
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value
+    }));
+
     setError("");
   }
 
@@ -35,14 +80,18 @@ function SearchForm({ searchData,onSearch,onClear }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-    const from = formData.from.trim();
-    const to = formData.to.trim();
 
-    if (!from || !to || !formData.departureDate) {
+    if (isLoadingAirports || airports.length === 0) {
+      setError("Airports are not available yet.");
+      return;
+    }
+
+    if (!formData.from || !formData.to || !formData.departureDate) {
       setError("Please fill in all required fields.");
       return;
     }
-    if (from.toLowerCase() === to.toLowerCase()) {
+
+    if (formData.from === formData.to) {
       setError("Departure and destination must be different.");
       return;
     }
@@ -58,36 +107,58 @@ function SearchForm({ searchData,onSearch,onClear }) {
       setError("Return date cannot be before departure date.");
       return;
     }
+
+    const adults = Number(formData.adults);
+    const children = Number(formData.children);
+
     if (
-      !Number.isInteger(formData.adults) ||
-      !Number.isInteger(formData.children) ||
-      formData.adults < 1 ||
-      formData.children < 0
+      !Number.isInteger(adults) ||
+      !Number.isInteger(children) ||
+      adults < 1 ||
+      children < 0 ||
+      adults + children > 9
     ) {
-      setError("Please enter a valid number of passengers.");
+      setError("Please enter a valid number of passengers (maximum 9).");
+      return;
+    }
+
+    const selectedFrom = airports.find(
+      (airport) => airport.code === formData.from
+    );
+
+    const selectedTo = airports.find(
+      (airport) => airport.code === formData.to
+    );
+
+    if (!selectedFrom || !selectedTo) {
+      setError("Please select valid departure and destination airports.");
       return;
     }
     setError("");
 
     onSearch({
-    ...formData,
-    from: formData.from.trim(),
-    to: formData.to.trim()
+      ...formData,
+      from: selectedFrom.code,
+      to: selectedTo.code,
+      adults,
+      children
     });
   }
-  function handleClear() {
-  setFormData({
-    from: "",
-    to: "",
-    departureDate: "",
-    returnDate: "",
-    adults: 1,
-    children: 0
-  });
 
-  setError("");
-  onClear();
-}
+  function handleClear() {
+    setFormData({
+      from: "",
+      to: "",
+      departureDate: "",
+      returnDate: "",
+      adults: 1,
+      children: 0
+    });
+    setResetKey((previous) => previous + 1);
+
+    setError("");
+    onClear();
+  }
 
   return (
     <form
@@ -95,32 +166,24 @@ function SearchForm({ searchData,onSearch,onClear }) {
       onSubmit={handleSubmit}
     >
       <div className="search-form-fields">
+        <AirportAutocomplete
+          label="From"
+          name="from"
+          value={formData.from}
+          airports={airports}
+          onChange={(value) => handleAirportChange("from", value)}
+          resetKey={resetKey}
+        />
 
-        <div className="search-form-field">
-          <label htmlFor="from">From</label>
-          <input
-            id="from"
-            name="from"
-            type="text"
-            placeholder="Departure city"
-            value={formData.from}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="search-form-field">
-          <label htmlFor="to">Destination</label>
-          <input
-            id="to"
-            name="to"
-            type="text"
-            placeholder="Destination city"
-            value={formData.to}
-            onChange={handleChange}
-            required
-          />
-        </div>
+        <AirportAutocomplete
+          label="Destination"
+          name="to"
+          value={formData.to}
+          airports={airports}
+          onChange={(value) => handleAirportChange("to", value)}
+          resetKey={resetKey}
+      />
+      
 
         <div className="search-form-field">
           <label htmlFor="departureDate">Leaving Date</label>
@@ -153,7 +216,7 @@ function SearchForm({ searchData,onSearch,onClear }) {
           <div className="search-passenger-counter">
             <button
               type="button"
-              disabled={formData.adults <= 1}
+              disabled={Number(formData.adults) <= 1}
               onClick={() => changePassengers("adults", -1)}
             >
               −
@@ -176,7 +239,7 @@ function SearchForm({ searchData,onSearch,onClear }) {
           <div className="search-passenger-counter">
             <button
               type="button"
-              disabled={formData.children <= 0}
+              disabled={Number(formData.children) <= 0}
               onClick={() => changePassengers("children", -1)}
             >
               −
@@ -198,10 +261,12 @@ function SearchForm({ searchData,onSearch,onClear }) {
           {error}
         </p>
       )}
+
       <div className="search-form-actions">
         <button
           type="submit"
           className="search-submit-button"
+          disabled={isLoadingAirports || airports.length === 0}
         >
           Search Flights
         </button>

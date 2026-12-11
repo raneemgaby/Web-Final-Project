@@ -26,7 +26,7 @@ export function BookingConfirmation({ passengers = [], booking, paymentResult, s
 
                 <section className="confirmation-summary">
                     <p>Booking reference</p>
-                    <h2>{paymentResult.bookingId}</h2>
+                    <h2>{paymentResult.bookingReference}</h2>
                     <hr />
                     <h3>Passengers</h3>
                     {passengers.map((passenger, index) => ( <p key={passenger.id ?? index}> {passenger.FirstName}{" "}{passenger.lastName} </p> ))}

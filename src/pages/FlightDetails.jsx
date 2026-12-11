@@ -18,6 +18,18 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
     Array(totalPassengers).fill(0)
   );
 
+  const [customBaggage, setCustomBaggage] = useState(
+    Array(totalPassengers).fill("")
+  );
+
+  const [baggageErrors, setBaggageErrors] = useState(
+    Array(totalPassengers).fill("")
+  );
+
+  const [customBaggageActive, setCustomBaggageActive] = useState(
+    Array(totalPassengers).fill(false)
+  );
+
   const mealOptions = [
     "Standard Meal",
     "Vegetarian Meal",
@@ -39,12 +51,7 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
     "6E"
   ];
 
-  const baggageOptions = [
-    { weight: 0, price: 0 },
-    { weight: 10, price: 30 },
-    { weight: 20, price: 55 },
-    { weight: 30, price: 80 }
-  ];
+  const baggageOptions = [0, 10, 20, 30];
 
   const baggageAllowance = {
     economy: "1 × 23 kg",
@@ -72,9 +79,13 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
   const ticketTotal = ticketPrice * totalPassengers;
 
   function getBaggagePrice(weight) {
-    return baggageOptions.find(
-      option => option.weight === weight
-    )?.price ?? 0;
+
+    if (weight <= 10) {
+      return weight * 3;
+    }
+
+    return 30 + (weight - 10) * 2.5;
+
   }
 
   const totalBaggageWeight = extraBaggage.reduce(
@@ -89,7 +100,11 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
   const totalPrice = ticketTotal + baggageTotal;
 
-  function handleBaggageSelection(passengerIndex, weight) {
+  function handleBaggageSelection(
+    passengerIndex,
+    weight,
+    isCustom = false
+  ) {
 
     setExtraBaggage(previousBaggage =>
       previousBaggage.map((previousWeight, index) =>
@@ -97,6 +112,76 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
           ? weight
           : previousWeight
       )
+    );
+
+    setCustomBaggageActive(previous =>
+      previous.map((active, index) =>
+        index === passengerIndex
+          ? isCustom
+          : active
+      )
+    );
+
+    setBaggageErrors(previous =>
+      previous.map((error, index) =>
+        index === passengerIndex ? "" : error
+      )
+    );
+
+    if (!isCustom) {
+      setCustomBaggage(previous =>
+        previous.map((value, index) =>
+          index === passengerIndex ? "" : value
+        )
+      );
+    }
+
+  }
+
+  function handleCustomBaggageChange(passengerIndex, value) {
+
+    setCustomBaggage(previous =>
+      previous.map((weight, index) =>
+        index === passengerIndex ? value : weight
+      )
+    );
+
+    setBaggageErrors(previous =>
+      previous.map((error, index) =>
+        index === passengerIndex ? "" : error
+      )
+    );
+
+  }
+
+  function applyCustomBaggage(passengerIndex) {
+
+    const value = customBaggage[passengerIndex];
+    const weight = Number(value);
+
+    if (
+      value.trim() === "" ||
+      !Number.isInteger(weight) ||
+      weight < 1 ||
+      weight > 30
+    ) {
+
+      setBaggageErrors(previous =>
+        previous.map((error, index) =>
+          index === passengerIndex
+            ? "Please enter a whole number between 1 and 30 kg."
+            : error
+        )
+      );
+
+      return;
+
+    }
+
+    handleBaggageSelection(
+      passengerIndex,
+      weight,
+      true
     );
 
   }
@@ -360,71 +445,172 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
           Add more if needed.
         </p>
 
-        {passengers.map((passenger, passengerIndex) => (
+        {passengers.map((passenger, passengerIndex) => {
 
-          <div
-            className="passenger-baggage"
-            key={passenger}
-          >
+          const customWeight = Number(
+            customBaggage[passengerIndex]
+          );
 
-            <div className="passenger-baggage-header">
+          const isValidCustomWeight =
+            customBaggage[passengerIndex].trim() !== "" &&
+            Number.isInteger(customWeight) &&
+            customWeight >= 1 &&
+            customWeight <= 30;
 
-              <h3>{passenger}</h3>
-
-              <span>
-                {formatPrice(
-                  getBaggagePrice(extraBaggage[passengerIndex])
-                )}
-              </span>
-
-            </div>
+          return (
 
             <div
-              className="baggage-options"
-              role="group"
-              aria-label={`Extra baggage for ${passenger}`}
+              className="passenger-baggage"
+              key={passenger}
             >
 
-              {baggageOptions.map(option => (
+              <div className="passenger-baggage-header">
 
-                <button
-                  type="button"
-                  key={option.weight}
-                  className={
-                    extraBaggage[passengerIndex] === option.weight
-                      ? "baggage-option selected-baggage"
-                      : "baggage-option"
-                  }
-                  onClick={() =>
-                    handleBaggageSelection(
-                      passengerIndex,
-                      option.weight
-                    )
-                  }
-                  aria-pressed={
-                    extraBaggage[passengerIndex] === option.weight
-                  }
+                <h3>{passenger}</h3>
+
+                <span>
+                  {formatPrice(
+                    getBaggagePrice(extraBaggage[passengerIndex])
+                  )}
+                </span>
+
+              </div>
+
+              <div
+                className="baggage-options"
+                role="group"
+                aria-label={`Extra baggage for ${passenger}`}
+              >
+
+                {baggageOptions.map(weight => {
+
+                  const isSelected =
+                    extraBaggage[passengerIndex] === weight &&
+                    !customBaggageActive[passengerIndex];
+
+                  return (
+
+                    <button
+                      type="button"
+                      key={weight}
+                      className={
+                        isSelected
+                          ? "baggage-option selected-baggage"
+                          : "baggage-option"
+                      }
+                      onClick={() =>
+                        handleBaggageSelection(
+                          passengerIndex,
+                          weight
+                        )
+                      }
+                      aria-pressed={isSelected}
+                    >
+
+                      <strong>
+                        {weight === 0
+                          ? "No extra"
+                          : `+${weight} kg`}
+                      </strong>
+
+                      <span>
+                        {formatPrice(getBaggagePrice(weight))}
+                      </span>
+
+                    </button>
+
+                  );
+
+                })}
+
+              </div>
+
+              <div
+                className={
+                  customBaggageActive[passengerIndex]
+                    ? "custom-baggage selected-custom-baggage"
+                    : "custom-baggage"
+                }
+              >
+
+                <label
+                  htmlFor={`custom-baggage-${passengerIndex}`}
                 >
+                  Custom extra baggage
+                </label>
 
-                  <strong>
-                    {option.weight === 0
-                      ? "No extra"
-                      : `+${option.weight} kg`}
-                  </strong>
+                <div className="custom-baggage-input-row">
 
-                  <span>
-                    {formatPrice(option.price)}
-                  </span>
+                  <input
+                    id={`custom-baggage-${passengerIndex}`}
+                    type="number"
+                    min="1"
+                    max="30"
+                    step="1"
+                    placeholder="Enter weight"
+                    value={customBaggage[passengerIndex]}
+                    onChange={event =>
+                      handleCustomBaggageChange(
+                        passengerIndex,
+                        event.target.value
+                      )
+                    }
+                    aria-invalid={
+                      Boolean(baggageErrors[passengerIndex])
+                    }
+                  />
 
-                </button>
+                  <span>kg</span>
 
-              ))}
+                  <button
+                    type="button"
+                    className="custom-baggage-apply"
+                    onClick={() =>
+                      applyCustomBaggage(passengerIndex)
+                    }
+                  >
+                    Apply
+                  </button>
+
+                </div>
+
+                <p className="custom-baggage-hint">
+                  Minimum 1 kg · Maximum 30 kg
+                </p>
+
+                <p className="custom-baggage-hint">
+                  First 10 kg: $3/kg.
+                  Additional weight: $2.50/kg.
+                </p>
+
+                {isValidCustomWeight && (
+                  <p className="custom-baggage-price">
+                    Custom baggage price:{" "}
+                    {formatPrice(getBaggagePrice(customWeight))}
+                  </p>
+                )}
+
+                {baggageErrors[passengerIndex] && (
+                  <p
+                    className="custom-baggage-error"
+                    role="alert"
+                  >
+                    {baggageErrors[passengerIndex]}
+                  </p>
+                )}
+
+              </div>
+
+              <p className="passenger-baggage-selection">
+                Selected extra baggage:{" "}
+                {extraBaggage[passengerIndex]} kg
+              </p>
 
             </div>
 
-          </div>
+          );
 
-        ))}
+        })}
 
         <div
           className="passenger-baggage-total"

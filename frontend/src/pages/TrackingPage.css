@@ -1,0 +1,187 @@
+.tracking-page {
+    min-height: 100vh;
+    background-color: #8fd1ea;
+    font-family: Arial, sans-serif;
+    color: #102b50;
+    padding: 30px 20px;
+    box-sizing: border-box;
+}
+
+.tracking-page h1 {
+    text-align: center;
+    color: #0b2d6b;
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+
+.tracking-description {
+    text-align: center;
+    font-size: 15px;
+    margin-bottom: 30px;
+}
+
+.tracking-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background-color: white;
+    max-width: 450px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 25px;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.tracking-form label {
+    color: #0b2d6b;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.tracking-form input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #c3e0f4;
+    border-radius: 8px;
+    font-size: 16px;
+    color: #102b50;
+    box-sizing: border-box;
+}
+
+.tracking-form input:focus {
+    outline: 2px solid #0b2d6b;
+}
+
+.tracking-form input::placeholder {
+    color: #888888;
+}
+
+.tracking-form button {
+    background-color: #0b2d6b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.tracking-form button:hover {
+    background-color: #17468a;
+}
+
+.tracking-form button:disabled {
+    background-color: #aebbc5;
+    cursor: not-allowed;
+}
+
+.tracking-result {
+    background-color: white;
+    max-width: 450px;
+    width: 100%;
+    margin: 25px auto;
+    padding: 25px;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.tracking-result h2 {
+    color: #0b2d6b;
+    font-size: 22px;
+    margin-top: 0;
+}
+
+.tracking-result p {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    .tracking-page {
+        padding: 20px 15px;
+    }
+
+    .tracking-form,
+    .tracking-result {
+        padding: 20px;
+    }
+
+    .tracking-page h1 {
+        font-size: 24px;
+    }
+}
+
+.tracking-error {
+    color: #b91c1c;
+    font-size: 13px;
+    margin: 0;
+}
+
+.tracking-form input[aria-invalid="true"] {
+    border: 1px solid #b91c1c;
+}
+
+.tracking-result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #c3e0f4;
+}
+
+.tracking-result-header h2 {
+    margin: 0;
+}
+
+.tracking-airline {
+    color: #64748b;
+    margin: 5px 0 0;
+}
+
+.tracking-flight-route {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 25px 0;
+}
+
+.tracking-airport {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+}
+
+.tracking-airport span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.tracking-airport h3 {
+    color: #0b2d6b;
+    font-size: 28px;
+    margin: 0;
+}
+
+.tracking-airport strong {
+    color: #102b50;
+    font-size: 16px;
+}
+
+.tracking-airplane {
+    color: #0b2d6b;
+    font-size: 30px;
+}
+
+.tracking-status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #c3e0f4;
+    padding-top: 15px;
+    color: #0b2d6b;
+    font-size: 14px;
+}

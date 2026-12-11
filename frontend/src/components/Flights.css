@@ -1,0 +1,32 @@
+.account-flights {
+  padding: 24px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.account-flights h2 {
+  margin: 0 0 12px;
+  color: #1e293b;
+  font-size: 24px;
+}
+
+.account-flights p {
+  margin: 0 0 20px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.account-flights-button {
+  display: inline-block;
+  padding: 12px 24px;
+  background-color: #2563eb;
+  color: #ffffff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.account-flights-button:hover {
+  background-color: #1d4ed8;
+}

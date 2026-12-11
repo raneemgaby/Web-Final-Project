@@ -1,0 +1,89 @@
+.booking-navbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 30px;
+  padding: 15px 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+.booking-step {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 100px;
+  padding: 15px 25px;
+  background-color: #e8f3fa;
+  color: #0b2d6b;
+  text-align: center;
+  box-sizing: border-box;
+
+  clip-path: polygon(
+    0 0,
+    90% 0,
+    100% 50%,
+    90% 100%,
+    0 100%,
+    10% 50%
+  );
+}
+
+.booking-step:first-child {
+  clip-path: polygon(
+    0 0,
+    90% 0,
+    100% 50%,
+    90% 100%,
+    0 100%
+  );
+}
+
+.booking-step.completed-step {
+  background-color: #c3e0f4;
+  color: #0b2d6b;
+}
+
+.booking-step.current-step {
+  background-color: #0b2d6b;
+  color: white;
+  font-weight: bold;
+}
+
+.booking-step-number {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.booking-step-name {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* Responsive design */
+
+@media (max-width: 600px) {
+  .booking-navbar {
+    gap: 3px;
+    margin-bottom: 20px;
+  }
+
+  .booking-step {
+    min-height: 90px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .booking-step-number {
+    font-size: 18px;
+  }
+
+  .booking-step-name {
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+}

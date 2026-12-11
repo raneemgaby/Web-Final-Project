@@ -1,0 +1,136 @@
+.account-page {
+    min-height: 100vh;
+    background-color: #8fd1ea;
+    font-family: Arial, sans-serif;
+    color: #102b50;
+    padding: 30px 20px 50px;
+    box-sizing: border-box;
+}
+
+.account-page h1 {
+    text-align: center;
+    color: #0b2d6b;
+    font-size: 28px;
+    margin-top: 0;
+    margin-bottom: 30px;
+}
+
+.account-details {
+    width: 100%;
+    max-width: 800px;
+    background-color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin: 0 auto 25px;
+    box-sizing: border-box;
+}
+
+.account-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #c3e0f4;
+}
+
+.account-profile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e8f3fa;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    font-size: 28px;
+    flex-shrink: 0;
+}
+
+.account-profile h2 {
+    color: #0b2d6b;
+    font-size: 22px;
+    margin: 0 0 5px;
+}
+
+.account-profile p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.account-information {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 20px;
+}
+
+.account-information-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.account-information-row span {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.account-information-row strong {
+    color: #102b50;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.account-login-message {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    background-color: white;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.account-login-message h2 {
+    color: #0b2d6b;
+    margin-top: 0;
+}
+
+.account-login-message p {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.account-login-button {
+    display: inline-block;
+    background-color: #0b2d6b;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.account-login-button:hover {
+    background-color: #17468a;
+}
+
+@media (max-width: 600px) {
+    .account-page {
+        padding: 20px 15px;
+    }
+
+    .account-details {
+        padding: 20px;
+    }
+
+    .account-page h1 {
+        font-size: 24px;
+    }
+
+    .account-profile h2 {
+        font-size: 18px;
+    }
+}

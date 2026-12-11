@@ -26,7 +26,8 @@ function SearchResults() {
 };
 const initialSearch = {
   ...emptySearch,
-  ...location.state
+  ...location.state,
+  returnDate: ""
 };
 const hasInitialSearch = Boolean(
   initialSearch.from &&
@@ -118,7 +119,10 @@ function handleResetFilters() {
   setSelectedSort("Cheapest");
 }    
 function handleSearch(data) {
-  setSearchData({...data});
+  setSearchData({
+    ...data,
+    returnDate: ""
+  });
   setIsEditing(false);
   setHasSearched(true);
   handleResetFilters();

@@ -1,12 +1,17 @@
 const API_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:3000"
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:3000"
 ).replace(/\/+$/, "").replace(/\/api$/, "");
 
 async function request(path, options = {}) {
   let response;
 
   try {
-    response = await fetch(`${API_URL}${path}`, options);
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      credentials: "include"
+    });
   } catch (error) {
     if (error.name === "AbortError") {
       throw error;
@@ -21,7 +26,9 @@ async function request(path, options = {}) {
 
   if (!response.ok) {
     throw new Error(
-      data?.error || "Unable to complete the request."
+      data?.error ||
+      data?.message ||
+      "Unable to complete the request."
     );
   }
 
@@ -55,6 +62,7 @@ export async function cancelBooking(id) {
 
   return data.booking;
 }
+
 export async function verifyTicket(reference, signal) {
   return request(
     `/api/bookings/verify/${encodeURIComponent(reference)}`,

@@ -362,9 +362,7 @@ function HomePage() {
         from: from.trim().toUpperCase(),
         to: to.trim().toUpperCase(),
         departureDate,
-        returnDate: tripType === "round-trip"
-          ? parseDate(returnInput)
-          : "",
+        returnDate: "",
         adults,
         children
       }

@@ -57,6 +57,22 @@ function AppContent() {
   const [booking, setBooking] = useState(null);
   const [passengers, setPassengers] = useState([]);
   const [completedPayment, setCompletedPayment] = useState(null);
+  useEffect(() => {
+    const resetPages = [
+      "/",
+      "/results",
+      "/search-results",
+      "/account",
+      "/tracking",
+      "/trips"
+    ];
+
+  if (resetPages.includes(location.pathname)) {
+    setBooking(null);
+    setPassengers([]);
+    setCompletedPayment(null);
+  }
+}, [location.pathname]);
 
   useEffect(() => {
     let ignore = false;

@@ -215,18 +215,6 @@ function SearchForm({ searchData, onSearch, onClear }) {
         </div>
 
         <div className="search-form-field">
-          <label htmlFor="returnDate">Returning Date</label>
-          <input
-            id="returnDate"
-            name="returnDate"
-            type="date"
-            min={formData.departureDate || today}
-            value={formData.returnDate}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="search-form-field">
           <label>Adults</label>
 
           <div className="search-passenger-counter">

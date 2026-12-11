@@ -140,6 +140,10 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
   function handleCustomBaggageChange(passengerIndex, value) {
 
+    if (!/^[0-9]{0,2}$/.test(value)) {
+      return;
+    }
+
     setCustomBaggage(previous =>
       previous.map((weight, index) =>
         index === passengerIndex ? value : weight
@@ -160,7 +164,7 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
     const weight = Number(value);
 
     if (
-      value.trim() === "" ||
+      !/^[0-9]{1,2}$/.test(value) ||
       !Number.isInteger(weight) ||
       weight < 1 ||
       weight > 30
@@ -452,7 +456,9 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
           );
 
           const isValidCustomWeight =
-            customBaggage[passengerIndex].trim() !== "" &&
+            /^[0-9]{1,2}$/.test(
+              customBaggage[passengerIndex]
+            ) &&
             Number.isInteger(customWeight) &&
             customWeight >= 1 &&
             customWeight <= 30;
@@ -543,10 +549,10 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
                   <input
                     id={`custom-baggage-${passengerIndex}`}
-                    type="number"
-                    min="1"
-                    max="30"
-                    step="1"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={2}
                     placeholder="Enter weight"
                     value={customBaggage[passengerIndex]}
                     onChange={event =>

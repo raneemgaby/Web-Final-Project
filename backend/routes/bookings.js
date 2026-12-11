@@ -1,0 +1,246 @@
+import express from "express";
+import pool from "../database/connection.js";
+
+const router = express.Router();
+const demoReferences = [
+  "TK709X2",
+  "BA482K7",
+  "TK4M8L1"
+];
+const bookingQuery = `
+  SELECT
+    b.id,
+    b.booking_reference AS "bookingReference",
+    b.status,
+    b.total_price::float AS "totalPrice",
+    b.currency,
+    b.cancellation_protection AS "cancellationProtection",
+    b.refund_amount::float AS "refundAmount",
+    b.cancelled_at AS "cancelledAt",
+    b.created_at AS "createdAt",
+
+    INITCAP(tc.class_name) AS "ticketClass",
+
+    jsonb_build_object(
+      'id', f.id,
+      'airline', al.name,
+      'flightNumber', f.flight_number,
+      'duration', f.duration,
+      'stops', f.stops,
+      'aircraft', f.aircraft,
+      'departureAt', f.departure_time,
+      'arrivalAt', f.arrival_time,
+
+      'departure', jsonb_build_object(
+        'city', departure.city,
+        'airport', departure.code,
+        'time', TO_CHAR(
+          f.departure_time AT TIME ZONE departure.timezone,
+          'HH24:MI'
+        ),
+        'date', TO_CHAR(
+          f.departure_time AT TIME ZONE departure.timezone,
+          'YYYY-MM-DD'
+        )
+      ),
+
+      'arrival', jsonb_build_object(
+        'city', arrival.city,
+        'airport', arrival.code,
+        'time', TO_CHAR(
+          f.arrival_time AT TIME ZONE arrival.timezone,
+          'HH24:MI'
+        ),
+        'date', TO_CHAR(
+          f.arrival_time AT TIME ZONE arrival.timezone,
+          'YYYY-MM-DD'
+        )
+      )
+    ) AS flight,
+
+    jsonb_build_object(
+      'cabin', tc.cabin_baggage,
+      'checked', tc.checked_baggage,
+      'extra', 0
+    ) AS baggage,
+
+    tc.meal,
+
+    COALESCE(
+      (
+        SELECT jsonb_agg(
+          jsonb_build_object(
+            'id', p.id,
+            'firstName', p.first_name,
+            'lastName', p.last_name,
+            'seat', p.seat_number
+          )
+          ORDER BY p.id
+        )
+        FROM passengers p
+        WHERE p.booking_id = b.id
+      ),
+      '[]'::jsonb
+    ) AS passengers
+
+  FROM bookings b
+
+  JOIN flights f
+    ON b.flight_id = f.id
+
+  JOIN airlines al
+    ON f.airline_id = al.id
+
+  JOIN airports departure
+    ON f.departure_airport_id = departure.id
+
+  JOIN airports arrival
+    ON f.arrival_airport_id = arrival.id
+
+  JOIN ticket_classes tc
+    ON b.ticket_class_id = tc.id
+    AND tc.flight_id = f.id
+`;
+
+function isValidId(value) {
+  const id = Number(value);
+
+  return (
+    /^\d+$/.test(value) &&
+    Number.isInteger(id) &&
+    id > 0 &&
+    id <= 2147483647
+  );
+}
+
+// Temporary development-only access.
+// Replace with authentication during team integration.
+
+router.use((req, res, next) => {
+  if (process.env.ENABLE_DEMO_BOOKINGS !== "true") {
+    return res.status(403).json({
+      error: "Demo booking access is disabled"
+    });
+  }
+
+  next();
+});
+
+// GET ALL DEMO BOOKINGS
+
+router.get("/", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `
+        ${bookingQuery}
+
+        WHERE b.booking_reference = ANY($1::text[])
+          AND f.generation_key LIKE 'my-trips-demo-%'
+
+        ORDER BY f.departure_time ASC
+      `,
+      [demoReferences]
+    );
+
+    res.json({
+      total: result.rows.length,
+      bookings: result.rows
+    });
+
+  } catch (error) {
+    console.error("Bookings error:", error.message);
+
+    res.status(500).json({
+      error: "Failed to retrieve bookings"
+    });
+  }
+});
+
+// GET ONE BOOKING
+
+router.get("/:id", async (req, res) => {
+  try {
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({
+        error: "Invalid booking ID"
+      });
+    }
+
+    const id = Number(req.params.id);
+
+    const result = await pool.query(
+      `
+        ${bookingQuery}
+
+        WHERE b.id = $1
+          AND b.booking_reference = ANY($2::text[])
+          AND f.generation_key LIKE 'my-trips-demo-%'
+      `,
+      [id, demoReferences]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "Booking not found"
+      });
+    }
+
+    res.json(result.rows[0]);
+
+  } catch (error) {
+    console.error("Booking details error:", error.message);
+
+    res.status(500).json({
+      error: "Failed to retrieve booking details"
+    });
+  }
+});
+
+// GET BOOKING PASSENGERS
+
+router.get("/:id/passengers", async (req, res) => {
+  try {
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({
+        error: "Invalid booking ID"
+      });
+    }
+
+    const id = Number(req.params.id);
+
+    const result = await pool.query(
+      `
+        ${bookingQuery}
+
+        WHERE b.id = $1
+          AND b.booking_reference = ANY($2::text[])
+          AND f.generation_key LIKE 'my-trips-demo-%'
+      `,
+      [id, demoReferences]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "Booking not found"
+      });
+    }
+
+    const booking = result.rows[0];
+
+    res.json({
+      bookingId: booking.id,
+      bookingReference: booking.bookingReference,
+      total: booking.passengers.length,
+      passengers: booking.passengers
+    });
+
+  } catch (error) {
+    console.error("Passengers error:", error.message);
+
+    res.status(500).json({
+      error: "Failed to retrieve passengers"
+    });
+  }
+});
+
+export default router;

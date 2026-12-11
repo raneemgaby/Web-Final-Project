@@ -3,6 +3,7 @@ import cors from "cors";
 import pool, { connectDatabase } from "./database/connection.js";
 import flightsRouter from "./routes/flights.js";
 import airportsRouter from "./routes/airports.js";
+import bookingsRouter from "./routes/bookings.js";
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -40,6 +41,7 @@ app.get("/api/health", async (req, res) => {
 
 // Flight search API
 app.use("/api/flights", flightsRouter);
+app.use("/api/bookings", bookingsRouter);
 
 async function startServer() {
   try {

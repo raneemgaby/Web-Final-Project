@@ -69,15 +69,3 @@ export async function verifyTicket(reference, signal) {
     { signal }
   );
 }
-
-export async function createBooking(bookingData) {
-  const data = await request("/api/bookings", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(bookingData)
-  });
-
-  return data.booking;
-}

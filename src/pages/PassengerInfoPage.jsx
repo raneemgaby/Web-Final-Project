@@ -126,7 +126,7 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
                             passengerNumber={index + 1}
                             submitAttempted={submitAttempted}
                             serverFieldError={serverFieldErrors.find( (error)=> error.passengerNumber===index+1)}
-                            minimumPassportExpiry={minimumPassportExpiry}
+                            minimumPassportExpiry={minimumPassportExpiry} 
                         />
                     ))}
                 </fieldset>

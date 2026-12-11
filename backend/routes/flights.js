@@ -236,8 +236,130 @@ router.get("/tracking/:flightNumber", async (req, res) => {
     });
   }
 });
+router.get("/:id/seats", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (
+      !/^\d+$/.test(req.params.id) ||
+      !Number.isInteger(id) ||
+      id < 1 ||
+      id > 2147483647
+    ) {
+      return res.status(400).json({
+        error: "Invalid flight ID"
+      });
+    }
+
+    const flightResult = await pool.query(
+      "SELECT id FROM flights WHERE id = $1",
+      [id]
+    );
+
+    if (flightResult.rows.length === 0) {
+      return res.status(404).json({
+        error: "Flight not found"
+      });
+    }
+
+    const result = await pool.query(
+      `SELECT DISTINCT p.seat_number
+       FROM passengers AS p
+       JOIN bookings AS b
+         ON p.booking_id = b.id
+       WHERE b.flight_id = $1
+         AND b.status IN (
+           'pending',
+           'confirmed',
+           'completed'
+         )
+         AND p.seat_number IS NOT NULL
+       ORDER BY p.seat_number`,
+      [id]
+    );
+
+    res.set("Cache-Control", "no-store");
+
+    res.json({
+      flightId: id,
+      occupiedSeats: result.rows.map(
+        row => row.seat_number
+      )
+    });
+  } catch (error) {
+    console.error(
+      "Occupied seats error:",
+      error.message
+    );
+
+    res.status(500).json({
+      error: "Failed to retrieve occupied seats"
+    });
+  }
+});
 
 router.get("/:id", async (req, res) => {
+  router.get("/:id/seats", async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+
+      if (
+        !/^\d+$/.test(req.params.id) ||
+        !Number.isInteger(id) ||
+        id < 1 ||
+        id > 2147483647
+      ) {
+        return res.status(400).json({
+          error: "Invalid flight ID"
+        });
+      }
+
+      const flightResult = await pool.query(
+        "SELECT id FROM flights WHERE id = $1",
+        [id]
+      );
+
+      if (flightResult.rows.length === 0) {
+        return res.status(404).json({
+          error: "Flight not found"
+        });
+      }
+
+      const result = await pool.query(
+        `SELECT DISTINCT p.seat_number
+        FROM passengers AS p
+        JOIN bookings AS b
+          ON p.booking_id = b.id
+        WHERE b.flight_id = $1
+          AND b.status IN (
+            'pending',
+            'confirmed',
+            'completed'
+          )
+          AND p.seat_number IS NOT NULL
+        ORDER BY p.seat_number`,
+        [id]
+      );
+
+      res.set("Cache-Control", "no-store");
+
+      res.json({
+        flightId: id,
+        occupiedSeats: result.rows.map(
+          row => row.seat_number
+        )
+      });
+    } catch (error) {
+      console.error(
+        "Occupied seats error:",
+        error.message
+      );
+
+      res.status(500).json({
+        error: "Failed to retrieve occupied seats"
+      });
+    }
+  });
   try {
     const id = Number(req.params.id);
 

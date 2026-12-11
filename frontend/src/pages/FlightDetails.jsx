@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./FlightDetails.css";
+import { getOccupiedSeats } from "../services/flightApi";
 
 function FlightDetails({ onContinue }) {
   const location = useLocation();
@@ -23,7 +24,9 @@ function FlightDetails({ onContinue }) {
   );
 
   const [selectedSeats, setSelectedSeats] = useState([]);
-
+  const [occupiedSeats, setOccupiedSeats] = useState([]);
+  const [seatsLoading, setSeatsLoading] = useState(true);
+  const [seatsError, setSeatsError] = useState("");
   const [extraBaggage, setExtraBaggage] = useState(
     Array(totalPassengers).fill(0)
   );
@@ -51,15 +54,45 @@ function FlightDetails({ onContinue }) {
   const seatRows = [1, 2, 3, 4, 5, 6];
   const seatLetters = ["A", "B", "C", "D", "E", "F"];
 
-  const occupiedSeats = flight?.occupiedSeats ?? [
-    "1B",
-    "2C",
-    "3A",
-    "3F",
-    "4D",
-    "5B",
-    "6E"
-  ];
+useEffect(() => {
+  if (!flight?.id) {
+    return;
+  }
+
+  const controller = new AbortController();
+
+  async function loadSeats() {
+    setSeatsLoading(true);
+    setSeatsError("");
+    setOccupiedSeats([]);
+    setSelectedSeats([]);
+
+    try {
+      const seats = await getOccupiedSeats(
+        flight.id,
+        controller.signal
+      );
+
+      if (!controller.signal.aborted) {
+        setOccupiedSeats(seats);
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setSeatsError(
+          "Unable to load seats. Please reopen the flight."
+        );
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setSeatsLoading(false);
+      }
+    }
+  }
+
+  loadSeats();
+
+  return () => controller.abort();
+}, [flight?.id]);
 
   const baggageOptions = [0, 10, 20, 30];
 
@@ -218,7 +251,11 @@ function FlightDetails({ onContinue }) {
   }
 
   function handleSeatSelection(seat) {
-    if (occupiedSeats.includes(seat)) {
+    if (
+      seatsLoading ||
+      seatsError ||
+      occupiedSeats.includes(seat)
+    ) {
       return;
     }
 
@@ -242,10 +279,15 @@ function FlightDetails({ onContinue }) {
 
   const canContinue =
     Boolean(flight && ticket) &&
+    !seatsLoading &&
+    !seatsError &&
     Number.isFinite(ticketPrice) &&
     ticketPrice > 0 &&
     ticket.seats >= totalPassengers &&
     selectedSeats.length === totalPassengers &&
+    !selectedSeats.some(
+      seat => occupiedSeats.includes(seat)
+    ) &&
     !baggageErrors.some(Boolean);
 
   function handleContinue() {
@@ -429,6 +471,17 @@ function FlightDetails({ onContinue }) {
       <section className="flight-details-card">
 
         <h2>Choose Your Seats</h2>
+        {seatsLoading && (
+          <p role="status">
+            Loading available seats...
+          </p>
+        )}
+
+        {seatsError && (
+          <p role="alert">
+            {seatsError}
+          </p>
+        )}
 
         <p>
           Please select {totalPassengers}{" "}
@@ -504,6 +557,8 @@ function FlightDetails({ onContinue }) {
                     key={seat}
                     className={seatClass}
                     disabled={
+                      seatsLoading ||
+                      Boolean(seatsError) ||
                       isOccupied ||
                       (!isSelected &&
                         selectedSeats.length >= totalPassengers)

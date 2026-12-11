@@ -49,3 +49,20 @@ export async function getFlightById(id) {
 
   return await response.json();
 }
+export async function getOccupiedSeats(id, signal) {
+  const response = await fetch(
+    `${API_URL}/flights/${id}/seats`,
+    {
+      signal,
+      cache: "no-store"
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to retrieve occupied seats");
+  }
+
+  const data = await response.json();
+
+  return data.occupiedSeats;
+}

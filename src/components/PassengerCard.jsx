@@ -6,7 +6,7 @@ import { toDateInputValue, fromDateInputValue } from "../../shared/dateUtils.js"
 import { DatePicker } from "./DatePicker.jsx";
 
 
-export function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHolderChange,passengerNumber,signedInUser,submitAttempted,serverFieldError}) { //Displays and updates an individual passenger's form
+export function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHolderChange,passengerNumber,signedInUser,submitAttempted,serverFieldError,minimumPassportExpiry}) { //Displays and updates an individual passenger's form
     const updatePassengerField= (name,value)=> { onPassengerChange({...passenger,[name]:value},name); };
     const handleChange = (event)=> { const { name,value }= event.target; const formattedValue= name==="passportNumber" ? value.toUpperCase() : value;
         updatePassengerField(name, formattedValue); };
@@ -14,6 +14,7 @@ export function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAcc
     const today = new Date();
     
     today.setHours(0, 0, 0, 0);
+    const earliestExpiryDate = minimumPassportExpiry && minimumPassportExpiry > today ? minimumPassportExpiry : today;
     const earliestBirthDate = new Date(1900, 0, 1);
     const latestExpiryDate = new Date(today.getFullYear() + 20, 11, 31);
     
@@ -36,7 +37,7 @@ export function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAcc
         if (value === "") {return "";}
         const backendError = getServerFieldError(fieldName);
         if (backendError) {return backendError;}
-        return validateField(fieldName, passenger[fieldName]);
+        return validateField(fieldName, passenger[fieldName],minimumPassportExpiry);
     }
     return (
         <section className="passenger-card">
@@ -118,8 +119,15 @@ export function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAcc
 
            <div className="passenger-date-field">
                 <span>Passport expiry date</span>
-                <DatePicker value={toDateInputValue(passenger.PassengerExpireDate)} onChange={(value) => handleCalendarChange("PassengerExpireDate", value)} placeholder="Select passport expiry date" minDate={today} maxDate={latestExpiryDate} error={ isFieldEmpty("PassengerExpireDate") || getFieldError("PassengerExpireDate") } />
-                {isFieldEmpty("PassengerExpireDate") && ( <span className="field-error">Passport expiry date is required.</span> )}
+                <DatePicker
+                    value={toDateInputValue(passenger.PassengerExpireDate)}
+                    onChange={(value) => handleCalendarChange("PassengerExpireDate", value) }
+                    placeholder="Select passport expiry date"
+                    minDate={earliestExpiryDate}
+                    maxDate={latestExpiryDate}
+                    error={ isFieldEmpty("PassengerExpireDate") || getFieldError("PassengerExpireDate") }
+                />
+                {isFieldEmpty("PassengerExpireDate") && ( <span className="field-error"> Passport expiry date is required. </span> )}
                 {getFieldError("PassengerExpireDate") && ( <span className="field-error"> {getFieldError("PassengerExpireDate")} </span> )}
             </div>
 

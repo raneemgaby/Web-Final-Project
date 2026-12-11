@@ -4,16 +4,17 @@ import "./PassengerInfo.css";
 import {isPassengerValid} from "../../shared/passengerValidation.js"
 import { BookingLayout } from "../layouts/BookingLayout.jsx";
 import { PassengerCard } from "../components/PassengerCard.jsx";
+import { getMinimumPassportExpiry } from "../../shared/bookingValidation.js";
 
 //automatically fills the signed-in user's information for passenger 1
-export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinue}){
+export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinue,booking}){
     const [passengers, setPassengers]=useState(initialPassengers);
     const [isAccountHolder, setIsAccountHolder]=useState(null);
     const [submitAttempted,setSubmitAttempt]=useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [serverError, setServerError] = useState("");
     const [serverFieldErrors, setServerFieldErrors] = useState([]);
-
+    const minimumPassportExpiry = getMinimumPassportExpiry(booking);
 
     function handlePassengerChange(index, updatedPassenger,fieldName) { //Updates the information of an individual passenger
         setServerError("");
@@ -72,7 +73,7 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
         }
     }
     const accountQuestionAnswered= !signedInUser || isAccountHolder!==null;  //Check whether the account holder question has been answered
-    const isFormValid= passengers.length>0 && accountQuestionAnswered && passengers.every(isPassengerValid); //Check whether every passenger has valid information
+    const isFormValid = passengers.length > 0 && accountQuestionAnswered && minimumPassportExpiry !== null && passengers.every((passenger) => isPassengerValid(passenger, minimumPassportExpiry)); //Check whether every passenger has valid information
 
     async function handleContinue(event){ //Handles the Continue button
         event.preventDefault();
@@ -81,6 +82,11 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
         setServerError("");
         setServerFieldErrors([]);
         setSubmitAttempt(true);
+
+        if (!minimumPassportExpiry) {
+            setServerError( "Travel dates are unavailable. Please select your flight again." );
+            return;
+        }
         if (!isFormValid) {
             return;
         }
@@ -120,6 +126,7 @@ export function PassengerInfoPage({signedInUser,initialPassengers = [],onContinu
                             passengerNumber={index + 1}
                             submitAttempted={submitAttempted}
                             serverFieldError={serverFieldErrors.find( (error)=> error.passengerNumber===index+1)}
+                            minimumPassportExpiry={minimumPassportExpiry}
                         />
                     ))}
                 </fieldset>

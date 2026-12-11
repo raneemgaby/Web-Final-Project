@@ -86,3 +86,16 @@ export async function createAccount(accountData) {
 export async function updateAccountPassword( accountId, passwordHash ) {
   await pool.query( `UPDATE accounts SET password_hash = $1 WHERE id = $2`, [passwordHash, accountId] );
 }
+
+export async function updateAccountCoins( accountId, redeemedCoins, earnedCoins ) {
+  const result = await pool.query(
+    `UPDATE accounts
+     SET coin_balance = coin_balance - $2 + $3
+     WHERE id = $1
+       AND coin_balance >= $2
+     RETURNING coin_balance`,
+    [accountId, redeemedCoins, earnedCoins]
+  );
+
+  return result.rows[0]?.coin_balance ?? null;
+}

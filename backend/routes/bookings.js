@@ -1,39 +1,8 @@
-import express from "express";
+﻿import express from "express";
 import pool from "../database/connection.js";
-import { createBooking } from "../services/bookingService.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
 const router = express.Router();
-router.post("/", requireAuth, async (req, res) => {
-  try {
-    const booking = await createBooking(
-      req.body,
-      req.account.id
-    );
 
-    return res.status(201).json({
-      message: "Booking created successfully",
-      booking
-    });
-
-  } catch (error) {
-    if (error.status) {
-      return res.status(error.status).json({
-        message: error.message
-      });
-    }
-
-    console.error("Booking creation error:", error.message);
-
-    return res.status(500).json({
-      message: "Unable to create booking"
-    });
-  }
-});
-const demoReferences = [
-  "TK709X2",
-  "BA482K7",
-  "TK4M8L1"
-];
 const bookingQuery = `
   SELECT
     b.id,
@@ -88,7 +57,7 @@ const bookingQuery = `
     jsonb_build_object(
       'cabin', tc.cabin_baggage,
       'checked', tc.checked_baggage,
-      'extra', 0
+      'extra', b.extra_baggage_weight
     ) AS baggage,
 
     tc.meal,
@@ -140,33 +109,20 @@ function isValidId(value) {
   );
 }
 
-// Temporary development-only access.
-// Replace with authentication during team integration.
-
-router.use((req, res, next) => {
-  if (process.env.ENABLE_DEMO_BOOKINGS !== "true") {
-    return res.status(403).json({
-      error: "Demo booking access is disabled"
-    });
-  }
-
-  next();
-});
-
 // GET ALL DEMO BOOKINGS
 
-router.get("/", async (req, res) => {
+router.get("/", requireAuth, async (req, res) => {
   try {
     const result = await pool.query(
       `
         ${bookingQuery}
 
-        WHERE b.booking_reference = ANY($1::text[])
-          AND f.generation_key LIKE 'my-trips-demo-%'
+        WHERE b.account_id = $1
+          AND b.status <> 'pending'
 
         ORDER BY f.departure_time ASC
       `,
-      [demoReferences]
+      [req.account.id]
     );
 
     res.json({
@@ -185,7 +141,7 @@ router.get("/", async (req, res) => {
 
 // GET ONE BOOKING
 
-router.get("/:id", async (req, res) => {
+router.get("/:id", requireAuth, async (req, res) => {
   try {
     if (!isValidId(req.params.id)) {
       return res.status(400).json({
@@ -200,10 +156,9 @@ router.get("/:id", async (req, res) => {
         ${bookingQuery}
 
         WHERE b.id = $1
-          AND b.booking_reference = ANY($2::text[])
-          AND f.generation_key LIKE 'my-trips-demo-%'
+          AND b.account_id = $2
       `,
-      [id, demoReferences]
+      [id, req.account.id]
     );
 
     if (result.rows.length === 0) {
@@ -225,7 +180,7 @@ router.get("/:id", async (req, res) => {
 
 // GET BOOKING PASSENGERS
 
-router.get("/:id/passengers", async (req, res) => {
+router.get("/:id/passengers", requireAuth, async (req, res) => {
   try {
     if (!isValidId(req.params.id)) {
       return res.status(400).json({
@@ -240,10 +195,9 @@ router.get("/:id/passengers", async (req, res) => {
         ${bookingQuery}
 
         WHERE b.id = $1
-          AND b.booking_reference = ANY($2::text[])
-          AND f.generation_key LIKE 'my-trips-demo-%'
+          AND b.account_id = $2
       `,
-      [id, demoReferences]
+      [id, req.account.id]
     );
 
     if (result.rows.length === 0) {
@@ -271,114 +225,160 @@ router.get("/:id/passengers", async (req, res) => {
 });
 // CANCEL BOOKING
 
-router.delete("/:id", async (req, res) => {
+// CANCEL BOOKING
+
+router.delete("/:id", requireAuth, async (req, res) => {
+  if (!isValidId(req.params.id)) {
+    return res.status(400).json({
+      error: "Invalid booking ID"
+    });
+  }
+
+  const id = Number(req.params.id);
+  let client;
+
   try {
-    if (!isValidId(req.params.id)) {
-      return res.status(400).json({
-        error: "Invalid booking ID"
+    client = await pool.connect();
+
+    await client.query("BEGIN");
+
+    const existing = await client.query(
+      `
+        SELECT
+          b.id,
+          b.status,
+          b.ticket_class_id,
+          b.paid_at,
+          f.departure_time <= CURRENT_TIMESTAMP
+            AS "hasDeparted"
+        FROM bookings b
+        JOIN flights f ON b.flight_id = f.id
+        WHERE b.id = $1
+          AND b.account_id = $2
+        FOR UPDATE OF b
+      `,
+      [id, req.account.id]
+    );
+
+    if (existing.rows.length === 0) {
+      await client.query("ROLLBACK");
+
+      return res.status(404).json({
+        error: "Booking not found"
       });
     }
 
-    const id = Number(req.params.id);
+    const booking = existing.rows[0];
 
-    const result = await pool.query(
-      `
-        UPDATE bookings b
-        SET
-          status = 'cancelled',
+    if (booking.status === "cancelled") {
+      await client.query("ROLLBACK");
 
-          refund_amount = CASE
-            WHEN b.cancellation_protection
-              THEN ROUND(b.total_price * 0.80, 2)
-            ELSE 0
-          END,
+      return res.status(409).json({
+        error: "Booking is already cancelled"
+      });
+    }
 
-          cancelled_at = CURRENT_TIMESTAMP,
-          updated_at = CURRENT_TIMESTAMP
+    if (booking.status === "completed") {
+      await client.query("ROLLBACK");
 
-        FROM flights f
+      return res.status(409).json({
+        error: "Completed bookings cannot be cancelled"
+      });
+    }
 
-        WHERE b.id = $1
-          AND b.flight_id = f.id
-          AND b.booking_reference = ANY($2::text[])
-          AND f.generation_key LIKE 'my-trips-demo-%'
-          AND b.status = 'confirmed'
-          AND f.departure_time > CURRENT_TIMESTAMP
+    if (booking.hasDeparted) {
+      await client.query("ROLLBACK");
 
-        RETURNING
-          b.id,
-          b.booking_reference AS "bookingReference",
-          b.status,
-          b.total_price::float AS "totalPrice",
-          b.currency,
-          b.refund_amount::float AS "refundAmount",
-          b.cancelled_at AS "cancelledAt"
-      `,
-      [id, demoReferences]
-    );
+      return res.status(409).json({
+        error: "The flight has already departed"
+      });
+    }
 
-    if (result.rows.length === 0) {
-      const existing = await pool.query(
-        `
-          SELECT
-            b.status,
-            f.departure_time <= CURRENT_TIMESTAMP
-              AS "hasDeparted"
-
-          FROM bookings b
-
-          JOIN flights f
-            ON b.flight_id = f.id
-
-          WHERE b.id = $1
-            AND b.booking_reference = ANY($2::text[])
-            AND f.generation_key LIKE 'my-trips-demo-%'
-        `,
-        [id, demoReferences]
-      );
-
-      if (existing.rows.length === 0) {
-        return res.status(404).json({
-          error: "Booking not found"
-        });
-      }
-
-      const booking = existing.rows[0];
-
-      if (booking.status === "cancelled") {
-        return res.status(409).json({
-          error: "Booking is already cancelled"
-        });
-      }
-
-      if (booking.status === "completed") {
-        return res.status(409).json({
-          error: "Completed bookings cannot be cancelled"
-        });
-      }
-
-      if (booking.hasDeparted) {
-        return res.status(409).json({
-          error: "The flight has already departed"
-        });
-      }
+    if (booking.status !== "confirmed" || !booking.paid_at) {
+      await client.query("ROLLBACK");
 
       return res.status(409).json({
         error: "Booking cannot be cancelled"
       });
     }
 
-    res.status(200).json({
+    const passengerResult = await client.query(
+      `
+        SELECT COUNT(*)::int AS total
+        FROM passengers
+        WHERE booking_id = $1
+      `,
+      [id]
+    );
+
+    const passengerCount = passengerResult.rows[0].total;
+
+    if (passengerCount < 1) {
+      throw new Error("Booking has no passengers");
+    }
+
+    const result = await client.query(
+      `
+        UPDATE bookings
+        SET
+          status = 'cancelled',
+          refund_amount = CASE
+            WHEN cancellation_protection
+              THEN ROUND(total_price * 0.80, 2)
+            ELSE 0
+          END,
+          cancelled_at = CURRENT_TIMESTAMP,
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1
+          AND account_id = $2
+          AND status = 'confirmed'
+        RETURNING
+          id,
+          booking_reference AS "bookingReference",
+          status,
+          total_price::float AS "totalPrice",
+          currency,
+          refund_amount::float AS "refundAmount",
+          cancelled_at AS "cancelledAt"
+      `,
+      [id, req.account.id]
+    );
+
+    if (result.rows.length === 0) {
+      throw new Error("Booking cancellation failed");
+    }
+
+    await client.query(
+      `
+        UPDATE ticket_classes
+        SET seats = seats + $1
+        WHERE id = $2
+      `,
+      [passengerCount, booking.ticket_class_id]
+    );
+
+    await client.query("COMMIT");
+
+    return res.status(200).json({
       message: "Booking cancelled successfully",
       booking: result.rows[0]
     });
 
   } catch (error) {
+    if (client) {
+      await client.query("ROLLBACK");
+    }
+
     console.error("Cancellation error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       error: "Failed to cancel booking"
     });
+
+  } finally {
+    if (client) {
+      client.release();
+    }
   }
 });
 
@@ -457,10 +457,10 @@ router.get("/verify/:reference", async (req, res) => {
           AND tc.flight_id = f.id
 
         WHERE b.booking_reference = $1
-          AND b.booking_reference = ANY($2::text[])
-          AND f.generation_key LIKE 'my-trips-demo-%'
+          AND b.paid_at IS NOT NULL
+          AND b.status IN ('confirmed', 'completed', 'cancelled')
       `,
-      [reference, demoReferences]
+      [reference]
     );
 
     if (result.rows.length === 0) {

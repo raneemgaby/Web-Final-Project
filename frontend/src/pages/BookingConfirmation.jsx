@@ -1,4 +1,5 @@
 import "./BookingConfirmation.css";
+import { Link } from "react-router-dom";
 import { BookingLayout } from "../layouts/BookingLayout.jsx";
 import { CloudCoinsSummary } from "../components/CloudCoinsSummary.jsx";
 import { SummaryRow } from "../components/SummaryRow.jsx";
@@ -42,6 +43,30 @@ export function BookingConfirmation({ passengers = [], booking, paymentResult, s
                 </section>
 
                 <CloudCoinsSummary paymentResult={paymentResult} />
+                <div className="confirmation-actions">
+                    <Link
+                        className="confirmation-action"
+                        to={`/ticket/${encodeURIComponent(paymentResult.bookingReference)}`}
+                    >
+                        View Digital Ticket
+                    </Link>
+
+                    {signedInUser && (
+                        <Link
+                        className="confirmation-action"
+                        to="/trips"
+                        >
+                        View My Trips
+                        </Link>
+                    )}
+
+                    <Link
+                        className="confirmation-action secondary-action"
+                        to="/"
+                    >
+                        Back to Home
+                    </Link>
+                    </div>
                 <p className="confirmation-footer"> Thank you for choosing Cloud Airlines. </p>
             </div>
         </BookingLayout>

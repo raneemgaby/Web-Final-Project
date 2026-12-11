@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./FlightDetails.css";
 
-function FlightDetails() {
+function FlightDetails({ onContinue }) {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -253,39 +253,48 @@ function FlightDetails() {
       return;
     }
 
+    const normalizedMeals = selectedMeals.map(meal =>
+      mealOptions.includes(meal) ? meal : "Standard Meal"
+    );
+
     const passengerSelections = passengers.map(
       (_, index) => ({
         seatNumber: selectedSeats[index],
-        meal: selectedMeals[index] || ticket.meal || "Standard Meal",
+        meal: normalizedMeals[index],
         extraBaggageWeight: extraBaggage[index],
         extraBaggagePrice: getBaggagePrice(extraBaggage[index])
       })
     );
 
-    navigate("/passenger-info", {
-      state: {
-        ...location.state,
-        flight,
-        flightId: flight.id,
-        selectedClass,
-        ticketClass,
-        ticketClassId: ticket.id,
-        adults,
-        children,
-        ticketCount: totalPassengers,
-        ticketPrice,
-        ticketTotal,
-        selectedSeats,
-        selectedMeals,
-        extraBaggage,
-        extraBaggageWeight: totalBaggageWeight,
-        baggageTotal,
-        totalPrice,
-        currency: "USD",
-        passengerSelections
-      }
-    });
-  }
+    const bookingData = {
+    ...location.state,
+    flight,
+    flightId: flight.id,
+    departureFlight: {
+      ...flight,
+      departureDate: flight.departure.date,
+      arrivalDate: flight.arrival.date
+    },
+    selectedClass,
+    ticketClass,
+    ticketClassId: ticket.id,
+    adults,
+    children,
+    ticketCount: totalPassengers,
+    ticketPrice,
+    ticketTotal,
+    selectedSeats,
+    selectedMeals: normalizedMeals,
+    extraBaggage,
+    extraBaggageWeight: totalBaggageWeight,
+    baggageTotal,
+    totalPrice,
+    currency: "USD",
+    passengerSelections
+  };
+
+  onContinue(bookingData, totalPassengers);
+}
 
   if (!flight || !ticket) {
     return (

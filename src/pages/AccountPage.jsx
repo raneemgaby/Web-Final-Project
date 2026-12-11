@@ -85,7 +85,7 @@ function AccountPage({ signedInUser }) {
 
             <Coins coinBalance={signedInUser.coins ?? 0} />
 
-            <Flights />
+            <Flights bookings={signedInUser.bookings ?? []} />
 
         </main>
     );

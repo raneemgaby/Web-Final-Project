@@ -1,52 +1,90 @@
-.current-tickets {
-    background-color: #e5f2fc;
-    padding: 20px;
-    border-radius: 12px;
-}
-
-.current-tickets h2 {
-    color: #123366;
-    margin-top: 0;
-    margin-bottom: 16px;
-}
-
-.current-ticket-card {
+.flights-card {
     background-color: white;
-    padding: 16px;
-    margin-bottom: 12px;
-    border-radius: 10px;
-    border: 1px solid #dbe4ed;
+    width: 100%;
+    max-width: 800px;
+    padding: 25px;
+    border-radius: 12px;
+    margin: 25px auto;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    color: #102b50;
 }
 
-.current-ticket-header {
+.flights-card h2 {
+    color: #0b2d6b;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.no-flights {
+    color: #64748b;
+    font-size: 15px;
+    text-align: center;
+    padding: 20px;
+}
+
+.booked-flight {
+    background-color: #e8f3fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.booked-flight:last-child {
+    margin-bottom: 0;
+}
+
+.booked-flight-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
 }
 
-.current-ticket-header h3 {
-    color: #123366;
-    font-size: 18px;
+.booked-flight-header h3 {
+    color: #0b2d6b;
     margin: 0;
+    font-size: 18px;
 }
 
-.current-ticket-header span {
-    color: #52657a;
+.booked-flight-header span {
+    background-color: #c3e0f4;
+    color: #0b2d6b;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.booked-flight-route {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 0;
+    color: #0b2d6b;
+    font-size: 25px;
+}
+
+.booked-flight-information {
+    border-top: 1px solid #c3e0f4;
+    padding-top: 10px;
+}
+
+.booked-flight-information p {
     font-size: 14px;
+    margin: 10px 0;
 }
 
-.current-ticket-card p {
-    color: #52657a;
-    font-size: 14px;
-    margin: 8px 0;
-}
+@media (max-width: 600px) {
+    .flights-card {
+        padding: 20px;
+    }
 
-.no-tickets {
-    text-align: center;
-    color: #777;
-    padding: 25px;
-    background-color: #f5f7fa;
-    border-radius: 8px;
+    .booked-flight {
+        padding: 15px;
+    }
+
+    .booked-flight-route {
+        font-size: 22px;
+    }
 }

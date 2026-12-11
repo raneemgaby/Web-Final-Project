@@ -1,67 +1,69 @@
 import "./Flights.css";
 
-const flight = [
-    {
-        id: 1,
-        from: "IST",
-        to: "LHR",
-        flightNumber: "TK 1981",
-        date: "Sat, Dec 5",
-        ticketClass: "VIP",
-        seats: ["4C", "4D", "4E"],
-        passengers: 3
-    },
-    {
-        id: 2,
-        from: "LHR",
-        to: "IST",
-        flightNumber: "TK 1982",
-        date: "Sat, Dec 12",
-        ticketClass: "VIP",
-        seats: ["3A", "3B", "3C"],
-        passengers: 3
-    }
-];
+function Flights({ bookings = [] }) {
+    return (
+        <section className="flights-card">
 
-function Flights() {
-    if (flight.length === 0) {
-        return (
-            <section className="current-tickets">
-                <h2>Current Tickets</h2>
+            <h2>My Flights</h2>
 
-                <p className="no-tickets">
+            {bookings.length === 0 ? (
+
+                <p className="no-flights">
                     You do not have any booked flights yet.
                 </p>
-            </section>
-        );
-    }
 
-    return (
-        <section className="current-tickets">
-            <h2>Current Tickets</h2>
+            ) : (
 
-            {flight.map(booking => (
-                <div className="current-ticket-card"
-                     key={booking.id}>
+                bookings.map(booking => (
 
-                    <div className="current-ticket-header">
-                        <h3>
-                            {booking.from} → {booking.to}
-                        </h3>
+                    <article
+                        className="booked-flight"
+                        key={booking.id}
+                    >
 
-                        <span>{booking.flightNumber}</span>
-                    </div>
+                        <div className="booked-flight-header">
 
-                    <p>{booking.date}</p>
+                            <h3>{booking.flightNumber}</h3>
 
-                    <p>
-                        {booking.ticketClass} · Seats{" "}
-                        {booking.seats.join(", ")} ·{" "}
-                        {booking.passengers} {booking.passengers === 1 ? "passenger" : "passengers"}
-                    </p>
+                            <span>{booking.status}</span>
 
-                </div>
-            ))}
+                        </div>
+
+                        <div className="booked-flight-route">
+
+                            <strong>{booking.from}</strong>
+
+                            <span>✈</span>
+
+                            <strong>{booking.to}</strong>
+
+                        </div>
+
+                        <div className="booked-flight-information">
+
+                            <p>
+                                <strong>Date:</strong> {booking.date}
+                            </p>
+
+                            <p>
+                                <strong>Ticket class:</strong> {booking.ticketClass}
+                            </p>
+
+                            <p>
+                                <strong>Seats:</strong>{" "}
+                                {booking.seats?.length
+                                    ? booking.seats.join(", ")
+                                    : "Not assigned"}
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                ))
+
+            )}
+
         </section>
     );
 }

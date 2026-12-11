@@ -3,7 +3,8 @@ import {
   calculateDistance,
   randomInteger
 } from "./flightGeneratorUtils.js";
-
+const TOTAL_FLIGHTS = 10000;
+const GENERATION_PATTERN = "cloud-flight-dec21-26-%";
 const ticketClasses = [
   {
     name: "economy",
@@ -68,7 +69,8 @@ async function seedTicketClasses() {
 
     await client.query("BEGIN");
 
-    const result = await client.query(`
+    const result = await client.query(
+      `
       SELECT
         f.id,
         f.stops,
@@ -82,17 +84,20 @@ async function seedTicketClasses() {
         ON f.departure_airport_id = departure.id
       JOIN airports AS arrival
         ON f.arrival_airport_id = arrival.id
-      WHERE f.generation_key LIKE 'cloud-flight-%'
+      WHERE f.generation_key LIKE $1
       ORDER BY f.id
-    `);
+      `,
+      [GENERATION_PATTERN]
+    );
 
-    if (result.rows.length !== 350) {
+    if (result.rows.length !== TOTAL_FLIGHTS) {
       throw new Error(
-        `Expected 350 generated flights, found ${result.rows.length}`
+        `Expected ${TOTAL_FLIGHTS} generated flights, found ${result.rows.length}`
       );
     }
 
     let insertedClasses = 0;
+    let processedFlights = 0;
 
     for (const flight of result.rows) {
       const from = {
@@ -166,8 +171,10 @@ async function seedTicketClasses() {
       SELECT COUNT(*) AS total
       FROM ticket_classes AS tc
       JOIN flights AS f ON tc.flight_id = f.id
-      WHERE f.generation_key LIKE 'cloud-flight-%'
-    `);
+      WHERE f.generation_key LIKE $1
+    `,
+    [GENERATION_PATTERN]
+  );
 
     await client.query("COMMIT");
 
@@ -186,7 +193,7 @@ async function seedTicketClasses() {
 
     console.error(
       "Ticket class generation failed:",
-      error.message
+      error
     );
 
     process.exitCode = 1;

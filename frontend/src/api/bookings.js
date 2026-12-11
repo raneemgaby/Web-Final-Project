@@ -3,13 +3,30 @@ const API_URL = (
 ).replace(/\/+$/, "").replace(/\/api$/, "");
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_URL}${path}`, options);
+  let response;
+
+  try {
+    response = await fetch(`${API_URL}${path}`, options);
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw error;
+    }
+
+    throw new Error(
+      "Unable to connect to the booking server. Please check your connection and try again."
+    );
+  }
+
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
     throw new Error(
       data?.error || "Unable to complete the request."
     );
+  }
+
+  if (data === null) {
+    throw new Error("Invalid response from the booking server.");
   }
 
   return data;

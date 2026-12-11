@@ -3,7 +3,7 @@ import TripDetailsModal from "./TripDetailsModal";
 import BookingQRCode from "./BookingQRCode";
 import { generateETicket } from "../utils/generateETicket";
 import CancelBookingModal from "./CancelBookingModal";
-import { getTripCategory } from "../utils/bookingUtils";
+import { canCancelBooking } from "../utils/bookingUtils";
 function TripCard({ booking, onCancel }) {
   const flight = booking.flight;
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -88,8 +88,8 @@ function TripCard({ booking, onCancel }) {
             <span>Seats</span>
             <p>
               {booking.passengers
-                .map((passenger) => passenger.seat)
-                .join(", ")}
+                .map((passenger) => passenger.seat || "Not assigned")
+                .join(", ") || "Not assigned"}
             </p>
           </div>
 
@@ -105,7 +105,7 @@ function TripCard({ booking, onCancel }) {
 
           <div>
             <span>Meal</span>
-            <p>{booking.meal}</p>
+            <p>{booking.meal || "Not included"}</p>
           </div>
 
           <div>
@@ -131,17 +131,19 @@ function TripCard({ booking, onCancel }) {
           >
             View Details
           </button>
-          <button
-            type="button"
-            className="trip-download-button"
-            onClick={handleDownload}
-            disabled={isDownloading}
-          >
-            {isDownloading
-              ? "Downloading..."
-              : "Download E-ticket"}
-          </button>
-          {booking.status === "confirmed" && getTripCategory(booking) === "upcoming" && (
+          {booking.status !== "cancelled" && (
+            <button
+              type="button"
+              className="trip-download-button"
+              onClick={handleDownload}
+              disabled={isDownloading}
+            >
+              {isDownloading
+                ? "Downloading..."
+                : "Download E-ticket"}
+            </button>
+          )}
+          {canCancelBooking(booking) && (
             <button
               type="button"
               className="trip-cancel-button"

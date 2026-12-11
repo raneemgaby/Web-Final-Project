@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { getAirports } from "../services/airportApi";
 import { AirportAutocomplete } from "./AirportAutocomplete";
+const MAX_PASSENGERS = 9;
 function SearchForm({ searchData, onSearch, onClear }) {
   const [airports, setAirports] = useState([]);
   const [formData, setFormData] = useState({
@@ -9,6 +10,10 @@ function SearchForm({ searchData, onSearch, onClear }) {
   const [error, setError] = useState("");
   const [resetKey, setResetKey] = useState(0);
   const [isLoadingAirports, setIsLoadingAirports] = useState(true);
+  const totalPassengers =
+    Number(formData.adults) + Number(formData.children);
+  const isPassengerLimitReached =
+    totalPassengers >= MAX_PASSENGERS;
   const now = new Date();
 
   const today = new Date(
@@ -68,15 +73,25 @@ function SearchForm({ searchData, onSearch, onClear }) {
   }
 
   function changePassengers(type, amount) {
-    setFormData((previous) => ({
-      ...previous,
-      [type]: Math.max(
-        type === "adults" ? 1 : 0,
-        Number(previous[type]) + amount
-      )
-    }));
-    setError("");
-  }
+    setFormData((previous) => {
+      const total =
+        Number(previous.adults) + Number(previous.children);
+
+      if (amount > 0 && total >= MAX_PASSENGERS) {
+        return previous;
+      }
+
+      return {
+        ...previous,
+        [type]: Math.max(
+          type === "adults" ? 1 : 0,
+          Number(previous[type]) + amount
+        )
+      };
+    });
+
+  setError("");
+}
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -116,10 +131,11 @@ function SearchForm({ searchData, onSearch, onClear }) {
       !Number.isInteger(children) ||
       adults < 1 ||
       children < 0 ||
-      adults + children > 9
+      adults + children > MAX_PASSENGERS
     ) {
-      setError("Please enter a valid number of passengers (maximum 9).");
-      return;
+     setError(
+      `Please enter a valid number of passengers (maximum ${MAX_PASSENGERS}).`
+    );
     }
 
     const selectedFrom = airports.find(
@@ -226,6 +242,8 @@ function SearchForm({ searchData, onSearch, onClear }) {
 
             <button
               type="button"
+              aria-label="Add adult"
+              disabled={isPassengerLimitReached}
               onClick={() => changePassengers("adults", 1)}
             >
               +
@@ -249,6 +267,8 @@ function SearchForm({ searchData, onSearch, onClear }) {
 
             <button
               type="button"
+              aria-label="Add child"
+              disabled={isPassengerLimitReached}
               onClick={() => changePassengers("children", 1)}
             >
               +
@@ -256,6 +276,13 @@ function SearchForm({ searchData, onSearch, onClear }) {
           </div>
         </div>
       </div>
+      <p className="search-passenger-info" aria-live="polite">
+        Total passengers: {totalPassengers} / {MAX_PASSENGERS}
+
+        {isPassengerLimitReached && (
+          <span> — Maximum passenger limit reached.</span>
+        )}
+      </p>
      {isLoadingAirports && (
       <p role="status">Loading airports...</p>
      )}

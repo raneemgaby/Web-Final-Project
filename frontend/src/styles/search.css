@@ -729,3 +729,18 @@
 .search-form-fields {
   overflow: visible;
 }
+.search-passenger-info {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.search-passenger-info span {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.search-passenger-counter button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

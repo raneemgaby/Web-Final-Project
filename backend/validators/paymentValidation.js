@@ -1,3 +1,10 @@
+import { validateRequiredFields, validatePassengerValues } from "./passengerValidation.js";
+
+import { isValidBaggageWeight } from "../../shared/baggageCalculations.js";
+
+const allowedClasses = [ "economy", "comfort", "vip" ];
+const allowedMeals = [ "", "Standard Meal", "Vegetarian Meal", "Vegan Meal", "Halal Meal", "No Meal" ];
+
 export function validatePaymentRequest(data) {
   const errors = {};
 
@@ -5,17 +12,54 @@ export function validatePaymentRequest(data) {
     return { request: "Invalid payment request" };
   }
 
-  const { bookingId, paymentToken, useCoins } = data;
+  const { requestId, flightId, ticketClass, passengers, selectedSeats, selectedMeals, extraBaggage, paymentToken, useCoins } = data;
 
-  const validBookingId =
-    (typeof bookingId === "string" && bookingId.trim().length > 0) ||
-    (Number.isSafeInteger(bookingId) && bookingId > 0);
-
-  if (!validBookingId) {
-    errors.bookingId = "Invalid booking ID";
+  if ( typeof requestId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId) ) {
+    errors.requestId = "Invalid payment request ID";
   }
 
-  if (typeof paymentToken !== "string" || !paymentToken.trim()) {
+  if ( !Number.isInteger(flightId) || flightId <= 0 || flightId > 2147483647 ) {
+    errors.flightId = "Invalid flight ID";
+  }
+
+  if (!allowedClasses.includes(ticketClass)) {
+    errors.ticketClass = "Invalid ticket class";
+  }
+
+  if (!Array.isArray(passengers) || passengers.length === 0) {
+    errors.passengers = "At least one passenger is required";
+  } else {
+    const passengerErrors = [];
+
+    passengers.forEach((passenger, index) => {
+      const missingFields = validateRequiredFields(passenger);
+      const invalidFields = validatePassengerValues(passenger);
+
+      if (missingFields.length || invalidFields.length) {
+        passengerErrors.push({ passengerNumber: index + 1, missingFields, invalidFields });
+      }
+    });
+
+    if (passengerErrors.length > 0) {
+      errors.passengers = passengerErrors;
+    }
+  }
+
+  const passengerCount = Array.isArray(passengers) ? passengers.length : 0;
+
+  if ( !Array.isArray(selectedSeats) || selectedSeats.length !== passengerCount || selectedSeats.some(seat => typeof seat !== "string" || !/^[1-9]\d?[A-F]$/.test(seat) ) || new Set(selectedSeats).size !== selectedSeats.length ) {
+    errors.selectedSeats = "Invalid seat selection";
+  }
+
+  if ( !Array.isArray(selectedMeals) || selectedMeals.length !== passengerCount || selectedMeals.some(meal => !allowedMeals.includes(meal)) ) {
+    errors.selectedMeals = "Invalid meal selection";
+  }
+
+  if ( !Array.isArray(extraBaggage) || extraBaggage.length !== passengerCount || extraBaggage.some(weight => !isValidBaggageWeight(weight)) ) {
+    errors.extraBaggage = "Invalid extra baggage selection";
+  }
+
+  if ( typeof paymentToken !== "string" || !paymentToken.trim() ) {
     errors.paymentToken = "Invalid payment token";
   }
 
@@ -23,13 +67,8 @@ export function validatePaymentRequest(data) {
     errors.useCoins = "Coin discount selection must be a Boolean";
   }
 
-  const allowedFields = [
-    "bookingId",
-    "paymentToken",
-    "useCoins"
-  ];
-
-  if (Object.keys(data).some(field => !allowedFields.includes(field))) {
+  const allowedFields = [ "requestId", "flightId", "ticketClass", "passengers", "selectedSeats", "selectedMeals", "extraBaggage", "paymentToken", "useCoins" ];
+  if ( Object.keys(data).some(field => !allowedFields.includes(field)) ) {
     errors.request = "Unexpected payment request fields";
   }
 

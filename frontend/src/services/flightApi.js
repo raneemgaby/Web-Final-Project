@@ -1,4 +1,5 @@
 const API_URL = import.meta.env.VITE_API_URL;
+
 export async function getFlights(searchData = {}) {
   const params = new URLSearchParams();
 
@@ -14,11 +15,20 @@ export async function getFlights(searchData = {}) {
     params.set("date", searchData.departureDate);
   }
 
-  params.set("adults", searchData.adults ?? 1);
-  params.set("children", searchData.children ?? 0);
+  const passengerCount =
+    Number(searchData.adults ?? 1) +
+    Number(searchData.children ?? 0);
 
-  if (searchData.ticketClass) {
-    params.set("class", searchData.ticketClass);
+  params.set("passengerCount", passengerCount);
+
+  if (
+    searchData.ticketClass &&
+    searchData.ticketClass.toLowerCase() !== "all"
+  ) {
+    params.set(
+      "ticketClass",
+      searchData.ticketClass.toLowerCase()
+    );
   }
 
   const response = await fetch(

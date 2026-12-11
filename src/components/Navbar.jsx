@@ -6,6 +6,8 @@ function Navbar({ signedInUser }) {
 
   const [showError, setShowError] = useState(false);
 
+  const isMyTripsSelected = showError && !signedInUser;
+
   return (
     <header className="cloud-navbar">
 
@@ -48,6 +50,9 @@ function Navbar({ signedInUser }) {
         <NavLink
           to="/"
           end
+          className={({ isActive }) =>
+            isActive && !isMyTripsSelected ? "active" : ""
+          }
           onClick={() => setShowError(false)}
         >
           Home
@@ -55,6 +60,9 @@ function Navbar({ signedInUser }) {
 
         <NavLink
           to="/tracking"
+          className={({ isActive }) =>
+            isActive && !isMyTripsSelected ? "active" : ""
+          }
           onClick={() => setShowError(false)}
         >
           Flight Tracking
@@ -70,7 +78,11 @@ function Navbar({ signedInUser }) {
         ) : (
           <button
             type="button"
-            className="navbar-trips-button"
+            className={
+              isMyTripsSelected
+                ? "navbar-trips-button active"
+                : "navbar-trips-button"
+            }
             onClick={() => setShowError(true)}
           >
             My Trips
@@ -79,7 +91,7 @@ function Navbar({ signedInUser }) {
 
       </nav>
 
-      {showError && !signedInUser && (
+      {isMyTripsSelected && (
         <div className="navbar-error" role="alert">
 
           <div>

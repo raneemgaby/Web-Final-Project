@@ -148,3 +148,14 @@ body {
     padding: 14px 5px;
   }
 }
+
+/* Highlight My Trips when sign-in is required */
+
+.navbar-trips-button.active {
+  background-color: #0b2d6b;
+  color: white;
+}
+
+.navbar-trips-button.active:hover {
+  background-color: #0b2d6b;
+}

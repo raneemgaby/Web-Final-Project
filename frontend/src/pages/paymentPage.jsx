@@ -1,6 +1,5 @@
 import "./payment.css";
 import {calculateTicketTotal,calculateBaggageTotal,calculateBookingTotal,formatPrice,calculateEarnedCoins,calculateCoinDiscount,calculateFinalPayment,REQUIRED_COINS} from "../utils/paymentCalculations.js";
-import { useState } from "react";
 import { cardNetworks } from "../data/cardNetworks.js";
 import {detectCardNetwork,formatCardNumber,formatExpiryDate,formatCVV} from "../utils/cardUtils.js";
 import { validatePaymentDetails } from "../utils/paymentValidation.js";
@@ -9,9 +8,11 @@ import { BookingLayout } from "../layouts/BookingLayout.jsx";
 import { CloudCoinsSummary } from "../components/CloudCoinsSummary.jsx";
 import { SummaryRow } from "../components/SummaryRow.jsx";
 import { CardDetailsForm } from "../components/CardDetailsForm.jsx";
+import { useState, useRef } from "react";
 
 export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPaymentSuccess,onConfirmationContinue}){
 
+    const paymentRequestId = useRef(null);
     const [isDiscountApplied, setIsDiscountApplied] = useState(false);
     const [cardDetails, setCardDetails] = useState({cardNumber: "",cardHolderName: "",expiryDate: "",cvv: ""});
     const [touchedFields, setTouchedFields] = useState({});
@@ -76,12 +77,16 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
         setPaymentError("");
 
         try {
-            const response = await submitPayment({ bookingId: booking.id, paymentToken: "demo_payment_success", useCoins: discountActive });            
+            if (!paymentRequestId.current) {
+                paymentRequestId.current = crypto.randomUUID();
+            }
+
+            const response = await submitPayment({ requestId: paymentRequestId.current, flightId: Number(booking.flightId), ticketClass: booking.ticketClass.toLowerCase(), passengers, selectedSeats: booking.selectedSeats, selectedMeals: booking.selectedMeals, extraBaggage: booking.extraBaggage, paymentToken: "demo_payment_success", useCoins: discountActive });
+            
             if (!response.ok) {
                 setPaymentError( response.data.message || "Payment failed. Please try again." );
                 return;
             }
-
             setPaymentResult(response.data);
             setIsDiscountApplied(false);
             onPaymentSuccess?.(response.data);

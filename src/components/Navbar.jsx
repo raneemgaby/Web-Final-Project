@@ -23,6 +23,7 @@ function Navbar({ signedInUser }) {
         </NavLink>
 
         {signedInUser ? (
+
           <NavLink
             to="/account"
             className="navbar-sign-in"
@@ -30,7 +31,9 @@ function Navbar({ signedInUser }) {
           >
             {signedInUser.firstName} {signedInUser.lastName}
           </NavLink>
+
         ) : (
+
           <NavLink
             to="/login"
             className="navbar-sign-in"
@@ -38,6 +41,7 @@ function Navbar({ signedInUser }) {
           >
             Sign-in
           </NavLink>
+
         )}
 
       </div>
@@ -51,31 +55,26 @@ function Navbar({ signedInUser }) {
           to="/"
           end
           className={({ isActive }) =>
-            isActive && !isMyTripsSelected ? "active" : ""
+            isActive && !isMyTripsSelected
+              ? "active"
+              : ""
           }
           onClick={() => setShowError(false)}
         >
           Home
         </NavLink>
 
-        <NavLink
-          to="/tracking"
-          className={({ isActive }) =>
-            isActive && !isMyTripsSelected ? "active" : ""
-          }
-          onClick={() => setShowError(false)}
-        >
-          Flight Tracking
-        </NavLink>
-
         {signedInUser ? (
+
           <NavLink
             to="/flights"
             onClick={() => setShowError(false)}
           >
             My Trips
           </NavLink>
+
         ) : (
+
           <button
             type="button"
             className={
@@ -87,11 +86,13 @@ function Navbar({ signedInUser }) {
           >
             My Trips
           </button>
+
         )}
 
       </nav>
 
       {isMyTripsSelected && (
+
         <div className="navbar-error" role="alert">
 
           <div>
@@ -112,6 +113,7 @@ function Navbar({ signedInUser }) {
           </button>
 
         </div>
+
       )}
 
     </header>

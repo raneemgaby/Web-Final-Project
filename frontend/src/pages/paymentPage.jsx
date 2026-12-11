@@ -25,7 +25,7 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
     const [paymentResult, setPaymentResult] = useState(null);
     const ticketCount = passengers.length;
     const ticketTotal = calculateTicketTotal(booking.ticketPrice,ticketCount);
-    const baggageTotal = calculateBaggageTotal(booking.extraBaggageWeight,booking.baggagePricePerKg);
+    const baggageTotal = calculateBaggageTotal( booking.extraBaggage ?? booking.extraBaggageWeight ?? 0, booking.baggagePricePerKg ?? 3 );    
     const totalPayment = calculateBookingTotal(ticketTotal,baggageTotal);
 
     const coinBalance = paymentResult?.updatedCoinBalance ?? signedInUser?.coinBalance ?? 0;
@@ -76,8 +76,8 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
         setPaymentError("");
 
         try {
-            const paymentData = { bookingId: booking.id, paymentToken: "demo_payment_success", useCoins:discountActive, accountId: signedInUser?.id ?? null };
-            const response = await submitPayment({ bookingId: booking.id, paymentToken: "demo_payment_success", useCoins: discountActive });            if (!response.ok) {
+            const response = await submitPayment({ bookingId: booking.id, paymentToken: "demo_payment_success", useCoins: discountActive });            
+            if (!response.ok) {
                 setPaymentError( response.data.message || "Payment failed. Please try again." );
                 return;
             }

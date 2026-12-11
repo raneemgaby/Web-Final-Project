@@ -1,6 +1,9 @@
 import { validateRequiredFields, validatePassengerValues } from "./passengerValidation.js";
 
 import { isValidBaggageWeight } from "../../shared/baggageCalculations.js";
+import {
+  isSeatValidForClass
+} from "../../shared/seatLayout.js";
 
 const allowedClasses = [ "economy", "comfort", "vip" ];
 const allowedMeals = [ "", "Standard Meal", "Vegetarian Meal", "Vegan Meal", "Halal Meal", "No Meal" ];
@@ -47,8 +50,16 @@ export function validatePaymentRequest(data) {
 
   const passengerCount = Array.isArray(passengers) ? passengers.length : 0;
 
-  if ( !Array.isArray(selectedSeats) || selectedSeats.length !== passengerCount || selectedSeats.some(seat => typeof seat !== "string" || !/^[1-9]\d?[A-F]$/.test(seat) ) || new Set(selectedSeats).size !== selectedSeats.length ) {
-    errors.selectedSeats = "Invalid seat selection";
+  if (
+    !Array.isArray(selectedSeats) ||
+    selectedSeats.length !== passengerCount ||
+    selectedSeats.some(
+      seat => !isSeatValidForClass(seat, ticketClass)
+    ) ||
+    new Set(selectedSeats).size !== selectedSeats.length
+  ) {
+    errors.selectedSeats =
+      "Invalid seat selection for the selected ticket class";
   }
 
   if ( !Array.isArray(selectedMeals) || selectedMeals.length !== passengerCount || selectedMeals.some(meal => !allowedMeals.includes(meal)) ) {

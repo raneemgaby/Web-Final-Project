@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./FlightDetails.css";
 import { getOccupiedSeats } from "../services/flightApi";
-
+import {
+  getSeatRows,
+  seatLetters
+} from "../../../shared/seatLayout.js";
 function FlightDetails({ onContinue }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -51,8 +54,7 @@ function FlightDetails({ onContinue }) {
     "No Meal"
   ];
 
-  const seatRows = [1, 2, 3, 4, 5, 6];
-  const seatLetters = ["A", "B", "C", "D", "E", "F"];
+  const seatRows = getSeatRows(selectedClass);
 
 useEffect(() => {
   if (!flight?.id) {

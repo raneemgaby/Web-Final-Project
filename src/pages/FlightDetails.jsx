@@ -190,6 +190,20 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
   }
 
+  function formatDate(date){
+    if (!date) {
+        return "Unknown";
+    }
+
+    const [year, month, day] = date.split("T")[0].split("-");
+
+    if (!year || !month || !day) {
+        return "Unknown";
+    }
+
+    return `${day}/${month}/${year}`;
+  }
+
   function formatPrice(price) {
     return price.toLocaleString("en-US", {
       style: "currency",
@@ -268,7 +282,7 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
         <div className="flight-extra-information">
           <p>Flight Number: {flight.flightNumber}</p>
-          <p>Date: {flight.date}</p>
+          <p>Date: {formatDate(flight.date)}</p>
           <p>Class: {ticketClass}</p>
           <p>Passengers: {totalPassengers}</p>
         </div>

@@ -1,14 +1,16 @@
 import { useState } from "react";
 import "./TrackingPage.css";
 
-function TrackingPage() {
+function TrackingPage({ flights = [] }) {
     const [flightNumber, setFlightNumber] = useState("");
     const [searchedFlight, setSearchedFlight] = useState("");
+    const [flightResult, setFlightResult] = useState(null);
     const [error, setError] = useState("");
 
     function handleFlightNumberChange(event) {
         setFlightNumber(event.target.value.toUpperCase());
         setSearchedFlight("");
+        setFlightResult(null);
         setError("");
     }
 
@@ -27,6 +29,7 @@ function TrackingPage() {
 
         setError("");
         setSearchedFlight("");
+        setFlightResult(null);
 
         const formattedFlightNumber = formatFlightNumber(flightNumber);
 
@@ -49,6 +52,14 @@ function TrackingPage() {
 
         setFlightNumber(displayFlightNumber);
         setSearchedFlight(displayFlightNumber);
+
+        const matchingFlight = flights.find(
+            flight =>
+                formatFlightNumber(flight.flightNumber) ===
+                formattedFlightNumber
+        );
+
+        setFlightResult(matchingFlight || null);
     }
 
     return (
@@ -101,14 +112,79 @@ function TrackingPage() {
 
             </form>
 
-            {searchedFlight && (
+            {searchedFlight && !flightResult && (
                 <section className="tracking-result">
 
                     <h2>Flight {searchedFlight}</h2>
 
                     <p>
-                        Flight status information is not available yet.
+                        {flights.length === 0
+                            ? "Flight information is currently unavailable."
+                            : "No matching flight was found."}
                     </p>
+
+                </section>
+            )}
+
+            {flightResult && (
+                <section className="tracking-result">
+
+                    <div className="tracking-result-header">
+
+                        <div>
+                            <h2>{flightResult.flightNumber}</h2>
+
+                            <p className="tracking-airline">
+                                {flightResult.airline || "Airline unavailable"}
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div className="tracking-flight-route">
+
+                        <div className="tracking-airport">
+
+                            <span>Departure</span>
+
+                            <h3>{flightResult.from}</h3>
+
+                            <strong>
+                                {flightResult.departureTime}
+                            </strong>
+
+                        </div>
+
+                        <span
+                            className="tracking-airplane"
+                            aria-hidden="true"
+                        >
+                            ✈
+                        </span>
+
+                        <div className="tracking-airport">
+
+                            <span>Arrival</span>
+
+                            <h3>{flightResult.to}</h3>
+
+                            <strong>
+                                {flightResult.arrivalTime}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div className="tracking-status-row">
+
+                        <span>Flight status</span>
+
+                        <strong>
+                            {flightResult.status || "Unavailable"}
+                        </strong>
+
+                    </div>
 
                 </section>
             )}

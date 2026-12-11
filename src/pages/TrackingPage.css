@@ -122,3 +122,66 @@
 .tracking-form input[aria-invalid="true"] {
     border: 1px solid #b91c1c;
 }
+
+.tracking-result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #c3e0f4;
+}
+
+.tracking-result-header h2 {
+    margin: 0;
+}
+
+.tracking-airline {
+    color: #64748b;
+    margin: 5px 0 0;
+}
+
+.tracking-flight-route {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 25px 0;
+}
+
+.tracking-airport {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+}
+
+.tracking-airport span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.tracking-airport h3 {
+    color: #0b2d6b;
+    font-size: 28px;
+    margin: 0;
+}
+
+.tracking-airport strong {
+    color: #102b50;
+    font-size: 16px;
+}
+
+.tracking-airplane {
+    color: #0b2d6b;
+    font-size: 30px;
+}
+
+.tracking-status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #c3e0f4;
+    padding-top: 15px;
+    color: #0b2d6b;
+    font-size: 14px;
+}

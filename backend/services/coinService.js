@@ -1,25 +1,27 @@
-import { paymentRules } from "../data/mockPaymentData.js";
+const paymentRules = {
+  requiredCoins: 100,
+  discountRate: 0.10,
+  coinsPerTicket: 5
+};
 
-//determine whether the customer is eligible for a discount.
 export function canRedeemCoins(coinBalance) {
-    return coinBalance >= paymentRules.requiredCoins;
+  return coinBalance >= paymentRules.requiredCoins;
 }
 
 export function calculateCoinDiscount(totalPayment, useCoins) {
-    if (!useCoins) { //If the customer does not apply the discount, the function returns 0
-        return 0;
-    }
-    return Math.round(totalPayment * paymentRules.discountRate * 100) / 100;
+  if (!useCoins) {
+    return 0;
+  }
+
+  return Math.round(
+    totalPayment * paymentRules.discountRate * 100
+  ) / 100;
 }
 
 export function calculateEarnedCoins(ticketCount) {
-    return ticketCount * paymentRules.coinsPerTicket;
+  return ticketCount * paymentRules.coinsPerTicket;
 }
 
 export function calculateRedeemedCoins(useCoins) {
-    return useCoins? paymentRules.requiredCoins: 0;
-}
-
-export function calculateUpdatedCoinBalance(currentBalance,redeemedCoins,earnedCoins) {
-    return currentBalance - redeemedCoins + earnedCoins;
+  return useCoins ? paymentRules.requiredCoins : 0;
 }

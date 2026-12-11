@@ -1,31 +1,37 @@
-import { mockBookings, demoPaymentTokens } from "../data/mockPaymentData.js";
-
 export function validatePaymentRequest(data) {
-    const errors = {};
+  const errors = {};
 
-    if (!data || typeof data !== "object" || Array.isArray(data)) {
-        return { request: "Invalid payment request" };
-    }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { request: "Invalid payment request" };
+  }
 
-    const { bookingId, paymentToken, useCoins } = data;
+  const { bookingId, paymentToken, useCoins } = data;
 
-    if ( typeof bookingId !== "string" || !mockBookings.some(booking => booking.id === bookingId) ) {
-        errors.bookingId = "Invalid booking ID";
-    }
+  const validBookingId =
+    (typeof bookingId === "string" && bookingId.trim().length > 0) ||
+    (Number.isSafeInteger(bookingId) && bookingId > 0);
 
-    if ( typeof paymentToken !== "string" || !Object.values(demoPaymentTokens).includes(paymentToken) ) {
-        errors.paymentToken = "Invalid demo payment token";
-    }
+  if (!validBookingId) {
+    errors.bookingId = "Invalid booking ID";
+  }
 
-    if (typeof useCoins !== "boolean") {
-        errors.useCoins = "Coin discount selection must be a Boolean";
-    }
+  if (typeof paymentToken !== "string" || !paymentToken.trim()) {
+    errors.paymentToken = "Invalid payment token";
+  }
 
-    const allowedFields = [ "bookingId", "paymentToken", "useCoins" ];
+  if (typeof useCoins !== "boolean") {
+    errors.useCoins = "Coin discount selection must be a Boolean";
+  }
 
-    if (Object.keys(data).some(field => !allowedFields.includes(field))) {
-        errors.request = "Unexpected payment request fields";
-    }
+  const allowedFields = [
+    "bookingId",
+    "paymentToken",
+    "useCoins"
+  ];
 
-    return errors;
+  if (Object.keys(data).some(field => !allowedFields.includes(field))) {
+    errors.request = "Unexpected payment request fields";
+  }
+
+  return errors;
 }

@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mockBookings, demoPaymentTokens } from "../data/mockPaymentData.js";
 import { validatePaymentRequest } from "../validators/paymentValidation.js";
 import { canRedeemCoins, calculateCoinDiscount, calculateEarnedCoins, calculateRedeemedCoins } from "../services/coinService.js";
 import { findPaymentByBookingId, saveCompletedPayment } from "../data/paymentStore.js";
@@ -22,8 +21,13 @@ export async function processPayment(req, res, next) {
 
   processingBookings.add(bookingId);
 
-  try {
-    const booking = mockBookings.find( booking => booking.id === bookingId );
+    try {
+   // TODO: Retrieve and authorize the booking from PostgreSQL.
+    const booking = null;
+
+    if (!booking) {
+        return res.status(503).json({ message: "Booking payment integration is not available yet.", status: "failed" });
+    }
     const account = req.account;
 
     if ( useCoins && (!account || !canRedeemCoins(account.coinBalance)) ) {
@@ -36,7 +40,7 @@ export async function processPayment(req, res, next) {
     const discountAmount = calculateCoinDiscount( totalPayment, useCoins );
     const finalPayment = Math.round( (totalPayment - discountAmount) * 100 ) / 100;
 
-    if (paymentToken === demoPaymentTokens.declined) {
+    if (paymentToken !== "demo_payment_success") {
       return res.status(402).json({ message: "Payment declined. Please try again.", status: "failed" });
     }
 

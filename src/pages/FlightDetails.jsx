@@ -11,7 +11,10 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
   const totalPassengers = adults + children;
 
-  const [selectedMeal, setSelectedMeal] = useState("");
+  const [selectedMeals, setSelectedMeals] = useState(
+    Array(totalPassengers).fill("")
+  );
+
   const [selectedSeats, setSelectedSeats] = useState([]);
 
   const [extraBaggage, setExtraBaggage] = useState(
@@ -79,13 +82,11 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
   const ticketTotal = ticketPrice * totalPassengers;
 
   function getBaggagePrice(weight) {
-
     if (weight <= 10) {
       return weight * 3;
     }
 
     return 30 + (weight - 10) * 2.5;
-
   }
 
   const totalBaggageWeight = extraBaggage.reduce(
@@ -99,6 +100,16 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
   );
 
   const totalPrice = ticketTotal + baggageTotal;
+
+  function handleMealSelection(passengerIndex, meal) {
+    setSelectedMeals(previousMeals =>
+      previousMeals.map((previousMeal, index) =>
+        index === passengerIndex
+          ? meal
+          : previousMeal
+      )
+    );
+  }
 
   function handleBaggageSelection(
     passengerIndex,
@@ -135,7 +146,6 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
         )
       );
     }
-
   }
 
   function handleCustomBaggageChange(passengerIndex, value) {
@@ -155,7 +165,6 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
         index === passengerIndex ? "" : error
       )
     );
-
   }
 
   function applyCustomBaggage(passengerIndex) {
@@ -179,7 +188,6 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
       );
 
       return;
-
     }
 
     handleBaggageSelection(
@@ -187,18 +195,18 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
       weight,
       true
     );
-
   }
 
-  function formatDate(date){
+  function formatDate(date) {
+
     if (!date) {
-        return "Unknown";
+      return "Unknown";
     }
 
     const [year, month, day] = date.split("T")[0].split("-");
 
     if (!year || !month || !day) {
-        return "Unknown";
+      return "Unknown";
     }
 
     return `${day}/${month}/${year}`;
@@ -234,7 +242,6 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
       return [...previousSeats, seat];
 
     });
-
   }
 
   const remainingSeats =
@@ -293,33 +300,58 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
         <h2>Food Options</h2>
 
-        <p>Choose your meal for this flight.</p>
+        <p>Choose a meal for each passenger.</p>
 
-        <div className="meal-options">
+        {passengers.map((passenger, passengerIndex) => (
 
-          {mealOptions.map(meal => (
-            <button
-              type="button"
-              key={meal}
-              className={
-                selectedMeal === meal
-                  ? "meal-option selected-meal"
-                  : "meal-option"
-              }
-              onClick={() => setSelectedMeal(meal)}
-              aria-pressed={selectedMeal === meal}
+          <div
+            className="passenger-meal"
+            key={passenger}
+          >
+
+            <h3>{passenger}</h3>
+
+            <div
+              className="meal-options"
+              role="group"
+              aria-label={`Meal options for ${passenger}`}
             >
-              {meal}
-            </button>
-          ))}
 
-        </div>
+              {mealOptions.map(meal => (
 
-        {selectedMeal && (
-          <p className="meal-selection">
-            Selected meal: {selectedMeal}
-          </p>
-        )}
+                <button
+                  type="button"
+                  key={meal}
+                  className={
+                    selectedMeals[passengerIndex] === meal
+                      ? "meal-option selected-meal"
+                      : "meal-option"
+                  }
+                  onClick={() =>
+                    handleMealSelection(
+                      passengerIndex,
+                      meal
+                    )
+                  }
+                  aria-pressed={
+                    selectedMeals[passengerIndex] === meal
+                  }
+                >
+                  {meal}
+                </button>
+
+              ))}
+
+            </div>
+
+            <p className="meal-selection">
+              Selected meal:{" "}
+              {selectedMeals[passengerIndex] || "None"}
+            </p>
+
+          </div>
+
+        ))}
 
       </section>
 

@@ -1,68 +1,57 @@
 import { NavLink } from "react-router-dom";
 import "./Navbar.css";
 
-function Navbar({
-    signedInUser,
-    canViewFlightDetails = false,
-    isPaymentCompleted = false
-}) {
-    return (
-        <header className="cloud-navbar">
+function Navbar({ signedInUser }) {
 
-            <div className="navbar-top">
+  return (
+    <header className="cloud-navbar">
 
-                {signedInUser ? (
-                    <NavLink
-                        to="/account"
-                        className="navbar-sign-in"
-                    >
-                        {signedInUser.firstName} {signedInUser.lastName}
-                    </NavLink>
-                ) : (
-                    <NavLink
-                        to="/login"
-                        className="navbar-sign-in"
-                    >
-                        Sign-in
-                    </NavLink>
-                )}
+      <div className="navbar-top">
 
-            </div>
+        <NavLink to="/" className="navbar-logo">
+          <span aria-hidden="true">✈</span>
+          Cloud Airlines
+        </NavLink>
 
-            <nav className="navbar-navigation">
+        {signedInUser ? (
+          <NavLink
+            to="/account"
+            className="navbar-sign-in"
+          >
+            {signedInUser.firstName} {signedInUser.lastName}
+          </NavLink>
+        ) : (
+          <NavLink
+            to="/login"
+            className="navbar-sign-in"
+          >
+            Sign-in
+          </NavLink>
+        )}
 
-                <NavLink to="/search-results">
-                    Search Results and Filter
-                </NavLink>
+      </div>
 
-                {canViewFlightDetails ? (
-                    <NavLink to="/flight-details">
-                        Flight Details & Passenger Info
-                    </NavLink>
-                ) : (
-                    <span className="navbar-disabled">
-                        Flight Details & Passenger Info
-                    </span>
-                )}
+      <nav
+        className="navbar-navigation"
+        aria-label="Main navigation"
+      >
 
-                {isPaymentCompleted ? (
-                    <NavLink to="/booking-confirmation">
-                        Booking Confirmation / E-Ticket
-                    </NavLink>
-                ) : (
-                    <span className="navbar-disabled">
-                        Booking Confirmation / E-Ticket
-                    </span>
-                )}
+        <NavLink to="/" end>
+          Home
+        </NavLink>
 
-                <NavLink to={signedInUser ? "/flights" : "/login"}>
-                    My Trips
-                </NavLink>
+        <NavLink to="/tracking">
+          Flight Tracking
+        </NavLink>
 
-            </nav>
+        <NavLink to={signedInUser ? "/flights" : "/login"}>
+          My Trips
+        </NavLink>
 
-        </header>
-    );
+      </nav>
+
+    </header>
+  );
 }
 
 export default Navbar;

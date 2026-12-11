@@ -38,3 +38,9 @@ export async function cancelBooking(id) {
 
   return data.booking;
 }
+export async function verifyTicket(reference, signal) {
+  return request(
+    `/api/bookings/verify/${encodeURIComponent(reference)}`,
+    { signal }
+  );
+}

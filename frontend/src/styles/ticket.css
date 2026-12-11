@@ -1,0 +1,260 @@
+.digital-ticket-page {
+  min-height: 100vh;
+  padding: 40px 20px;
+  background: var(--background, #f3f8fd);
+  color: var(--text, #172b4d);
+}
+
+.digital-ticket-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 32px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.digital-ticket-brand {
+  color: var(--primary);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.digital-ticket-card,
+.digital-ticket-message {
+  max-width: 600px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--white, #fff);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(23, 43, 77, 0.08);
+}
+
+.digital-ticket-status {
+  padding: 30px 24px;
+  text-align: center;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.digital-ticket-status.confirmed {
+  background: #ecfdf5;
+  color: #15803d;
+}
+
+.digital-ticket-status.cancelled {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.digital-ticket-status.departed {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.digital-ticket-status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 14px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 32px;
+}
+
+.digital-ticket-status h1 {
+  margin-bottom: 8px;
+  font-size: 24px;
+}
+
+.digital-ticket-status p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.digital-ticket-content {
+  padding: 30px;
+}
+
+.digital-ticket-reference {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 24px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.digital-ticket-reference span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.digital-ticket-reference strong {
+  color: var(--primary);
+  font-size: 26px;
+  letter-spacing: 3px;
+}
+
+.digital-ticket-airline {
+  margin: 24px 0;
+}
+
+.digital-ticket-airline h2 {
+  font-size: 20px;
+}
+
+.digital-ticket-airline p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.digital-ticket-route {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 0;
+}
+
+.digital-ticket-airport {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.digital-ticket-airport:last-child {
+  text-align: right;
+}
+
+.digital-ticket-airport span {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.digital-ticket-airport strong {
+  color: var(--primary);
+  font-size: 32px;
+}
+
+.digital-ticket-airport p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.digital-ticket-plane {
+  color: var(--primary);
+  font-size: 30px;
+}
+
+.digital-ticket-information {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 24px 0;
+  border-top: 1px dashed var(--border);
+}
+
+.digital-ticket-information div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.digital-ticket-information span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.digital-ticket-information strong {
+  font-size: 14px;
+  text-transform: capitalize;
+}
+
+.digital-ticket-button {
+  width: 100%;
+  padding: 13px 20px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.digital-ticket-button:hover {
+  background: var(--primary-dark);
+}
+
+.digital-ticket-notice {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.digital-ticket-message {
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.digital-ticket-message p {
+  margin: 16px 0 24px;
+  color: var(--muted);
+}
+
+.digital-ticket-back {
+  display: block;
+  margin: 24px auto;
+  color: var(--primary);
+  text-align: center;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.digital-ticket-footer {
+  margin-top: 30px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.booking-ticket-link {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.booking-ticket-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .digital-ticket-page {
+    padding: 24px 12px;
+  }
+
+  .digital-ticket-content {
+    padding: 20px;
+  }
+
+  .digital-ticket-information {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .digital-ticket-airport strong {
+    font-size: 26px;
+  }
+
+  .digital-ticket-status h1 {
+    font-size: 21px;
+  }
+}

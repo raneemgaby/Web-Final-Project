@@ -1,4 +1,5 @@
 import { QRCodeSVG } from "qrcode.react";
+import { getTicketUrl } from "../utils/ticketUrl";
 function BookingQRCode({ bookingReference }) {
   return (
     <div className="booking-qr">
@@ -11,7 +12,7 @@ function BookingQRCode({ bookingReference }) {
       </strong>
 
       <QRCodeSVG
-        value={bookingReference}
+        value={getTicketUrl(bookingReference)}
         size={100}
         level="M"
         marginSize={4}

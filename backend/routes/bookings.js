@@ -355,4 +355,104 @@ router.delete("/:id", async (req, res) => {
   }
 });
 
+// VERIFY DIGITAL TICKET
+
+router.get("/verify/:reference", async (req, res) => {
+  try {
+    const reference = req.params.reference
+      .trim()
+      .toUpperCase();
+
+    if (!/^[A-Z0-9]{6,20}$/.test(reference)) {
+      return res.status(400).json({
+        error: "Invalid booking reference"
+      });
+    }
+
+    const result = await pool.query(
+      `
+        SELECT
+          b.booking_reference AS "bookingReference",
+
+          CASE
+            WHEN b.status = 'cancelled'
+              THEN 'cancelled'
+            WHEN b.status = 'completed'
+              OR f.arrival_time <= CURRENT_TIMESTAMP
+              THEN 'completed'
+            WHEN f.departure_time <= CURRENT_TIMESTAMP
+              THEN 'departed'
+            ELSE b.status
+          END AS status,
+
+          al.name AS airline,
+          f.flight_number AS "flightNumber",
+
+          departure.code AS "departureAirport",
+          departure.city AS "departureCity",
+
+          arrival.code AS "arrivalAirport",
+          arrival.city AS "arrivalCity",
+
+          TO_CHAR(
+            f.departure_time AT TIME ZONE departure.timezone,
+            'YYYY-MM-DD'
+          ) AS "departureDate",
+
+          TO_CHAR(
+            f.departure_time AT TIME ZONE departure.timezone,
+            'HH24:MI'
+          ) AS "departureTime",
+
+          TO_CHAR(
+            f.arrival_time AT TIME ZONE arrival.timezone,
+            'HH24:MI'
+          ) AS "arrivalTime",
+
+          INITCAP(tc.class_name) AS "ticketClass"
+
+        FROM bookings b
+
+        JOIN flights f
+          ON b.flight_id = f.id
+
+        JOIN airlines al
+          ON f.airline_id = al.id
+
+        JOIN airports departure
+          ON f.departure_airport_id = departure.id
+
+        JOIN airports arrival
+          ON f.arrival_airport_id = arrival.id
+
+        JOIN ticket_classes tc
+          ON b.ticket_class_id = tc.id
+          AND tc.flight_id = f.id
+
+        WHERE b.booking_reference = $1
+          AND b.booking_reference = ANY($2::text[])
+          AND f.generation_key LIKE 'my-trips-demo-%'
+      `,
+      [reference, demoReferences]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "Ticket not found"
+      });
+    }
+
+    res.set("Cache-Control", "no-store");
+
+    res.json(result.rows[0]);
+
+  } catch (error) {
+    console.error("Ticket verification error:", error.message);
+
+    res.status(500).json({
+      error: "Unable to verify ticket"
+    });
+  }
+});
+
 export default router;

@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import QRCode from "qrcode";
+import { getTicketUrl } from "./ticketUrl";
 
 export async function generateETicket(booking) {
   const doc = new jsPDF();
@@ -11,7 +12,7 @@ export async function generateETicket(booking) {
   }).format(booking.totalPrice);
 
   const qrImage = await QRCode.toDataURL(
-    booking.bookingReference,
+    getTicketUrl(booking.bookingReference),
     {
       width: 300,
       margin: 4,

@@ -358,3 +358,20 @@
     font-size: 11px;
   }
 }
+
+/* Passenger seat count */
+
+.flight-details-card .seat-count {
+  text-align: center;
+  color: #0b2d6b;
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+.flight-details-card .seat-selection-complete {
+  text-align: center;
+  color: #15803d;
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 10px;
+}

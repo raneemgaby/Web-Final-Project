@@ -2,81 +2,117 @@ import "./Flights.css";
 
 function Flights({ bookings = [] }) {
 
-    function formatDate(date) {
-        if (!date) {
-            return "Unavailable";
-        }
-
-        return date.split("-").reverse().join("/");
+  function formatDate(date) {
+    if (!date) {
+      return "Unavailable";
     }
 
-    return (
-        <section className="flights-card">
+    return date.split("-").reverse().join("/");
+  }
 
-            <h2>My Flights</h2>
+  return (
+    <section className="flights-card">
 
-            {bookings.length === 0 ? (
+      <h2>My Flights</h2>
 
-                <p className="no-flights">
-                    You do not have any booked flights yet.
-                </p>
+      {bookings.length === 0 ? (
 
-            ) : (
+        <p className="no-flights">
+          You do not have any booked flights yet.
+        </p>
 
-                bookings.map(booking => (
+      ) : (
 
-                    <article
-                        className="booked-flight"
-                        key={booking.id}
-                    >
+        bookings.map(booking => (
 
-                        <div className="booked-flight-header">
+          <article
+            className="booked-flight"
+            key={booking.id}
+          >
 
-                            <h3>{booking.flightNumber}</h3>
+            <div className="booked-flight-header">
 
-                            <span>{booking.status}</span>
+              <h3>{booking.flightNumber}</h3>
 
-                        </div>
+              <span>{booking.status}</span>
 
-                        <div className="booked-flight-route">
+            </div>
 
-                            <strong>{booking.from}</strong>
+            <div className="booked-flight-route">
 
-                            <span>✈</span>
+              <strong>{booking.from}</strong>
 
-                            <strong>{booking.to}</strong>
+              <span>✈</span>
 
-                        </div>
+              <strong>{booking.to}</strong>
 
-                        <div className="booked-flight-information">
+            </div>
 
-                            <p>
-                                <strong>Date:</strong>{" "}
-                                {formatDate(booking.date)}
-                            </p>
+            <div className="booked-flight-information">
 
-                            <p>
-                                <strong>Ticket class:</strong>{" "}
-                                {booking.ticketClass}
-                            </p>
+              <p>
+                <strong>Date:</strong>{" "}
+                {formatDate(booking.date)}
+              </p>
 
-                            <p>
-                                <strong>Seats:</strong>{" "}
-                                {booking.seats?.length
-                                    ? booking.seats.join(", ")
-                                    : "Not assigned"}
-                            </p>
+              <p>
+                <strong>Total tickets:</strong>{" "}
+                {booking.ticketCount ?? booking.seats?.length ?? 0}
+              </p>
 
-                        </div>
+            </div>
 
-                    </article>
+            <div className="booking-tickets">
+
+              {booking.seats?.length ? (
+
+                booking.seats.map((seat, index) => (
+
+                  <div
+                    className="individual-ticket"
+                    key={index}
+                  >
+
+                    <div className="individual-ticket-header">
+
+                      <h4>Ticket {index + 1}</h4>
+
+                      <span aria-hidden="true">🎫</span>
+
+                    </div>
+
+                    <p>
+                      <strong>Ticket class:</strong>{" "}
+                      {booking.ticketClass}
+                    </p>
+
+                    <p>
+                      <strong>Seat:</strong>{" "}
+                      {seat || "Not assigned"}
+                    </p>
+
+                  </div>
 
                 ))
 
-            )}
+              ) : (
 
-        </section>
-    );
+                <p className="no-ticket-information">
+                  Individual ticket information is unavailable.
+                </p>
+
+              )}
+
+            </div>
+
+          </article>
+
+        ))
+
+      )}
+
+    </section>
+  );
 }
 
 export default Flights;

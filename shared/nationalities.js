@@ -1,0 +1,20 @@
+export const nationalities = [
+    "American",
+    "British",
+    "Canadian",
+    "Chinese",
+    "Egyptian",
+    "French",
+    "German",
+    "Indian",
+    "Italian",
+    "Japanese",
+    "Jordanian",
+    "Lebanese",
+    "Russian",
+    "Saudi Arabian",
+    "Spanish",
+    "Syrian",
+    "Turkish",
+    "Ukrainian"
+];

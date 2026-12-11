@@ -1,0 +1,156 @@
+/* Individual passenger card */
+.passenger-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    padding: 24px;
+    margin-bottom: 24px;
+    background-color: white;
+    border: 1px solid #dce5ef;
+    border-radius: 16px;
+}
+
+.passenger-card h2 {
+    grid-column: 1 / -1;
+    color: #102e64;
+    font-size: 24px;
+    margin: 0 0 8px;
+}
+
+/* Account holder question */
+.account-holder-question {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 0;
+    padding: 22px;
+    border: none;
+    border-radius: 14px;
+    background-color: #e5effa;
+}
+
+.account-holder-question p {
+    margin: 0 0 16px;
+    color: #102e64;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* Yes and No buttons */
+.account-holder-options {
+    display: flex;
+    gap: 12px;
+}
+
+.account-holder-options button {
+    flex: 1;
+    padding: 12px 24px;
+    border: 1px solid #102e64;
+    border-radius: 10px;
+    background-color: white;
+    color: #102e64;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.account-holder-options button:not(:disabled):hover {
+    background-color: #d0e2f5;
+}
+
+.account-holder-options button[aria-pressed="true"],
+.account-holder-options button[aria-pressed="true"]:hover {
+    background-color: #102e64;
+    color: white;
+}
+
+/* Autofill confirmation */
+.autofill-message {
+    grid-column: 1 / -1;
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Input labels */
+.passenger-card > label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Input fields and dropdown menus */
+.passenger-card > label > input,
+.passenger-card > label > select {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background-color: white;
+    color: #172033;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.passenger-card > label > input:focus,
+.passenger-card > label > select:focus {
+    outline: 2px solid #102e64;
+    border-color: #102e64;
+}
+
+/* Field validation errors */
+.field-error {
+    display: block;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.4;
+    margin-top: 4px;
+}
+
+.passenger-card .invalid-input {
+    border: 1px solid #dc2626;
+    background-color: #fffafa;
+}
+
+.passenger-card .invalid-input:focus {
+    outline: 2px solid #dc2626;
+    border-color: #dc2626;
+}
+
+/* Mobile responsive design */
+@media (max-width: 600px) {
+    .passenger-card {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 16px;
+        gap: 18px;
+    }
+
+    .passenger-card h2 {
+        font-size: 20px;
+    }
+
+    .account-holder-question {
+        padding: 16px;
+    }
+}
+
+.passenger-date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.passenger-date-field > span:first-child {
+  font-weight: 500;
+}

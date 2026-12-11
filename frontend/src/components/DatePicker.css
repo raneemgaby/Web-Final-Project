@@ -1,0 +1,169 @@
+.date-picker {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.date-picker-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: white;
+  color: #102e64;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.date-picker-button:hover {
+  border-color: #102e64;
+}
+
+.date-picker-button:focus-visible {
+  outline: 2px solid #102e64;
+  outline-offset: 2px;
+}
+
+.date-picker-popup {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 100;
+  padding: 12px;
+  background-color: white;
+  border: 1px solid #dce5ef;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.date-picker-button.date-picker-invalid {
+  border-color: #dc2626;
+  background-color: #fffafa;
+}
+
+.cloud-calendar {
+  --rdp-accent-color: #102e64;
+  --rdp-accent-background-color: #e8eef8;
+  --rdp-day-width: 36px;
+  --rdp-day-height: 36px;
+  --rdp-day_button-width: 34px;
+  --rdp-day_button-height: 34px;
+
+  color: #172033;
+  font-family: inherit;
+  font-size: 14px;
+  user-select: none;
+}
+
+.cloud-calendar .rdp-day_button {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.cloud-calendar .rdp-day_button:hover:not(:disabled) {
+  background-color: #e8eef8;
+}
+
+.cloud-calendar .rdp-day_button:disabled {
+  cursor: not-allowed;
+}
+
+.cloud-calendar .rdp-selected .rdp-day_button {
+  background-color: #102e64;
+  color: white;
+  border-radius: 8px;
+}
+
+.cloud-calendar .rdp-chevron {
+  color: #102e64;
+  fill: #102e64;
+}
+
+.cloud-calendar .rdp-month_caption {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cloud-calendar .rdp-weekday {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.date-picker-field {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: white;
+  box-sizing: border-box;
+}
+
+.date-picker-field:hover {
+  border-color: #102e64;
+}
+
+.date-picker-field:focus-within {
+  outline: 2px solid #102e64;
+  border-color: #102e64;
+}
+
+.date-picker-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: none;
+  outline: none;
+  background-color: transparent;
+  color: #102e64;
+  font-family: inherit;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+.date-picker-input::placeholder {
+  color: #94a3b8;
+}
+
+.date-picker-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 14px;
+  border: none;
+  background-color: transparent;
+  color: #102e64;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.date-picker-toggle:hover {
+  color: #2563eb;
+}
+
+.date-picker-field.date-picker-invalid {
+  border-color: #dc2626;
+  background-color: #fffafa;
+}
+
+.date-picker-field.date-picker-invalid:focus-within {
+  outline-color: #dc2626;
+}
+
+.date-picker-error {
+  display: block;
+  margin-top: 4px;
+  color: #dc2626;
+  font-size: 13px;
+}

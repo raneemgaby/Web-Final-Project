@@ -1,0 +1,36 @@
+.cloud-coins-summary {
+    background-color: #fffbeb;
+    border: 1px solid #e6d39b;
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.cloud-coins-summary h2 {
+    color: #b58a16;
+    margin-top: 0;
+}
+
+.cloud-coins-row {
+    margin: 16px 0;
+}
+
+.cloud-coins-summary hr {
+    border: none;
+    border-top: 1px solid #d5dce5;
+    margin: 20px 0;
+}
+
+.cloud-coins-earned {
+    color: #15803d;
+}
+
+.cloud-coins-balance {
+    color: #b58a16;
+    font-size: 22px;
+}
+
+@media (max-width: 600px) {
+    .cloud-coins-summary {
+        padding: 15px;
+    }
+}

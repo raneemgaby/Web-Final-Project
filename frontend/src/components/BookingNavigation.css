@@ -1,0 +1,113 @@
+.booking-navigation {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 6px;
+
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto 30px;
+    padding: 10px 0;
+
+    overflow-x: auto;
+    box-sizing: border-box;
+
+    font-family: Arial, sans-serif;
+    scrollbar-width: none;
+}
+.booking-navigation::-webkit-scrollbar {
+    display: none;
+}
+/* Individual navigation step */
+.booking-step {
+    flex: 1 0 auto;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    gap: 6px;
+    min-height: 65px;
+    padding: 12px 24px;
+
+    border: none;
+    border-radius: 8px;
+
+    white-space: nowrap;
+    font-family: inherit;
+    font-size: 13px;
+
+    background-color: #e9edf2;
+    color: #7b8492;
+
+    clip-path: polygon( 0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50% );
+
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+/* First step */
+.booking-step:first-child {
+    clip-path: polygon( 0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100% );
+}
+
+/* Step number */
+.booking-step-number {
+    font-size: 16px;
+    font-weight: bold;
+}
+.booking-step-label {
+    font-weight: 500;
+}
+
+/* Completed steps */
+.booking-step.completed {
+    background-color: #dce9f7;
+    color: #102e64;
+}
+
+/* Current step */
+.booking-step.active {
+    background-color: #102e64;
+    color: white;
+}
+.booking-step.active .booking-step-label {
+    font-weight: bold;
+}
+
+/* Upcoming steps */
+.booking-step.upcoming {
+    background-color: #e9edf2;
+    color: #7b8492;
+}
+
+/* Navigation availability */
+.booking-step:disabled {
+    cursor: default;
+}
+.booking-step:not(:disabled) {
+    cursor: pointer;
+}
+.booking-step:not(:disabled):hover {
+    background-color: #b9d3ee;
+    color: #102e64;
+}
+
+/* Mobile responsive design */
+@media (max-width: 600px) {
+    .booking-navigation {
+        gap: 4px;
+        margin-bottom: 20px;
+    }
+    .booking-step {
+        min-height: 58px;
+        padding: 10px 20px;
+        font-size: 12px;
+    }
+    .booking-step-number {
+        font-size: 14px;
+    }
+}

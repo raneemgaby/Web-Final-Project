@@ -1,0 +1,162 @@
+.register-description {
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.register-form > .auth-fieldset {
+    gap: 18px;
+}
+
+.register-form h3 {
+    color: #102e64;
+    font-size: 17px;
+    margin: 8px 0 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #dce5ef;
+}
+
+.register-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.register-form > .auth-fieldset > label, .register-grid > label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 0;
+}
+
+.register-form > .auth-fieldset > label > input:not([type="checkbox"]), .register-grid input, .register-grid select {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background-color: white;
+    color: #172033;
+    font-family: inherit;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.register-form > .auth-fieldset > label > input:not([type="checkbox"]):focus, .register-grid input:focus, .register-grid select:focus {
+    outline: 2px solid #102e64;
+    border-color: #102e64;
+}
+
+.register-form input::placeholder {
+    color: #9ca3af;
+}
+
+.register-form > .auth-fieldset > .register-terms {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.register-terms input {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    accent-color: #102e64;
+    cursor: pointer;
+}
+
+.register-button {
+    width: 100%;
+    padding: 16px;
+    background-color: #102e64;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.register-button:hover {
+    background-color: #0b214a;
+}
+
+.register-signin {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.register-signin button {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #102e64;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.register-signin button:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .register-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.register-error {
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.register-form > .auth-fieldset > label > input.invalid-input:not([type="checkbox"]), .register-grid input.invalid-input, .register-grid select.invalid-input {
+    border-color: #dc2626;
+}
+
+.register-form > .auth-fieldset > label > input.invalid-input:not([type="checkbox"]):focus, .register-grid input.invalid-input:focus, .register-grid select.invalid-input:focus {
+    outline: 2px solid #dc2626;
+    border-color: #dc2626;
+}
+
+.password-requirements {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: -10px 0 0;
+}
+
+.register-date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
+}
+
+.register-date-field > span:first-child {
+  font-weight: 600;
+}

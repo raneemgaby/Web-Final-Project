@@ -375,3 +375,85 @@
   font-weight: bold;
   margin-top: 10px;
 }
+
+/* Extra baggage */
+
+.baggage-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.baggage-option {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 70px;
+  padding: 15px;
+  background-color: #e8f3fa;
+  color: #102b50;
+  border: 1px solid #dce8f2;
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.baggage-option:hover {
+  background-color: #c3e0f4;
+}
+
+.baggage-option.selected-baggage {
+  background-color: #c3e0f4;
+  color: #102b50;
+  border: 1px solid #0b2d6b;
+  box-shadow: 0 0 0 1px #0b2d6b;
+}
+
+.baggage-option span {
+  font-size: 13px;
+}
+
+/* Compact price summary */
+
+.flight-price-summary {
+  gap: 15px;
+  padding: 20px;
+}
+
+.flight-price-description {
+  font-size: 14px;
+  color: #102b50;
+  line-height: 1.5;
+}
+
+.flight-price-summary strong {
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .baggage-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .baggage-option {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .flight-price-summary {
+    flex-wrap: wrap;
+  }
+
+  .flight-price-description {
+    font-size: 12px;
+  }
+
+  .flight-price-summary strong {
+    font-size: 18px;
+  }
+}

@@ -13,6 +13,7 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
   const [selectedMeal, setSelectedMeal] = useState("");
   const [selectedSeats, setSelectedSeats] = useState([]);
+  const [extraBaggage, setExtraBaggage] = useState(0);
 
   const mealOptions = [
     "Standard Meal",
@@ -34,6 +35,42 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
     "5B",
     "6E"
   ];
+
+  const baggageOptions = [
+    { weight: 0, price: 0 },
+    { weight: 10, price: 30 },
+    { weight: 20, price: 55 },
+    { weight: 30, price: 80 }
+  ];
+
+  const baggageAllowance = {
+    economy: "1 × 23 kg",
+    comfort: "2 × 32 kg",
+    business: "2 × 32 kg",
+    vip: "2 × 32 kg"
+  };
+
+  const includedBaggage =
+    baggageAllowance[ticketClass.toLowerCase()] ?? "1 × 23 kg";
+
+  const ticketPrice = Number(flight?.price ?? 0);
+
+  const ticketTotal = ticketPrice * totalPassengers;
+
+  const baggageTotal = baggageOptions.find(
+    option => option.weight === extraBaggage
+  ).price;
+
+  const totalPrice = ticketTotal + baggageTotal;
+
+  function formatPrice(price) {
+    return price.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    });
+  }
 
   function handleSeatSelection(seat) {
 
@@ -103,12 +140,10 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
         </div>
 
         <div className="flight-extra-information">
-
           <p>Flight Number: {flight.flightNumber}</p>
           <p>Date: {flight.date}</p>
           <p>Class: {ticketClass}</p>
           <p>Passengers: {totalPassengers}</p>
-
         </div>
 
       </section>
@@ -282,15 +317,60 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
         <h2>Extra Baggage</h2>
 
-        <p>Select additional baggage if needed.</p>
+        <p>
+          Your ticket includes {includedBaggage} per passenger.
+          Add more if you need it.
+        </p>
+
+        <div className="baggage-options">
+
+          {baggageOptions.map(option => (
+
+            <button
+              type="button"
+              key={option.weight}
+              className={
+                extraBaggage === option.weight
+                  ? "baggage-option selected-baggage"
+                  : "baggage-option"
+              }
+              onClick={() => setExtraBaggage(option.weight)}
+              aria-pressed={extraBaggage === option.weight}
+            >
+
+              <strong>
+                {option.weight === 0
+                  ? "No extra"
+                  : `+${option.weight} kg`}
+              </strong>
+
+              <span>
+                {formatPrice(option.price)}
+              </span>
+
+            </button>
+
+          ))}
+
+        </div>
 
       </section>
 
-      <section className="flight-price-summary">
+      <section
+        className="flight-price-summary"
+        aria-live="polite"
+      >
 
-        <span>Total</span>
+        <span className="flight-price-description">
+          {ticketClass} ticket × {totalPassengers}{" "}
+          ({formatPrice(ticketTotal)})
+          {" + extra baggage "}
+          {formatPrice(baggageTotal)}
+        </span>
 
-        <strong>$0</strong>
+        <strong>
+          Total {formatPrice(totalPrice)}
+        </strong>
 
       </section>
 

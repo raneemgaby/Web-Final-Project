@@ -8,7 +8,8 @@ import { DatePicker } from "./DatePicker.jsx";
 
 export function PassengerCard({passenger,onPassengerChange,isAccountHolder,onAccountHolderChange,passengerNumber,signedInUser,submitAttempted,serverFieldError}) { //Displays and updates an individual passenger's form
     const updatePassengerField= (name,value)=> { onPassengerChange({...passenger,[name]:value},name); };
-    const handleChange= (event)=> { updatePassengerField(event.target.name,event.target.value); };
+    const handleChange = (event)=> { const { name,value }= event.target; const formattedValue= name==="passportNumber" ? value.toUpperCase() : value;
+        updatePassengerField(name, formattedValue); };
     const handleCalendarChange= (fieldName,value) => { updatePassengerField(fieldName,fromDateInputValue(value)); };
     const today = new Date();
     

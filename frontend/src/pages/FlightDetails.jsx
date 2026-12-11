@@ -1,13 +1,20 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import "./FlightDetails.css";
 
-function FlightDetails({ flight, ticketClass = "Economy" }) {
-
+function FlightDetails() {
   const location = useLocation();
+  const navigate = useNavigate();
 
-  const adults = location.state?.adults ?? 1;
-  const children = location.state?.children ?? 0;
+  const flight = location.state?.flight;
+  const selectedClass = location.state?.selectedClass ?? "economy";
+  const ticket = flight?.classes?.[selectedClass];
+
+  const ticketClass =
+    selectedClass.charAt(0).toUpperCase() + selectedClass.slice(1);
+
+  const adults = Number(location.state?.adults ?? 1);
+  const children = Number(location.state?.children ?? 0);
 
   const totalPassengers = adults + children;
 
@@ -56,15 +63,9 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
   const baggageOptions = [0, 10, 20, 30];
 
-  const baggageAllowance = {
-    economy: "1 × 23 kg",
-    comfort: "2 × 32 kg",
-    business: "2 × 32 kg",
-    vip: "2 × 32 kg"
-  };
-
-  const includedBaggage =
-    baggageAllowance[ticketClass.toLowerCase()] ?? "1 × 23 kg";
+  const includedBaggage = ticket?.checkedBaggage != null
+    ? `${ticket.checkedBaggage} kg`
+    : "Not specified";
 
   const passengers = [
     ...Array.from(
@@ -77,7 +78,7 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
     )
   ];
 
-  const ticketPrice = Number(flight?.price ?? 0);
+  const ticketPrice = Number(ticket?.price ?? 0);
 
   const ticketTotal = ticketPrice * totalPassengers;
 
@@ -116,7 +117,6 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
     weight,
     isCustom = false
   ) {
-
     setExtraBaggage(previousBaggage =>
       previousBaggage.map((previousWeight, index) =>
         index === passengerIndex
@@ -149,7 +149,6 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
   }
 
   function handleCustomBaggageChange(passengerIndex, value) {
-
     if (!/^[0-9]{0,2}$/.test(value)) {
       return;
     }
@@ -168,7 +167,6 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
   }
 
   function applyCustomBaggage(passengerIndex) {
-
     const value = customBaggage[passengerIndex];
     const weight = Number(value);
 
@@ -178,7 +176,6 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
       weight < 1 ||
       weight > 30
     ) {
-
       setBaggageErrors(previous =>
         previous.map((error, index) =>
           index === passengerIndex
@@ -198,7 +195,6 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
   }
 
   function formatDate(date) {
-
     if (!date) {
       return "Unknown";
     }
@@ -222,13 +218,11 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
   }
 
   function handleSeatSelection(seat) {
-
     if (occupiedSeats.includes(seat)) {
       return;
     }
 
     setSelectedSeats(previousSeats => {
-
       if (previousSeats.includes(seat)) {
         return previousSeats.filter(
           selectedSeat => selectedSeat !== seat
@@ -240,19 +234,76 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
       }
 
       return [...previousSeats, seat];
-
     });
   }
 
   const remainingSeats =
     totalPassengers - selectedSeats.length;
 
-  if (!flight) {
+  const canContinue =
+    Boolean(flight && ticket) &&
+    Number.isFinite(ticketPrice) &&
+    ticketPrice > 0 &&
+    ticket.seats >= totalPassengers &&
+    selectedSeats.length === totalPassengers &&
+    !baggageErrors.some(Boolean);
+
+  function handleContinue() {
+    if (!canContinue) {
+      return;
+    }
+
+    const passengerSelections = passengers.map(
+      (_, index) => ({
+        seatNumber: selectedSeats[index],
+        meal: selectedMeals[index] || ticket.meal || "Standard Meal",
+        extraBaggageWeight: extraBaggage[index],
+        extraBaggagePrice: getBaggagePrice(extraBaggage[index])
+      })
+    );
+
+    navigate("/passenger-info", {
+      state: {
+        ...location.state,
+        flight,
+        flightId: flight.id,
+        selectedClass,
+        ticketClass,
+        ticketClassId: ticket.id,
+        adults,
+        children,
+        ticketCount: totalPassengers,
+        ticketPrice,
+        ticketTotal,
+        selectedSeats,
+        selectedMeals,
+        extraBaggage,
+        extraBaggageWeight: totalBaggageWeight,
+        baggageTotal,
+        totalPrice,
+        currency: "USD",
+        passengerSelections
+      }
+    });
+  }
+
+  if (!flight || !ticket) {
     return (
       <main className="flight-details-page">
         <section className="flight-details-card">
           <h2>No flight selected</h2>
-          <p>Please select a flight before continuing.</p>
+
+          <p>
+            Please select a flight and ticket class before continuing.
+          </p>
+
+          <button
+            type="button"
+            className="flight-continue-button"
+            onClick={() => navigate("/results")}
+          >
+            Back to Search Results
+          </button>
         </section>
       </main>
     );
@@ -271,8 +322,9 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
           <div>
             <span>Departure</span>
-            <h3>{flight.from}</h3>
-            <p>{flight.departureTime}</p>
+            <h3>{flight.departure.city}</h3>
+            <p>{flight.departure.airport}</p>
+            <p>{flight.departure.time}</p>
           </div>
 
           <div className="flight-direction">
@@ -281,17 +333,27 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
           <div>
             <span>Destination</span>
-            <h3>{flight.to}</h3>
-            <p>{flight.arrivalTime}</p>
+            <h3>{flight.arrival.city}</h3>
+            <p>{flight.arrival.airport}</p>
+            <p>{flight.arrival.time}</p>
           </div>
 
         </div>
 
         <div className="flight-extra-information">
+          <p>Airline: {flight.airline}</p>
           <p>Flight Number: {flight.flightNumber}</p>
-          <p>Date: {formatDate(flight.date)}</p>
+
+          <p>
+            Date: {formatDate(
+              flight.departure.date ??
+              location.state?.departureDate
+            )}
+          </p>
+
           <p>Class: {ticketClass}</p>
           <p>Passengers: {totalPassengers}</p>
+          <p>Price per ticket: {formatPrice(ticketPrice)}</p>
         </div>
 
       </section>
@@ -432,7 +494,11 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
                     type="button"
                     key={seat}
                     className={seatClass}
-                    disabled={isOccupied}
+                    disabled={
+                      isOccupied ||
+                      (!isSelected &&
+                        selectedSeats.length >= totalPassengers)
+                    }
                     onClick={() => handleSeatSelection(seat)}
                     aria-pressed={isSelected}
                     aria-label={
@@ -491,7 +557,7 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
         <h2>Extra Baggage</h2>
 
         <p>
-          Each ticket includes {includedBaggage}.
+          Each ticket includes {includedBaggage} of checked baggage.
           Add more if needed.
         </p>
 
@@ -699,10 +765,17 @@ function FlightDetails({ flight, ticketClass = "Economy" }) {
 
       </section>
 
+      {ticket.seats < totalPassengers && (
+        <p role="alert">
+          There are not enough available seats in this ticket class.
+        </p>
+      )}
+
       <button
         type="button"
         className="flight-continue-button"
-        disabled={selectedSeats.length !== totalPassengers}
+        disabled={!canContinue}
+        onClick={handleContinue}
       >
         Continue
       </button>

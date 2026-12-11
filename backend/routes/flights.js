@@ -186,6 +186,56 @@ router.get("/", validateFlightSearch, async (req, res) => {
     });
   }
 });
+router.get("/tracking/:flightNumber", async (req, res) => {
+  try {
+    const flightNumber = req.params.flightNumber
+      .replace(/\s/g, "")
+      .toUpperCase();
+
+    const pattern =
+      /^(?:[A-Z]{2}|[A-Z][0-9]|[0-9][A-Z])[0-9]{1,4}$/;
+
+    if (!pattern.test(flightNumber)) {
+      return res.status(400).json({
+        error: "Invalid flight number"
+      });
+    }
+
+    const query = `
+      ${flightQuery}
+
+      WHERE UPPER(
+        REGEXP_REPLACE(
+          f.flight_number,
+          '[[:space:]]',
+          '',
+          'g'
+        )
+      ) = $1
+
+      ${groupQuery}
+
+      ORDER BY f.departure_time ASC
+    `;
+
+    const result = await pool.query(query, [flightNumber]);
+
+    res.json({
+      total: result.rows.length,
+      flights: result.rows
+    });
+
+  } catch (error) {
+    console.error(
+      "Flight tracking error:",
+      error.message
+    );
+
+    res.status(500).json({
+      error: "Failed to retrieve flight information"
+    });
+  }
+});
 
 router.get("/:id", async (req, res) => {
   try {

@@ -267,26 +267,31 @@ function FlightDetails({ onContinue }) {
     );
 
     const bookingData = {
-      ...location.state,
-      flight,
-      flightId: flight.id,
-      selectedClass,
-      ticketClass,
-      ticketClassId: ticket.id,
-      adults,
-      children,
-      ticketCount: totalPassengers,
-      ticketPrice,
-      ticketTotal,
-      selectedSeats,
-      selectedMeals: normalizedMeals,
-      extraBaggage,
-      extraBaggageWeight: totalBaggageWeight,
-      baggageTotal,
-      totalPrice,
-      currency: "USD",
-      passengerSelections
-    };
+    ...location.state,
+    flight,
+    flightId: flight.id,
+    departureFlight: {
+      ...flight,
+      departureDate: flight.departure.date,
+      arrivalDate: flight.arrival.date
+    },
+    selectedClass,
+    ticketClass,
+    ticketClassId: ticket.id,
+    adults,
+    children,
+    ticketCount: totalPassengers,
+    ticketPrice,
+    ticketTotal,
+    selectedSeats,
+    selectedMeals: normalizedMeals,
+    extraBaggage,
+    extraBaggageWeight: totalBaggageWeight,
+    baggageTotal,
+    totalPrice,
+    currency: "USD",
+    passengerSelections
+  };
 
   onContinue(bookingData, totalPassengers);
 }

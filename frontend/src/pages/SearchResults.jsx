@@ -175,6 +175,8 @@ function renderFlightList(flightList, emptyMessage) {
         currency={selectedCurrency}
         exchangeRate={exchangeRates[selectedCurrency]}
         passengerCount={passengerCount}
+        adults={searchData.adults}
+        children={searchData.children}
       />
     ));
   }

@@ -2,30 +2,26 @@ import { useEffect, useRef } from "react";
 import "./BookingNavigation.css";
 
 const pages = [
-    {
-        id: "search-results",
-        label: "Search Results and Filter"
-    },
-    {
-        id: "passenger-info",
-        label: "Passenger Info"
-    },
-    {
-        id: "payment",
-        label: "Payment"
-    },
-    {
-        id: "booking-confirmation",
-        label: "Booking Confirmation"
-    },
-    {
-        id: "e-ticket",
-        label: "E-Ticket"
-    },
-    {
-        id: "my-trips",
-        label: "My Trips"
-    }
+  {
+    id: "search-results",
+    label: "Search Results and Filter"
+  },
+  {
+    id: "passenger-info",
+    label: "Passenger Info"
+  },
+  {
+    id: "payment",
+    label: "Payment"
+  },
+  {
+    id: "booking-confirmation",
+    label: "Booking Confirmation"
+  },
+  {
+    id: "my-trips",
+    label: "My Trips"
+  }
 ];
 
 export function BookingNavigation({ activePage, onBack, onConfirmationContinue, isSubmitting = false, isPaymentCompleted = false }) {

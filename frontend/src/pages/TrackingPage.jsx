@@ -19,7 +19,7 @@ function TrackingPage({ flights = [] }) {
     }
 
     function validateFlightNumber(value) {
-        const pattern = /^(?:[A-Z]{2}|[A-Z][0-9]|[0-9][A-Z])[0-9]{1,4}$/;
+        const pattern = /^(?:[A-Z]{2}|[A-Z][0-9]|[0-9][A-Z])[0-9]{1,5}$/;
 
         return pattern.test(value);
     }
@@ -40,7 +40,7 @@ function TrackingPage({ flights = [] }) {
 
         if (!validateFlightNumber(formattedFlightNumber)) {
             setError(
-                "Please enter a valid flight number (e.g. TK 1981)."
+                "Please enter a valid flight number (e.g. CA 20001)."
             );
             return;
         }

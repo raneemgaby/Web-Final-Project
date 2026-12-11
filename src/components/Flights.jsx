@@ -1,118 +1,108 @@
-import "./Flights.css";
+import { useState } from "react";
+import { NavLink } from "react-router-dom";
+import "./Navbar.css";
 
-function Flights({ bookings = [] }) {
+function Navbar({ signedInUser }) {
 
-  function formatDate(date) {
-    if (!date) {
-      return "Unavailable";
+  const [showError, setShowError] = useState(false);
+
+  function handleMyTrips(event) {
+    if (!signedInUser) {
+      event.preventDefault();
+      setShowError(true);
+    } else {
+      setShowError(false);
     }
-
-    return date.split("-").reverse().join("/");
   }
 
   return (
-    <section className="flights-card">
+    <header className="cloud-navbar">
 
-      <h2>My Flights</h2>
+      <div className="navbar-top">
 
-      {bookings.length === 0 ? (
+        <NavLink
+          to="/"
+          className="navbar-logo"
+          onClick={() => setShowError(false)}
+        >
+          <span aria-hidden="true">✈</span>
+          Cloud Airlines
+        </NavLink>
 
-        <p className="no-flights">
-          You do not have any booked flights yet.
-        </p>
-
-      ) : (
-
-        bookings.map(booking => (
-
-          <article
-            className="booked-flight"
-            key={booking.id}
+        {signedInUser ? (
+          <NavLink
+            to="/account"
+            className="navbar-sign-in"
+            onClick={() => setShowError(false)}
           >
+            {signedInUser.firstName} {signedInUser.lastName}
+          </NavLink>
+        ) : (
+          <NavLink
+            to="/login"
+            className="navbar-sign-in"
+            onClick={() => setShowError(false)}
+          >
+            Sign-in
+          </NavLink>
+        )}
 
-            <div className="booked-flight-header">
+      </div>
 
-              <h3>{booking.flightNumber}</h3>
+      <nav
+        className="navbar-navigation"
+        aria-label="Main navigation"
+      >
 
-              <span>{booking.status}</span>
+        <NavLink
+          to="/"
+          end
+          onClick={() => setShowError(false)}
+        >
+          Home
+        </NavLink>
 
-            </div>
+        <NavLink
+          to="/tracking"
+          onClick={() => setShowError(false)}
+        >
+          Flight Tracking
+        </NavLink>
 
-            <div className="booked-flight-route">
+        <NavLink
+          to="/flights"
+          onClick={handleMyTrips}
+        >
+          My Trips
+        </NavLink>
 
-              <strong>{booking.from}</strong>
+      </nav>
 
-              <span>✈</span>
+      {showError && !signedInUser && (
+        <div className="navbar-error" role="alert">
 
-              <strong>{booking.to}</strong>
+          <div>
+            <strong>Sign-in required</strong>
 
-            </div>
+            <p>
+              Please sign in first to access My Trips.
+            </p>
+          </div>
 
-            <div className="booked-flight-information">
+          <button
+            type="button"
+            className="navbar-error-close"
+            onClick={() => setShowError(false)}
+            aria-label="Close error message"
+          >
+            ×
+          </button>
 
-              <p>
-                <strong>Date:</strong>{" "}
-                {formatDate(booking.date)}
-              </p>
-
-              <p>
-                <strong>Total tickets:</strong>{" "}
-                {booking.ticketCount ?? booking.seats?.length ?? 0}
-              </p>
-
-            </div>
-
-            <div className="booking-tickets">
-
-              {booking.seats?.length ? (
-
-                booking.seats.map((seat, index) => (
-
-                  <div
-                    className="individual-ticket"
-                    key={index}
-                  >
-
-                    <div className="individual-ticket-header">
-
-                      <h4>Ticket {index + 1}</h4>
-
-                      <span aria-hidden="true">🎫</span>
-
-                    </div>
-
-                    <p>
-                      <strong>Ticket class:</strong>{" "}
-                      {booking.ticketClass}
-                    </p>
-
-                    <p>
-                      <strong>Seat:</strong>{" "}
-                      {seat || "Not assigned"}
-                    </p>
-
-                  </div>
-
-                ))
-
-              ) : (
-
-                <p className="no-ticket-information">
-                  Individual ticket information is unavailable.
-                </p>
-
-              )}
-
-            </div>
-
-          </article>
-
-        ))
-
+        </div>
       )}
 
-    </section>
+    </header>
   );
 }
 
-export default Flights;
+export default Navbar;

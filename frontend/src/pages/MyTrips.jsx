@@ -1,28 +1,57 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import TripSection from "../components/TripSection";
 import mockBookings from "../data/mockBookings";
 import { groupBookings,calculateRefund } from "../utils/bookingUtils";
+import { getBookings,cancelBooking } from "../api/bookings";
 import "../styles/trips.css";
 function MyTrips() {
-  const [bookings, setBookings] = useState(mockBookings);
+  const [bookings, setBookings] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadBookings() {
+      setIsLoading(true);
+      setError("");
+
+      try {
+        const data = await getBookings(controller.signal);
+
+        if (!controller.signal.aborted) {
+          setBookings(data);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setError(error.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadBookings();
+
+    return () => controller.abort();
+  }, [reloadKey]);
   const { upcoming, past, cancelled } =
     groupBookings(bookings);
     
-    function handleCancelBooking(bookingId, refundAmount) {
-      setBookings((currentBookings) =>
-        currentBookings.map((booking) =>
-          booking.id === bookingId
-            ? {
-                ...booking,
-                status: "cancelled",
-                refundAmount,
-                cancelledAt: new Date().toISOString()
-              }
-            : booking
-        )
-      );
-    }    
+   async function handleCancelBooking(bookingId) {
+    const updatedBooking = await cancelBooking(bookingId);
+
+    setBookings((previousBookings) =>
+      previousBookings.map((booking) =>
+        booking.id === bookingId
+          ? { ...booking, ...updatedBooking }
+          : booking
+      )
+    );
+  }
   return (
     <main className="trips-page">
       <div className="trips-container">

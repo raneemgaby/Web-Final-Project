@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { calculateRefund } from "../utils/bookingUtils";
-
 function CancelBookingModal({ booking, onConfirm, onClose }) {
   const dialogRef = useRef(null);
-
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [error, setError] = useState("");
   const refundAmount = calculateRefund(booking);
 
   const formattedRefund = new Intl.NumberFormat("en-US", {
@@ -12,12 +12,33 @@ function CancelBookingModal({ booking, onConfirm, onClose }) {
   }).format(refundAmount);
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    const dialog = dialogRef.current;
+
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+
+    return () => {
+      if (dialog?.open) {
+        dialog.close();
+      }
+    };
   }, []);
 
-  function handleConfirm() {
-    onConfirm(booking.id, refundAmount);
-    onClose();
+  async function handleConfirm() {
+    if (isCancelling) return;
+
+    setIsCancelling(true);
+    setError("");
+
+    try {
+      await onConfirm(booking.id);
+      onClose();
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setIsCancelling(false);
+    }
   }
 
   return (
@@ -26,7 +47,10 @@ function CancelBookingModal({ booking, onConfirm, onClose }) {
       className="trip-details-modal cancel-booking-modal"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+
+        if (!isCancelling) {
+          onClose();
+        }
       }}
       aria-labelledby="cancel-booking-title"
     >
@@ -40,6 +64,7 @@ function CancelBookingModal({ booking, onConfirm, onClose }) {
           type="button"
           className="trip-modal-close"
           onClick={onClose}
+          disabled={isCancelling}
           aria-label="Close cancellation window"
         >
           ×
@@ -115,12 +140,18 @@ function CancelBookingModal({ booking, onConfirm, onClose }) {
           </p>
         </div>
       </section>
+      {error && (
+        <p className="cancel-request-error" role="alert">
+          {error}
+        </p>
+      )}
 
       <div className="cancel-modal-actions">
         <button
           type="button"
           className="cancel-keep-button"
           onClick={onClose}
+          disabled={isCancelling}
         >
           Keep Booking
         </button>
@@ -129,8 +160,11 @@ function CancelBookingModal({ booking, onConfirm, onClose }) {
           type="button"
           className="cancel-confirm-button"
           onClick={handleConfirm}
+          disabled={isCancelling}
         >
-          Confirm Cancellation
+          {isCancelling
+            ? "Cancelling..."
+            : "Confirm Cancellation"}
         </button>
       </div>
     </dialog>

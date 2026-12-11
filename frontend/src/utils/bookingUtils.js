@@ -8,7 +8,7 @@ export function getTripCategory(booking) {
   }
 
   const arrivalDate = new Date(
-    `${booking.flight.arrival.date}T${booking.flight.arrival.time}`
+    booking.flight.arrivalAt
   );
 
   const currentDate = new Date();
@@ -41,4 +41,10 @@ export function calculateRefund(booking) {
   }
 
   return Number((booking.totalPrice * 0.8).toFixed(2));
+}
+export function canCancelBooking(booking) {
+  return (
+    booking.status === "confirmed" &&
+    new Date(booking.flight.departureAt).getTime() > Date.now()
+  );
 }

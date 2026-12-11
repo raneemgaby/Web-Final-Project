@@ -1,0 +1,238 @@
+/* Main payment container */
+.payment-container {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 32px;
+    background-color: white;
+    border-radius: 24px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* Payment header */
+.payment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.payment-header h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+/* Payment summary */
+.payment-summary {
+    background-color: #e5effa;
+    padding: 24px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+}
+.payment-summary-row {
+    margin-bottom: 12px;
+    font-size: 17px;
+}
+.payment-total {
+    font-size: 24px;
+    margin-top: 18px;
+    margin-bottom: 0;
+}
+
+/* Coins section */
+.payment-coins {
+    background-color: #c2ddf5;
+    padding: 24px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+}
+.payment-coins-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.payment-coins-header h2 {
+    margin: 0;
+    font-size: 22px;
+}
+.payment-coins-header strong {
+    font-size: 22px;
+}
+.payment-coins p {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 15px 0;
+}
+
+/* Yellow coin progress bar */
+.coin-progress {
+    display: block;
+    width: 100%;
+    height: 12px;
+    background-color: white;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+.coin-progress-fill {
+    display: block;
+    height: 100%;
+    background-color: #eab308;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+/* Coin discount button */
+.coin-discount-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.coin-discount-button {
+    background-color: #102e64;
+    color: white;
+    border: 2px solid #102e64;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.coin-discount-button.discount-applied {
+    background-color: white;
+    color: #102e64;
+}
+.coin-discount-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Pay button */
+.payment-pay-button {
+    width: 100%;
+    padding: 20px;
+    background-color: #102e64;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.payment-pay-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+    .payment-container {
+        padding: 20px;
+    }
+    .payment-summary,.payment-coins {
+        padding: 18px;
+    }
+    .payment-summary-row {
+        font-size: 15px;
+    }
+    .payment-total {
+        font-size: 20px;
+    }
+    .coin-discount-button {
+        width: 100%;
+    }
+    .payment-coins-header strong {
+        font-size: 18px;
+    }
+}
+
+/* Payment method section */
+.payment-methods {
+    margin-bottom: 28px;
+}
+.payment-methods h2 {
+    font-size: 23px;
+    margin-bottom: 18px;
+}
+.payment-method-selected {
+    background-color: #e5effa;
+    border: 2px solid #102e64;
+    border-radius: 12px;
+    padding: 18px;
+    font-size: 17px;
+    font-weight: bold;
+    color: #102e64;
+}
+.payment-methods p {
+    font-size: 14px;
+    color: #64748b;
+    margin: 15px 0 10px;
+}
+
+/* Supported card networks */
+.supported-card-networks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.card-network {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    background-color: white;
+    border: 2px solid #dddddd;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #102e64;
+    transition: background-color 0.2s,border-color 0.2s;
+}
+.card-network.active-network {
+    background-color: #e5effa;
+    border-color: #102e64;
+}
+
+/* Payment validation errors */
+.payment-pay-button:not(:disabled):hover {
+    background-color: #0b214a;
+}
+
+/* Server payment errors */
+.payment-server-error {
+    background-color: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    padding: 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Successful payment */
+.payment-success-message {
+    background-color: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #166534;
+    padding: 22px;
+    border-radius: 12px;
+    margin-top: 20px;
+    overflow-wrap: anywhere;
+}
+.payment-success-message h3 {
+    margin-top: 0;
+    font-size: 22px;
+}
+.payment-success-message p {
+    margin: 10px 0;
+}
+
+/*Add spacing around the reusable component*/
+.payment-success-message .cloud-coins-summary {
+    margin: 20px 0;
+    color: #172033;
+}

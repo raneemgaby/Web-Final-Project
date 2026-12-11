@@ -4,11 +4,17 @@ import pool, { connectDatabase } from "./database/connection.js";
 import flightsRouter from "./routes/flights.js";
 import airportsRouter from "./routes/airports.js";
 import bookingsRouter from "./routes/bookings.js";
+import authRouter from "./routes/authRoutes.js";
+import accountRouter from "./routes/accountRoutes.js";
+import passengerRouter from "./routes/passengerRoutes.js";
+import paymentRouter from "./routes/paymentRoutes.js";
+
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 app.use(cors({
-  origin: process.env.CLIENT_ORIGIN
+  origin: process.env.CLIENT_ORIGIN,
+  credentials: true
 }));
 
 app.use(express.json());
@@ -27,7 +33,6 @@ app.get("/api/health", async (req, res) => {
       status: "success",
       database: "connected"
     });
-
   } catch (error) {
     console.error(error.message);
 
@@ -38,19 +43,20 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
-// API routes
 app.use("/api/airports", airportsRouter);
 app.use("/api/flights", flightsRouter);
 app.use("/api/bookings", bookingsRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/accounts", accountRouter);
+app.use("/api/passengers", passengerRouter);
+app.use("/api/payments", paymentRouter);
 
-// Handle unknown routes
 app.use((req, res) => {
   res.status(404).json({
     error: "Route not found"
   });
 });
 
-// Centralized error handling
 app.use((error, req, res, next) => {
   if (res.headersSent) {
     return next(error);
@@ -80,11 +86,16 @@ async function startServer() {
     await connectDatabase();
 
     app.listen(PORT, () => {
-      console.log(`Server is running on http://localhost:${PORT}`);
+      console.log(
+        `Server is running on http://localhost:${PORT}`
+      );
     });
-
   } catch (error) {
-    console.error("Database connection failed:", error.message);
+    console.error(
+      "Database connection failed:",
+      error.message
+    );
+
     process.exit(1);
   }
 }

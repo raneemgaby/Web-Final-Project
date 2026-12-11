@@ -242,5 +242,117 @@ router.get("/:id/passengers", async (req, res) => {
     });
   }
 });
+// CANCEL BOOKING
+
+router.delete("/:id", async (req, res) => {
+  try {
+    if (!isValidId(req.params.id)) {
+      return res.status(400).json({
+        error: "Invalid booking ID"
+      });
+    }
+
+    const id = Number(req.params.id);
+
+    const result = await pool.query(
+      `
+        UPDATE bookings b
+        SET
+          status = 'cancelled',
+
+          refund_amount = CASE
+            WHEN b.cancellation_protection
+              THEN ROUND(b.total_price * 0.80, 2)
+            ELSE 0
+          END,
+
+          cancelled_at = CURRENT_TIMESTAMP,
+          updated_at = CURRENT_TIMESTAMP
+
+        FROM flights f
+
+        WHERE b.id = $1
+          AND b.flight_id = f.id
+          AND b.booking_reference = ANY($2::text[])
+          AND f.generation_key LIKE 'my-trips-demo-%'
+          AND b.status = 'confirmed'
+          AND f.departure_time > CURRENT_TIMESTAMP
+
+        RETURNING
+          b.id,
+          b.booking_reference AS "bookingReference",
+          b.status,
+          b.total_price::float AS "totalPrice",
+          b.currency,
+          b.refund_amount::float AS "refundAmount",
+          b.cancelled_at AS "cancelledAt"
+      `,
+      [id, demoReferences]
+    );
+
+    if (result.rows.length === 0) {
+      const existing = await pool.query(
+        `
+          SELECT
+            b.status,
+            f.departure_time <= CURRENT_TIMESTAMP
+              AS "hasDeparted"
+
+          FROM bookings b
+
+          JOIN flights f
+            ON b.flight_id = f.id
+
+          WHERE b.id = $1
+            AND b.booking_reference = ANY($2::text[])
+            AND f.generation_key LIKE 'my-trips-demo-%'
+        `,
+        [id, demoReferences]
+      );
+
+      if (existing.rows.length === 0) {
+        return res.status(404).json({
+          error: "Booking not found"
+        });
+      }
+
+      const booking = existing.rows[0];
+
+      if (booking.status === "cancelled") {
+        return res.status(409).json({
+          error: "Booking is already cancelled"
+        });
+      }
+
+      if (booking.status === "completed") {
+        return res.status(409).json({
+          error: "Completed bookings cannot be cancelled"
+        });
+      }
+
+      if (booking.hasDeparted) {
+        return res.status(409).json({
+          error: "The flight has already departed"
+        });
+      }
+
+      return res.status(409).json({
+        error: "Booking cannot be cancelled"
+      });
+    }
+
+    res.status(200).json({
+      message: "Booking cancelled successfully",
+      booking: result.rows[0]
+    });
+
+  } catch (error) {
+    console.error("Cancellation error:", error.message);
+
+    res.status(500).json({
+      error: "Failed to cancel booking"
+    });
+  }
+});
 
 export default router;

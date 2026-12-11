@@ -102,3 +102,62 @@
         font-size: 18px;
     }
 }
+
+.confirmation-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.confirmation-actions .confirmation-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 20px;
+  border: 1px solid #17365d;
+  border-radius: 10px;
+  background-color: #17365d;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.confirmation-actions .confirmation-action:hover {
+  background-color: #244c7c;
+}
+
+.confirmation-actions .confirmation-action[href="/trips"] {
+  background-color: #ffffff;
+  color: #17365d;
+}
+
+.confirmation-actions .confirmation-action[href="/trips"]:hover {
+  background-color: #eaf0f7;
+}
+
+.confirmation-actions .secondary-action {
+  background-color: transparent;
+  border: none;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.confirmation-actions .secondary-action:hover {
+  background-color: transparent;
+  color: #17365d;
+  text-decoration: underline;
+}
+
+.confirmation-actions .confirmation-action:focus-visible {
+  outline: 3px solid #c49a35;
+  outline-offset: 3px;
+}
+
+.confirmation-footer {
+  margin-top: 24px;
+}

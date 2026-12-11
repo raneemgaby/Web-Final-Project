@@ -128,12 +128,12 @@ function AppContent() {
   }
 
   function handleStartBooking(newBooking, passengerCount) {
-    setBooking(newBooking);
-    setPassengers(createPassengers(passengerCount));
-    setCompletedPayment(null);
+  setBooking(newBooking);
+  setPassengers(createPassengers(passengerCount));
+  setCompletedPayment(null);
 
-    navigate(signedInUser ? "/passenger-info" : "/login");
-  }
+  navigate("/passenger-info");
+}
 
   function handlePassengerContinue(validatedPassengers) {
     setPassengers(validatedPassengers);

@@ -181,10 +181,8 @@ export async function generateETicket(booking) {
   addField("Total paid", formattedPrice);
 
   addField(
-    "Cancellation protection",
-    booking.cancellationProtection
-      ? "Included"
-      : "Not included"
+    "Refund policy",
+    "Full refund for eligible account cancellations"
   );
 
   // FOOTER

@@ -117,22 +117,38 @@ test("Calculates 80 percent refund for protected bookings", () => {
   );
 });
 
-test("Returns zero refund without cancellation protection", () => {
+test("Calculates full refund for protected bookings", () => {
+  assert.equal(
+    calculateRefund(upcomingBooking),
+    1000
+  );
+});
+
+test("Calculates full refund without cancellation protection", () => {
   const booking = {
     ...upcomingBooking,
     cancellationProtection: false
   };
 
-  assert.equal(calculateRefund(booking), 0);
+  assert.equal(calculateRefund(booking), 1000);
 });
 
-test("Rounds refund amount to two decimal places", () => {
+test("Preserves the full paid amount including decimal places", () => {
   const booking = {
     ...upcomingBooking,
     totalPrice: 123.45
   };
 
-  assert.equal(calculateRefund(booking), 98.76);
+  assert.equal(calculateRefund(booking), 123.45);
+});
+
+test("Refunds the final amount paid after discounts", () => {
+  const booking = {
+    ...upcomingBooking,
+    totalPrice: 291.67
+  };
+
+  assert.equal(calculateRefund(booking), 291.67);
 });
 
 test("Allows cancellation before departure", () => {

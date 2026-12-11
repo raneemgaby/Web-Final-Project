@@ -154,11 +154,9 @@ function TripDetailsModal({ booking, onClose }) {
           </div>
 
           <div>
-            <span>Cancellation protection</span>
+            <span>Refund policy</span>
             <p>
-              {booking.cancellationProtection
-                ? "Included"
-                : "Not included"}
+              Full refund for eligible cancellations
             </p>
           </div>
         </div>

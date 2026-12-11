@@ -36,11 +36,7 @@ export function groupBookings(bookings) {
   };
 }
 export function calculateRefund(booking) {
-  if (!booking.cancellationProtection) {
-    return 0;
-  }
-
-  return Number((booking.totalPrice * 0.8).toFixed(2));
+  return Number(Number(booking.totalPrice).toFixed(2));
 }
 export function canCancelBooking(booking) {
   return (

@@ -85,7 +85,7 @@ function FlightDetails({ flight, selectedClass }) {
         <div className="flight-details-section">
           <h4>Ticket Conditions</h4>
           <p>
-            Refundable: {formatCondition(ticket.refundable)}
+            Refund: 100% for eligible account cancellations
           </p>
           <p>
             Priority boarding: {formatCondition(ticket.priorityBoarding)}

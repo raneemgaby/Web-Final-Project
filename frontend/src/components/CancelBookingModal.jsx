@@ -119,24 +119,18 @@ function CancelBookingModal({ booking, onConfirm, onClose }) {
           </div>
 
           <div>
-            <span>Cancellation protection</span>
-            <p>
-              {booking.cancellationProtection
-                ? "Included"
-                : "Not included"}
-            </p>
+            <span>Refund policy</span>
+            <p>100% refund</p>
           </div>
         </div>
 
         <div className="cancel-refund-result">
-          <span>Estimated refund</span>
+          <span>Full refund amount</span>
 
           <strong>{formattedRefund}</strong>
 
           <p>
-            {booking.cancellationProtection
-              ? "80% of the booking price under our demonstration refund policy."
-              : "No refund under our demonstration policy because cancellation protection was not purchased."}
+            You will receive a full refund of the amount paid for this booking under our demonstration refund policy.
           </p>
         </div>
       </section>

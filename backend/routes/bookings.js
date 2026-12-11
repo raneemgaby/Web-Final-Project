@@ -322,11 +322,7 @@ router.delete("/:id", requireAuth, async (req, res) => {
         UPDATE bookings
         SET
           status = 'cancelled',
-          refund_amount = CASE
-            WHEN cancellation_protection
-              THEN ROUND(total_price * 0.80, 2)
-            ELSE 0
-          END,
+          refund_amount = total_price,
           cancelled_at = CURRENT_TIMESTAMP,
           updated_at = CURRENT_TIMESTAMP
         WHERE id = $1

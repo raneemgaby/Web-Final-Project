@@ -1,6 +1,15 @@
 import "./Flights.css";
 
 function Flights({ bookings = [] }) {
+
+    function formatDate(date) {
+        if (!date) {
+            return "Unavailable";
+        }
+
+        return date.split("-").reverse().join("/");
+    }
+
     return (
         <section className="flights-card">
 
@@ -42,11 +51,13 @@ function Flights({ bookings = [] }) {
                         <div className="booked-flight-information">
 
                             <p>
-                                <strong>Date:</strong> {booking.date}
+                                <strong>Date:</strong>{" "}
+                                {formatDate(booking.date)}
                             </p>
 
                             <p>
-                                <strong>Ticket class:</strong> {booking.ticketClass}
+                                <strong>Ticket class:</strong>{" "}
+                                {booking.ticketClass}
                             </p>
 
                             <p>

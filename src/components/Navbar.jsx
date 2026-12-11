@@ -1,14 +1,21 @@
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import "./Navbar.css";
 
 function Navbar({ signedInUser }) {
+
+  const [showError, setShowError] = useState(false);
 
   return (
     <header className="cloud-navbar">
 
       <div className="navbar-top">
 
-        <NavLink to="/" className="navbar-logo">
+        <NavLink
+          to="/"
+          className="navbar-logo"
+          onClick={() => setShowError(false)}
+        >
           <span aria-hidden="true">✈</span>
           Cloud Airlines
         </NavLink>
@@ -17,6 +24,7 @@ function Navbar({ signedInUser }) {
           <NavLink
             to="/account"
             className="navbar-sign-in"
+            onClick={() => setShowError(false)}
           >
             {signedInUser.firstName} {signedInUser.lastName}
           </NavLink>
@@ -24,6 +32,7 @@ function Navbar({ signedInUser }) {
           <NavLink
             to="/login"
             className="navbar-sign-in"
+            onClick={() => setShowError(false)}
           >
             Sign-in
           </NavLink>
@@ -36,19 +45,62 @@ function Navbar({ signedInUser }) {
         aria-label="Main navigation"
       >
 
-        <NavLink to="/" end>
+        <NavLink
+          to="/"
+          end
+          onClick={() => setShowError(false)}
+        >
           Home
         </NavLink>
 
-        <NavLink to="/tracking">
+        <NavLink
+          to="/tracking"
+          onClick={() => setShowError(false)}
+        >
           Flight Tracking
         </NavLink>
 
-        <NavLink to={signedInUser ? "/flights" : "/login"}>
-          My Trips
-        </NavLink>
+        {signedInUser ? (
+          <NavLink
+            to="/flights"
+            onClick={() => setShowError(false)}
+          >
+            My Trips
+          </NavLink>
+        ) : (
+          <button
+            type="button"
+            className="navbar-trips-button"
+            onClick={() => setShowError(true)}
+          >
+            My Trips
+          </button>
+        )}
 
       </nav>
+
+      {showError && !signedInUser && (
+        <div className="navbar-error" role="alert">
+
+          <div>
+            <strong>Sign-in required</strong>
+
+            <p>
+              Please sign in first to access My Trips.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="navbar-error-close"
+            onClick={() => setShowError(false)}
+            aria-label="Close error message"
+          >
+            ×
+          </button>
+
+        </div>
+      )}
 
     </header>
   );

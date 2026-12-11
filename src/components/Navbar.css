@@ -52,21 +52,26 @@ body {
   gap: 12px;
 }
 
-.navbar-navigation a {
+.navbar-navigation a,
+.navbar-trips-button {
   display: flex;
   justify-content: center;
   align-items: center;
   background-color: #c3e0f4;
   color: #0b2d6b;
   padding: 16px 10px;
+  border: none;
   border-radius: 8px;
+  font-family: inherit;
   font-size: 15px;
   font-weight: bold;
   text-align: center;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.navbar-navigation a:hover {
+.navbar-navigation a:hover,
+.navbar-trips-button:hover {
   background-color: #e8f3fa;
 }
 
@@ -74,6 +79,45 @@ body {
   background-color: #0b2d6b;
   color: white;
 }
+
+/* Sign-in required error */
+
+.navbar-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  background-color: #fff0f0;
+  color: #b91c1c;
+  border: 1px solid #e7aaaa;
+  border-radius: 8px;
+  padding: 15px;
+  margin-top: 15px;
+}
+
+.navbar-error strong {
+  font-size: 15px;
+}
+
+.navbar-error p {
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+
+.navbar-error-close {
+  background-color: transparent;
+  color: #b91c1c;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0 5px;
+}
+
+.navbar-error-close:hover {
+  color: #7f1d1d;
+}
+
+/* Responsive design */
 
 @media (max-width: 600px) {
   .cloud-navbar {
@@ -98,7 +142,8 @@ body {
     gap: 6px;
   }
 
-  .navbar-navigation a {
+  .navbar-navigation a,
+  .navbar-trips-button {
     font-size: 12px;
     padding: 14px 5px;
   }

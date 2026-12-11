@@ -161,3 +161,33 @@
 .confirmation-footer {
   margin-top: 24px;
 }
+
+.confirmation-actions button.confirmation-action {
+  width: 100%;
+  font-family: inherit;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.confirmation-actions button.confirmation-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.confirmation-guest-notice {
+  margin: 0;
+  padding: 14px;
+  background-color: #eaf0f7;
+  border-radius: 8px;
+  color: #17365d;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.confirmation-download-error {
+  color: #dc2626;
+  font-size: 14px;
+  text-align: center;
+  margin: 0;
+}

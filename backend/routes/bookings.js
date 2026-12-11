@@ -1,7 +1,34 @@
 import express from "express";
 import pool from "../database/connection.js";
-
+import { createBooking } from "../services/bookingService.js";
+import { requireAuth } from "../middleware/authMiddleware.js";
 const router = express.Router();
+router.post("/", requireAuth, async (req, res) => {
+  try {
+    const booking = await createBooking(
+      req.body,
+      req.account.id
+    );
+
+    return res.status(201).json({
+      message: "Booking created successfully",
+      booking
+    });
+
+  } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({
+        message: error.message
+      });
+    }
+
+    console.error("Booking creation error:", error.message);
+
+    return res.status(500).json({
+      message: "Unable to create booking"
+    });
+  }
+});
 const demoReferences = [
   "TK709X2",
   "BA482K7",

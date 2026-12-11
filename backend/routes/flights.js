@@ -193,7 +193,7 @@ router.get("/tracking/:flightNumber", async (req, res) => {
       .toUpperCase();
 
     const pattern =
-      /^(?:[A-Z]{2}|[A-Z][0-9]|[0-9][A-Z])[0-9]{1,4}$/;
+      /^(?:[A-Z]{2}|[A-Z][0-9]|[0-9][A-Z])[0-9]{1,5}$/;
 
     if (!pattern.test(flightNumber)) {
       return res.status(400).json({

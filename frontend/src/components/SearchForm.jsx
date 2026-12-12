@@ -150,6 +150,7 @@ function SearchForm({ searchData, onSearch, onClear }) {
       setError("Please select valid departure and destination airports.");
       return;
     }
+    // passes the validated info to the parent component through onSearch
     setError("");
 
     onSearch({

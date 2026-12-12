@@ -10,9 +10,11 @@ export function AirportAutocomplete({
   resetKey = 0
 }) {
   const inputId = useId();
+   // References the HTML container for outside-click detection.
   const containerRef = useRef(null);
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+  // activeIndex stores the position of the highlighted airport
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const selectedAirport = airports.find(

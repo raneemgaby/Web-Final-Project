@@ -633,3 +633,110 @@
   border: 1px solid #0b2d6b;
   box-shadow: 0 0 0 1px #0b2d6b;
 }
+
+/* Interactive food options */
+
+.flight-details-page .meal-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.flight-details-page .no-meal-option {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 54px;
+}
+
+.flight-details-page .meal-category {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.flight-details-page .meal-category-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+}
+
+.flight-details-page .meal-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.flight-details-page .meal-arrow-open {
+  transform: rotate(180deg);
+}
+
+.flight-details-page .meal-dish-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #d1e2ef;
+  border-radius: 10px;
+  background-color: #f5f9fc;
+  box-shadow: 0 4px 12px rgba(16, 43, 72, 0.08);
+}
+
+.flight-details-page .meal-dish-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-bottom: 1px solid #dce7ef;
+  border-radius: 0;
+  background-color: transparent;
+  color: #102b48;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.flight-details-page .meal-dish-option:last-child {
+  border-bottom: none;
+}
+
+.flight-details-page .meal-dish-option:hover,
+.flight-details-page .selected-dish {
+  background-color: #d6e8f3;
+}
+
+.flight-details-page .meal-dish-option:focus-visible {
+  outline: 2px solid #315c80;
+  outline-offset: -3px;
+}
+
+.flight-details-page .halal-label {
+  color: #28764a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.flight-details-page .non-halal-label {
+  color: #b34444;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .flight-details-page .meal-menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .flight-details-page .meal-dish-option {
+    padding: 14px;
+  }
+}

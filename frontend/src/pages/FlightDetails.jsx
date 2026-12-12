@@ -6,6 +6,7 @@ import {
   getSeatRows,
   seatLetters
 } from "../../../shared/seatLayout.js";
+
 function FlightDetails({ onContinue }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -26,10 +27,12 @@ function FlightDetails({ onContinue }) {
     Array(totalPassengers).fill("")
   );
 
+  const [openMealMenu, setOpenMealMenu] = useState(null);
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [occupiedSeats, setOccupiedSeats] = useState([]);
   const [seatsLoading, setSeatsLoading] = useState(true);
   const [seatsError, setSeatsError] = useState("");
+
   const [extraBaggage, setExtraBaggage] = useState(
     Array(totalPassengers).fill(0)
   );
@@ -46,53 +49,75 @@ function FlightDetails({ onContinue }) {
     Array(totalPassengers).fill(false)
   );
 
+  const mealCategories = [
+    {
+      name: "Standard Meal",
+      dishes: [
+        { name: "Beef Steak", halal: true },
+        { name: "Grilled Chicken", halal: true },
+        { name: "Baked Salmon", halal: true },
+        { name: "Roasted Pork", halal: false }
+      ]
+    },
+    {
+      name: "Vegetarian Meal",
+      dishes: [
+        { name: "Mushroom Risotto" },
+        { name: "Vegetable Pasta" },
+        { name: "Vegetable Curry" },
+        { name: "Mediterranean Salad" }
+      ]
+    }
+  ];
+
   const mealOptions = [
-    "Standard Meal",
-    "Vegetarian Meal",
-    "No Meal"
+    "No Meal",
+    ...mealCategories.flatMap(category =>
+      category.dishes.map(dish => dish.name)
+    )
   ];
 
   const seatRows = getSeatRows(selectedClass);
 
-useEffect(() => {
-  if (!flight?.id) {
-    return;
-  }
+  useEffect(() => {
+    if (!flight?.id) {
+      return;
+    }
 
-  const controller = new AbortController();
+    const controller = new AbortController();
 
-  async function loadSeats() {
-    setSeatsLoading(true);
-    setSeatsError("");
-    setOccupiedSeats([]);
-    setSelectedSeats([]);
+    async function loadSeats() {
+      setSeatsLoading(true);
+      setSeatsError("");
+      setOccupiedSeats([]);
+      setSelectedSeats([]);
 
-    try {
-      const seats = await getOccupiedSeats(
-        flight.id,
-        controller.signal
-      );
-
-      if (!controller.signal.aborted) {
-        setOccupiedSeats(seats);
-      }
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        setSeatsError(
-          "Unable to load seats. Please reopen the flight."
+      try {
+        const seats = await getOccupiedSeats(
+          flight.id,
+          controller.signal
         );
-      }
-    } finally {
-      if (!controller.signal.aborted) {
-        setSeatsLoading(false);
+
+        if (!controller.signal.aborted) {
+          setOccupiedSeats(seats);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setSeatsError(
+            "Unable to load seats. Please reopen the flight."
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setSeatsLoading(false);
+        }
       }
     }
-  }
 
-  loadSeats();
+    loadSeats();
 
-  return () => controller.abort();
-}, [flight?.id]);
+    return () => controller.abort();
+  }, [flight?.id]);
 
   const baggageOptions = [0, 10, 20, 30];
 
@@ -143,6 +168,8 @@ useEffect(() => {
           : previousMeal
       )
     );
+
+    setOpenMealMenu(null);
   }
 
   function handleBaggageSelection(
@@ -309,34 +336,34 @@ useEffect(() => {
     );
 
     const bookingData = {
-    ...location.state,
-    flight,
-    flightId: flight.id,
-    departureFlight: {
-      ...flight,
-      departureDate: flight.departure.date,
-      arrivalDate: flight.arrival.date
-    },
-    selectedClass,
-    ticketClass,
-    ticketClassId: ticket.id,
-    adults,
-    children,
-    ticketCount: totalPassengers,
-    ticketPrice,
-    ticketTotal,
-    selectedSeats,
-    selectedMeals: normalizedMeals,
-    extraBaggage,
-    extraBaggageWeight: totalBaggageWeight,
-    baggageTotal,
-    totalPrice,
-    currency: "USD",
-    passengerSelections
-  };
+      ...location.state,
+      flight,
+      flightId: flight.id,
+      departureFlight: {
+        ...flight,
+        departureDate: flight.departure.date,
+        arrivalDate: flight.arrival.date
+      },
+      selectedClass,
+      ticketClass,
+      ticketClassId: ticket.id,
+      adults,
+      children,
+      ticketCount: totalPassengers,
+      ticketPrice,
+      ticketTotal,
+      selectedSeats,
+      selectedMeals: normalizedMeals,
+      extraBaggage,
+      extraBaggageWeight: totalBaggageWeight,
+      baggageTotal,
+      totalPrice,
+      currency: "USD",
+      passengerSelections
+    };
 
-  onContinue(bookingData, totalPassengers);
-}
+    onContinue(bookingData, totalPassengers);
+  }
 
   if (!flight || !ticket) {
     return (
@@ -416,54 +443,187 @@ useEffect(() => {
         <p>Choose a meal for each passenger.</p>
 
         {passengers.map((passenger, passengerIndex) => (
-
-          <div
-            className="passenger-meal"
-            key={passenger}
-          >
+          <div className="passenger-meal" key={passenger}>
 
             <h3>{passenger}</h3>
 
             <div
-              className="meal-options"
+              className="meal-menu-grid"
               role="group"
               aria-label={`Meal options for ${passenger}`}
             >
 
-              {mealOptions.map(meal => (
+              <button
+                type="button"
+                className={
+                  selectedMeals[passengerIndex] === "No Meal"
+                    ? "meal-option no-meal-option selected-meal"
+                    : "meal-option no-meal-option"
+                }
+                onClick={() =>
+                  handleMealSelection(passengerIndex, "No Meal")
+                }
+                aria-pressed={
+                  selectedMeals[passengerIndex] === "No Meal"
+                }
+              >
+                No Meal
+              </button>
 
-                <button
-                  type="button"
-                  key={meal}
-                  className={
-                    selectedMeals[passengerIndex] === meal
-                      ? "meal-option selected-meal"
-                      : "meal-option"
-                  }
-                  onClick={() =>
-                    handleMealSelection(
-                      passengerIndex,
-                      meal
-                    )
-                  }
-                  aria-pressed={
-                    selectedMeals[passengerIndex] === meal
-                  }
-                >
-                  {meal}
-                </button>
+              {mealCategories.map(category => {
 
-              ))}
+                const menuId =
+                  `${passengerIndex}-${category.name}`;
+
+                const isOpen = openMealMenu === menuId;
+
+                const isSelected = category.dishes.some(
+                  dish =>
+                    dish.name === selectedMeals[passengerIndex]
+                );
+
+                return (
+                  <div
+                    className="meal-category"
+                    key={category.name}
+                    onPointerEnter={event => {
+                      if (event.pointerType === "mouse") {
+                        setOpenMealMenu(menuId);
+                      }
+                    }}
+                    onPointerLeave={event => {
+                      if (
+                        event.pointerType === "mouse" &&
+                        !event.currentTarget
+                          .querySelector(".meal-dish-list")
+                          ?.contains(document.activeElement)
+                      ) {
+                        setOpenMealMenu(previous =>
+                          previous === menuId ? null : previous
+                        );
+                      }
+                    }}
+                    onBlur={event => {
+                      if (
+                        !event.currentTarget.contains(
+                          event.relatedTarget
+                        )
+                      ) {
+                        setOpenMealMenu(previous =>
+                          previous === menuId ? null : previous
+                        );
+                      }
+                    }}
+                    onKeyDown={event => {
+                      if (event.key === "Escape") {
+                        event.preventDefault();
+
+                        event.currentTarget
+                          .querySelector(".meal-category-button")
+                          .focus();
+
+                        setOpenMealMenu(null);
+                      }
+                    }}
+                  >
+
+                    <button
+                      type="button"
+                      className={
+                        isSelected || isOpen
+                          ? "meal-option meal-category-button selected-meal"
+                          : "meal-option meal-category-button"
+                      }
+                      onClick={event => {
+                        if (
+                          event.nativeEvent.pointerType === "mouse"
+                        ) {
+                          setOpenMealMenu(menuId);
+                        } else {
+                          setOpenMealMenu(previous =>
+                            previous === menuId ? null : menuId
+                          );
+                        }
+                      }}
+                      aria-expanded={isOpen}
+                    >
+                      <span>{category.name}</span>
+
+                      <span
+                        className={
+                          isOpen
+                            ? "meal-arrow meal-arrow-open"
+                            : "meal-arrow"
+                        }
+                        aria-hidden="true"
+                      >
+                        &#9662;
+                      </span>
+                    </button>
+
+                    {isOpen && (
+                      <div className="meal-dish-list">
+
+                        {category.dishes.map(dish => (
+                          <button
+                            type="button"
+                            key={dish.name}
+                            className={
+                              selectedMeals[passengerIndex] === dish.name
+                                ? "meal-dish-option selected-dish"
+                                : "meal-dish-option"
+                            }
+                            aria-pressed={
+                              selectedMeals[passengerIndex] === dish.name
+                            }
+                            onClick={event => {
+                              event.currentTarget
+                                .closest(".meal-category")
+                                .querySelector(".meal-category-button")
+                                .focus();
+
+                              handleMealSelection(
+                                passengerIndex,
+                                dish.name
+                              );
+                            }}
+                          >
+
+                            <span>{dish.name}</span>
+
+                            {dish.halal !== undefined && (
+                              <span
+                                className={
+                                  dish.halal
+                                    ? "halal-label"
+                                    : "non-halal-label"
+                                }
+                              >
+                                {dish.halal
+                                  ? "(Halal)"
+                                  : "(Non-Halal)"}
+                              </span>
+                            )}
+
+                          </button>
+                        ))}
+
+                      </div>
+                    )}
+
+                  </div>
+                );
+              })}
 
             </div>
 
-            <p className="meal-selection">
+            <p className="meal-selection" aria-live="polite">
               Selected meal:{" "}
-              {selectedMeals[passengerIndex] || "None"}
+              {selectedMeals[passengerIndex] ||
+                "None (Standard Meal by default)"}
             </p>
 
           </div>
-
         ))}
 
       </section>
@@ -471,6 +631,7 @@ useEffect(() => {
       <section className="flight-details-card">
 
         <h2>Choose Your Seats</h2>
+
         {seatsLoading && (
           <p role="status">
             Loading available seats...

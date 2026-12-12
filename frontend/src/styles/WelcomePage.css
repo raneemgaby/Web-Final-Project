@@ -1,0 +1,71 @@
+.welcome-page {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  background-color: #102b48;
+}
+
+.welcome-page::backdrop {
+  background: transparent;
+}
+
+.welcome-screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background-color: #102b48;
+  cursor: pointer;
+}
+
+.welcome-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+.welcome-screen:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -5px;
+}
+
+.welcome-closing {
+  animation: welcomeSlideUp 0.85s ease-in-out forwards;
+  pointer-events: none;
+}
+
+@keyframes welcomeSlideUp {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+@media (max-width: 600px) {
+  .welcome-image {
+    object-fit: contain;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-closing {
+    animation-duration: 0.001s;
+  }
+}

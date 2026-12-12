@@ -6,6 +6,12 @@ import {
   getSeatRows,
   seatLetters
 } from "../../../shared/seatLayout.js";
+import {
+  mealCategories,
+  mealOptions,
+  getMealPrice,
+  calculateTotalMealPrice
+} from "../../../shared/mealOptions.js";
 
 function FlightDetails({ onContinue }) {
   const location = useLocation();
@@ -48,34 +54,6 @@ function FlightDetails({ onContinue }) {
   const [customBaggageActive, setCustomBaggageActive] = useState(
     Array(totalPassengers).fill(false)
   );
-
-  const mealCategories = [
-    {
-      name: "Standard Meal",
-      dishes: [
-        { name: "Beef Steak", halal: true },
-        { name: "Grilled Chicken", halal: true },
-        { name: "Baked Salmon", halal: true },
-        { name: "Roasted Pork", halal: false }
-      ]
-    },
-    {
-      name: "Vegetarian Meal",
-      dishes: [
-        { name: "Mushroom Risotto" },
-        { name: "Vegetable Pasta" },
-        { name: "Vegetable Curry" },
-        { name: "Mediterranean Salad" }
-      ]
-    }
-  ];
-
-  const mealOptions = [
-    "No Meal",
-    ...mealCategories.flatMap(category =>
-      category.dishes.map(dish => dish.name)
-    )
-  ];
 
   const seatRows = getSeatRows(selectedClass);
 
@@ -158,7 +136,9 @@ function FlightDetails({ onContinue }) {
     0
   );
 
-  const totalPrice = ticketTotal + baggageTotal;
+  const mealTotal = calculateTotalMealPrice(selectedMeals);
+
+  const totalPrice = ticketTotal + baggageTotal + mealTotal;
 
   function handleMealSelection(passengerIndex, meal) {
     setSelectedMeals(previousMeals =>
@@ -330,6 +310,7 @@ function FlightDetails({ onContinue }) {
       (_, index) => ({
         seatNumber: selectedSeats[index],
         meal: normalizedMeals[index],
+        mealPrice: getMealPrice(normalizedMeals[index]),
         extraBaggageWeight: extraBaggage[index],
         extraBaggagePrice: getBaggagePrice(extraBaggage[index])
       })
@@ -357,6 +338,7 @@ function FlightDetails({ onContinue }) {
       extraBaggage,
       extraBaggageWeight: totalBaggageWeight,
       baggageTotal,
+      mealTotal,
       totalPrice,
       currency: "USD",
       passengerSelections
@@ -467,7 +449,11 @@ function FlightDetails({ onContinue }) {
                   selectedMeals[passengerIndex] === "No Meal"
                 }
               >
-                No Meal
+                <span>No Meal</span>
+
+                <span className="free-meal-label">
+                  Free
+                </span>
               </button>
 
               {mealCategories.map(category => {
@@ -605,6 +591,10 @@ function FlightDetails({ onContinue }) {
                               </span>
                             )}
 
+                            <span className="meal-price">
+                              {formatPrice(dish.price)}
+                            </span>
+
                           </button>
                         ))}
 
@@ -621,10 +611,25 @@ function FlightDetails({ onContinue }) {
               Selected meal:{" "}
               {selectedMeals[passengerIndex] ||
                 "None (Standard Meal by default)"}
+              {" — "}
+              {formatPrice(
+                getMealPrice(selectedMeals[passengerIndex])
+              )}
             </p>
 
           </div>
         ))}
+
+        <div
+          className="passenger-baggage-total"
+          aria-live="polite"
+        >
+          <span>Total meal cost:</span>
+
+          <strong>
+            {formatPrice(mealTotal)}
+          </strong>
+        </div>
 
       </section>
 
@@ -982,6 +987,8 @@ function FlightDetails({ onContinue }) {
           ({formatPrice(ticketTotal)})
           {" + extra baggage "}
           {formatPrice(baggageTotal)}
+          {" + meals "}
+          {formatPrice(mealTotal)}
         </span>
 
         <strong>

@@ -740,3 +740,25 @@
     padding: 14px;
   }
 }
+
+/* Meal pricing */
+
+.flight-details-page .meal-price {
+  margin-left: auto;
+  color: #102b48;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.flight-details-page .no-meal-option {
+  position: relative;
+}
+
+.flight-details-page .free-meal-label {
+  position: absolute;
+  right: 18px;
+  color: #28764a;
+  font-size: 14px;
+  font-weight: 600;
+}

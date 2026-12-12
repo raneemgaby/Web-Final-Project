@@ -7,6 +7,7 @@ import {
   useNavigate,
   useLocation
 } from "react-router-dom";
+import WelcomePage from "./pages/WelcomePage";
 import HomePage from "./pages/HomePage";
 import SearchResults from "./pages/SearchResults";
 import FlightDetails from "./pages/FlightDetails";
@@ -188,7 +189,15 @@ function AppContent() {
       )}
 
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route
+          path="/"
+          element={
+            <>
+              <HomePage />
+              <WelcomePage />
+            </>
+          }
+        />
 
         <Route
           path="/results"

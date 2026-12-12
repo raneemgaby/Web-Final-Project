@@ -49,8 +49,6 @@ function FlightDetails({ onContinue }) {
   const mealOptions = [
     "Standard Meal",
     "Vegetarian Meal",
-    "Vegan Meal",
-    "Halal Meal",
     "No Meal"
   ];
 

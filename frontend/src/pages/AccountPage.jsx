@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import Coins from "../components/Coins";
 import Flights from "../components/Flights";
 import "./AccountPage.css";
+import { useState } from "react";
+import { logoutAccount } from "../services/authApi";
 
 function formatName(value) {
   return (value ?? "")
@@ -20,6 +22,27 @@ function AccountPage({
         <p>Loading account information...</p>
       </main>
     );
+  }
+
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+
+  async function handleLogout() {
+    setIsLoggingOut(true);
+    setLogoutError("");
+
+    try {
+      const response = await logoutAccount();
+
+      if (!response.ok) {
+        throw new Error("Unable to log out.");
+      }
+
+      window.location.replace("/");
+    } catch {
+      setLogoutError("Unable to log out. Please try again.");
+      setIsLoggingOut(false);
+    }
   }
 
   if (!signedInUser) {
@@ -119,6 +142,24 @@ function AccountPage({
       <Coins coinBalance={signedInUser.coinBalance ?? 0} />
 
       <Flights />
+
+      <footer className="account-logout">
+        <button
+    
+        type="button"
+        className="account-logout-button"
+        onClick={handleLogout}
+        disabled={isLoggingOut}
+        >
+            {isLoggingOut ? "Logging out..." : "Log out"}
+        </button>
+
+        {logoutError && (
+            <p className="account-logout-error" role="alert">
+                {logoutError}
+            </p>
+        )}
+      </footer>
     </main>
   );
 }

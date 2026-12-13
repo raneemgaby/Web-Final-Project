@@ -176,3 +176,39 @@
 .account-page a[href="/trips"]:hover {
   background-color: #17468a;
 }
+
+.account-logout {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.account-logout-button {
+  width: 100%;
+  padding: 14px 24px;
+  background-color: transparent;
+  color: #0a2e6c;
+  border: 1px solid #0a2e6c;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.account-logout-button:hover:not(:disabled) {
+  background-color: #0a2e6c;
+  color: #ffffff;
+}
+
+.account-logout-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.account-logout-error {
+  color: #b91c1c;
+  font-size: 14px;
+  text-align: center;
+  margin-top: 10px;
+}

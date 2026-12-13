@@ -5,7 +5,9 @@ import { getOccupiedSeats } from "../services/flightApi";
 import {
   getSeatRows,
   seatLetters,
-  isSeatValidForClass
+  isSeatValidForClass,
+  getSeatPrice,
+  calculateTotalSeatPrice
 } from "../../../shared/seatLayout.js";
 import {
   mealCategories,
@@ -143,7 +145,10 @@ function FlightDetails({ onContinue }) {
 
   const mealTotal = calculateTotalMealPrice(selectedMeals);
 
-  const totalPrice = ticketTotal + baggageTotal + mealTotal;
+  const seatTotal = calculateTotalSeatPrice(selectedSeats);
+
+  const totalPrice =
+    ticketTotal + baggageTotal + mealTotal + seatTotal;
 
   function handleMealSelection(passengerIndex, meal) {
     setSelectedMeals(previousMeals =>
@@ -317,6 +322,7 @@ function FlightDetails({ onContinue }) {
     const passengerSelections = passengers.map(
       (_, index) => ({
         seatNumber: selectedSeats[index],
+        seatPrice: getSeatPrice(selectedSeats[index]),
         meal: normalizedMeals[index],
         mealPrice: getMealPrice(normalizedMeals[index]),
         extraBaggageWeight: extraBaggage[index],
@@ -347,6 +353,7 @@ function FlightDetails({ onContinue }) {
       extraBaggageWeight: totalBaggageWeight,
       baggageTotal,
       mealTotal,
+      seatTotal,
       totalPrice,
       currency: "USD",
       passengerSelections
@@ -674,6 +681,11 @@ function FlightDetails({ onContinue }) {
           {selectedClass === "vip" ? "VIP" : ticketClass} class.
         </p>
 
+        <p className="window-seat-information">
+          Window seats (A and F) cost an additional $10 per
+          passenger. All other seats are free.
+        </p>
+
         <div className="seat-legend">
 
           <div className="seat-legend-item">
@@ -743,6 +755,8 @@ function FlightDetails({ onContinue }) {
 
                       const seat = `${row}${letter}`;
 
+                      const seatPrice = getSeatPrice(seat);
+
                       const isOccupied =
                         occupiedSeats.includes(seat);
 
@@ -764,7 +778,9 @@ function FlightDetails({ onContinue }) {
                           ? `Seat ${seat}, unavailable for your ticket class`
                           : isOccupied
                             ? `Seat ${seat}, occupied`
-                            : `Seat ${seat}`;
+                            : seatPrice > 0
+                              ? `Seat ${seat}, window seat, ${formatPrice(seatPrice)} extra`
+                              : `Seat ${seat}, free`;
 
                       return (
                         <button
@@ -786,9 +802,19 @@ function FlightDetails({ onContinue }) {
                           aria-label={seatDescription}
                           title={seatDescription}
                         >
-                          {isCurrentClass && isOccupied
-                            ? "×"
-                            : seat}
+
+                          <span>
+                            {isCurrentClass && isOccupied
+                              ? "×"
+                              : seat}
+                          </span>
+
+                          {!isOccupied && seatPrice > 0 && (
+                            <span className="window-seat-price">
+                              +{formatPrice(seatPrice)}
+                            </span>
+                          )}
+
                         </button>
                       );
 
@@ -830,6 +856,19 @@ function FlightDetails({ onContinue }) {
           </p>
 
         )}
+
+        <div
+          className="passenger-baggage-total"
+          aria-live="polite"
+        >
+
+          <span>Total seat cost:</span>
+
+          <strong>
+            {formatPrice(seatTotal)}
+          </strong>
+
+        </div>
 
       </section>
 
@@ -1044,6 +1083,8 @@ function FlightDetails({ onContinue }) {
           {formatPrice(baggageTotal)}
           {" + meals "}
           {formatPrice(mealTotal)}
+          {" + seat selection "}
+          {formatPrice(seatTotal)}
         </span>
 
         <strong>

@@ -17,6 +17,8 @@ export const seatLetters = [
   "A", "B", "C", "D", "E", "F"
 ];
 
+export const WINDOW_SEAT_PRICE = 10;
+
 export function getSeatRows(ticketClass) {
   const layout = seatLayout[ticketClass];
 
@@ -43,5 +45,20 @@ export function isSeatValidForClass(seat, ticketClass) {
     seatLetters.some(letter =>
       seat === `${row}${letter}`
     )
+  );
+}
+
+export function getSeatPrice(seat) {
+  const isWindowSeat =
+    typeof seat === "string" &&
+    /^[1-9][0-9]*[AF]$/.test(seat);
+
+  return isWindowSeat ? WINDOW_SEAT_PRICE : 0;
+}
+
+export function calculateTotalSeatPrice(selectedSeats) {
+  return selectedSeats.reduce(
+    (total, seat) => total + getSeatPrice(seat),
+    0
   );
 }

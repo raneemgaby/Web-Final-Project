@@ -911,3 +911,47 @@
     font-size: 11px;
   }
 }
+
+/* Window seat pricing */
+
+.flight-details-page .seat-button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  height: 48px;
+}
+
+.window-seat-price {
+  font-size: 11px;
+  font-weight: 500;
+  color: #315c80;
+}
+
+.selected-seat .window-seat-price {
+  color: #ffffff;
+}
+
+.unavailable-seat .window-seat-price {
+  color: #a0adbd;
+}
+
+.flight-details-card .window-seat-information {
+  padding: 12px;
+  background-color: #e8f3fa;
+  border-radius: 8px;
+  color: #0b2d6b;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .flight-details-page .seat-button {
+    height: 42px;
+  }
+
+  .window-seat-price {
+    font-size: 9px;
+  }
+}

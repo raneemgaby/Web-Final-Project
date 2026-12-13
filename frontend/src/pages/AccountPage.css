@@ -1,6 +1,6 @@
 .account-page {
   min-height: 100vh;
-  background-color: #f1f5f9;
+  background-color: #ffffff;
   font-family: Arial, sans-serif;
   color: #102b48;
   padding: 40px 24px 60px;
@@ -19,13 +19,12 @@
 .account-details {
   width: 100%;
   max-width: 1000px;
-  background-color: #ffffff;
+  background-color: #e8f2fc;
   padding: 30px;
-  border: 1px solid #e2e8f0;
+  border: none;
   border-radius: 14px;
   margin: 0 auto 24px;
   box-sizing: border-box;
-  box-shadow: 0 4px 16px rgba(16, 43, 72, 0.05);
 }
 
 .account-profile {
@@ -33,15 +32,15 @@
   align-items: center;
   gap: 18px;
   padding-bottom: 24px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #cbdced;
 }
 
 .account-profile-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #102b48;
-  color: #ffffff;
+  background-color: #c9e1f7;
+  color: #102b48;
   width: 68px;
   height: 68px;
   border-radius: 50%;
@@ -93,9 +92,9 @@
   width: 100%;
   max-width: 500px;
   margin: 0 auto;
-  background-color: #ffffff;
+  background-color: #e8f2fc;
   padding: 35px;
-  border: 1px solid #e2e8f0;
+  border: none;
   border-radius: 14px;
   text-align: center;
   box-sizing: border-box;
@@ -114,7 +113,7 @@
 
 .account-login-button {
   display: inline-block;
-  background-color: #102b48;
+  background-color: #0a2e6c;
   color: #ffffff;
   padding: 12px 26px;
   border-radius: 8px;
@@ -155,4 +154,25 @@
     grid-template-columns: 1fr;
     gap: 20px;
   }
+}
+
+.account-page > :is(section, article, div) {
+  background: #e8f2fc;
+  border: none;
+  border-radius: 14px;
+  box-shadow: none;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto 24px;
+  box-sizing: border-box;
+}
+
+.account-page a[href="/trips"] {
+  background-color: #0a2e6c;
+  color: #ffffff;
+  transition: background-color 0.2s ease;
+}
+
+.account-page a[href="/trips"]:hover {
+  background-color: #17468a;
 }

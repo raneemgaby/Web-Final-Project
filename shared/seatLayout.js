@@ -5,11 +5,11 @@ const seatLayout = {
   },
   comfort: {
     firstRow: 4,
-    lastRow: 8
+    lastRow: 7
   },
   economy: {
-    firstRow: 9,
-    lastRow: 23
+    firstRow: 8,
+    lastRow: 12
   }
 };
 

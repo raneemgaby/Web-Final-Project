@@ -762,3 +762,152 @@
   font-size: 14px;
   font-weight: 600;
 }
+
+/* Separate aircraft cabin sections */
+
+.flight-details-page .aircraft-seat-map {
+  width: 100%;
+  max-width: 760px;
+  margin: 20px auto;
+  padding: 14px;
+  background-color: #e8f3fa;
+  border: 2px solid #c3e0f4;
+  border-radius: 30px 30px 15px 15px;
+  box-sizing: border-box;
+}
+
+.flight-details-page .aircraft-front {
+  padding: 15px 0 20px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  color: #0b2d6b;
+}
+
+.seat-cabin {
+  padding: 12px;
+  margin-bottom: 15px;
+  border: 1px solid #d6e0eb;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+.seat-cabin:last-child {
+  margin-bottom: 0;
+}
+
+.seat-cabin.active-cabin {
+  background-color: #e8f2fc;
+  border-color: #0b2d6b;
+}
+
+.seat-cabin.unavailable-cabin {
+  background-color: #f1f3f5;
+  border-color: #d6e0eb;
+}
+
+.seat-cabin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.seat-cabin-header h3 {
+  color: #0b2d6b;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.seat-cabin-header span {
+  color: #0b2d6b;
+  font-size: 14px;
+}
+
+.unavailable-cabin .seat-cabin-header span {
+  color: #64748b;
+}
+
+.flight-details-page .seat-row {
+  grid-template-columns:
+    18px
+    repeat(3, minmax(0, 1fr))
+    16px
+    repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 9px;
+}
+
+.flight-details-page .seat-row:last-child {
+  margin-bottom: 0;
+}
+
+.flight-details-page .seat-button {
+  height: 40px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.flight-details-page .seat-button.unavailable-seat,
+.flight-details-page .seat-button.unavailable-seat:hover {
+  background-color: #e7ecf2;
+  color: #a0adbd;
+  border: 1px solid #d6e0eb;
+  cursor: not-allowed;
+}
+
+.unavailable-cabin .seat-row-number {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.unavailable-seat-color {
+  width: 18px;
+  height: 18px;
+  background-color: #e7ecf2;
+  border: 1px solid #d6e0eb;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.flight-details-page .seat-button:disabled {
+  cursor: not-allowed;
+}
+
+.flight-details-page .seat-button:disabled:not(.selected-seat):not(.occupied-seat):not(.unavailable-seat):hover {
+  background-color: #c3e0f4;
+}
+
+@media (max-width: 600px) {
+  .flight-details-page .aircraft-seat-map {
+    padding: 8px;
+  }
+
+  .seat-cabin {
+    padding: 8px;
+  }
+
+  .seat-cabin-header h3 {
+    font-size: 17px;
+  }
+
+  .seat-cabin-header span {
+    font-size: 11px;
+  }
+
+  .flight-details-page .seat-row {
+    grid-template-columns:
+      14px
+      repeat(3, minmax(0, 1fr))
+      10px
+      repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .flight-details-page .seat-button {
+    height: 35px;
+    font-size: 11px;
+  }
+}

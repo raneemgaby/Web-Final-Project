@@ -4,7 +4,8 @@ import "./FlightDetails.css";
 import { getOccupiedSeats } from "../services/flightApi";
 import {
   getSeatRows,
-  seatLetters
+  seatLetters,
+  isSeatValidForClass
 } from "../../../shared/seatLayout.js";
 import {
   mealCategories,
@@ -55,7 +56,11 @@ function FlightDetails({ onContinue }) {
     Array(totalPassengers).fill(false)
   );
 
-  const seatRows = getSeatRows(selectedClass);
+  const cabinClasses = [
+    { name: "VIP", value: "vip" },
+    { name: "Comfort", value: "comfort" },
+    { name: "Economy", value: "economy" }
+  ];
 
   useEffect(() => {
     if (!flight?.id) {
@@ -261,7 +266,8 @@ function FlightDetails({ onContinue }) {
     if (
       seatsLoading ||
       seatsError ||
-      occupiedSeats.includes(seat)
+      occupiedSeats.includes(seat) ||
+      !isSeatValidForClass(seat, selectedClass)
     ) {
       return;
     }
@@ -293,7 +299,9 @@ function FlightDetails({ onContinue }) {
     ticket.seats >= totalPassengers &&
     selectedSeats.length === totalPassengers &&
     !selectedSeats.some(
-      seat => occupiedSeats.includes(seat)
+      seat =>
+        occupiedSeats.includes(seat) ||
+        !isSeatValidForClass(seat, selectedClass)
     ) &&
     !baggageErrors.some(Boolean);
 
@@ -374,6 +382,8 @@ function FlightDetails({ onContinue }) {
 
       <h1>Flight Details & Passenger Info</h1>
 
+      {/* Flight information */}
+
       <section className="flight-details-card">
 
         <h2>Flight Information</h2>
@@ -401,7 +411,9 @@ function FlightDetails({ onContinue }) {
         </div>
 
         <div className="flight-extra-information">
+
           <p>Airline: {flight.airline}</p>
+
           <p>Flight Number: {flight.flightNumber}</p>
 
           <p>
@@ -412,11 +424,16 @@ function FlightDetails({ onContinue }) {
           </p>
 
           <p>Class: {ticketClass}</p>
+
           <p>Passengers: {totalPassengers}</p>
+
           <p>Price per ticket: {formatPrice(ticketPrice)}</p>
+
         </div>
 
       </section>
+
+      {/* Food options */}
 
       <section className="flight-details-card">
 
@@ -633,6 +650,8 @@ function FlightDetails({ onContinue }) {
 
       </section>
 
+      {/* Seat selection */}
+
       <section className="flight-details-card">
 
         <h2>Choose Your Seats</h2>
@@ -651,7 +670,8 @@ function FlightDetails({ onContinue }) {
 
         <p>
           Please select {totalPassengers}{" "}
-          {totalPassengers === 1 ? "seat" : "seats"}.
+          {totalPassengers === 1 ? "seat" : "seats"} in{" "}
+          {selectedClass === "vip" ? "VIP" : ticketClass} class.
         </p>
 
         <div className="seat-legend">
@@ -671,6 +691,11 @@ function FlightDetails({ onContinue }) {
             Occupied
           </div>
 
+          <div className="seat-legend-item">
+            <span className="unavailable-seat-color"></span>
+            Unavailable
+          </div>
+
         </div>
 
         <div className="aircraft-seat-map">
@@ -679,78 +704,104 @@ function FlightDetails({ onContinue }) {
             Front of aircraft
           </div>
 
-          <div className="seat-column-letters">
+          {cabinClasses.map(cabin => {
 
-            <span></span>
+            const isCurrentClass =
+              selectedClass === cabin.value;
 
-            {seatLetters.map(letter => (
-              <span key={letter}>
-                {letter}
-              </span>
-            ))}
-
-          </div>
-
-          {seatRows.map(row => (
-
-            <div className="seat-row" key={row}>
-
-              <span className="seat-row-number">
-                {row}
-              </span>
-
-              {seatLetters.map(letter => {
-
-                const seat = `${row}${letter}`;
-
-                const isOccupied =
-                  occupiedSeats.includes(seat);
-
-                const isSelected =
-                  selectedSeats.includes(seat);
-
-                let seatClass = "seat-button";
-
-                if (isOccupied) {
-                  seatClass += " occupied-seat";
-                } else if (isSelected) {
-                  seatClass += " selected-seat";
+            return (
+              <div
+                key={cabin.value}
+                className={
+                  isCurrentClass
+                    ? "seat-cabin active-cabin"
+                    : "seat-cabin unavailable-cabin"
                 }
+              >
 
-                return (
-                  <button
-                    type="button"
-                    key={seat}
-                    className={seatClass}
-                    disabled={
-                      seatsLoading ||
-                      Boolean(seatsError) ||
-                      isOccupied ||
-                      (!isSelected &&
-                        selectedSeats.length >= totalPassengers)
-                    }
-                    onClick={() => handleSeatSelection(seat)}
-                    aria-pressed={isSelected}
-                    aria-label={
-                      isOccupied
-                        ? `Seat ${seat}, occupied`
-                        : `Seat ${seat}`
-                    }
-                    title={
-                      isOccupied
-                        ? "Seat already occupied"
-                        : `Seat ${seat}`
-                    }
-                  >
-                    {isOccupied ? "×" : seat}
-                  </button>
-                );
+                <div className="seat-cabin-header">
 
-              })}
+                  <h3>{cabin.name}</h3>
 
-            </div>
+                  <span>
+                    {isCurrentClass
+                      ? "Your ticket class"
+                      : "Unavailable"}
+                  </span>
 
-          ))}
+                </div>
+
+                {getSeatRows(cabin.value).map(row => (
+
+                  <div className="seat-row" key={row}>
+
+                    <span className="seat-row-number">
+                      {row}
+                    </span>
+
+                    {seatLetters.map(letter => {
+
+                      const seat = `${row}${letter}`;
+
+                      const isOccupied =
+                        occupiedSeats.includes(seat);
+
+                      const isSelected =
+                        selectedSeats.includes(seat);
+
+                      let seatClass = "seat-button";
+
+                      if (!isCurrentClass) {
+                        seatClass += " unavailable-seat";
+                      } else if (isOccupied) {
+                        seatClass += " occupied-seat";
+                      } else if (isSelected) {
+                        seatClass += " selected-seat";
+                      }
+
+                      const seatDescription =
+                        !isCurrentClass
+                          ? `Seat ${seat}, unavailable for your ticket class`
+                          : isOccupied
+                            ? `Seat ${seat}, occupied`
+                            : `Seat ${seat}`;
+
+                      return (
+                        <button
+                          type="button"
+                          key={seat}
+                          className={seatClass}
+                          disabled={
+                            !isCurrentClass ||
+                            seatsLoading ||
+                            Boolean(seatsError) ||
+                            isOccupied ||
+                            (!isSelected &&
+                              selectedSeats.length >= totalPassengers)
+                          }
+                          onClick={() =>
+                            handleSeatSelection(seat)
+                          }
+                          aria-pressed={isSelected}
+                          aria-label={seatDescription}
+                          title={seatDescription}
+                        >
+                          {isCurrentClass && isOccupied
+                            ? "×"
+                            : seat}
+                        </button>
+                      );
+
+                    })}
+
+                  </div>
+
+                ))}
+
+              </div>
+            );
+
+          })}
 
         </div>
 
@@ -781,6 +832,8 @@ function FlightDetails({ onContinue }) {
         )}
 
       </section>
+
+      {/* Extra baggage */}
 
       <section className="flight-details-card">
 
@@ -976,6 +1029,8 @@ function FlightDetails({ onContinue }) {
         </div>
 
       </section>
+
+      {/* Total price */}
 
       <section
         className="flight-price-summary"

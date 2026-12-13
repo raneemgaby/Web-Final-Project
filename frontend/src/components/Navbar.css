@@ -46,6 +46,12 @@ body {
   background-color: #e8f3fa;
 }
 
+.navbar-sign-in[href="/account"].active,
+.navbar-sign-in[href="/account"].active:hover {
+  background-color: #0b2d6b;
+  color: #ffffff;
+}
+
 .navbar-navigation {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

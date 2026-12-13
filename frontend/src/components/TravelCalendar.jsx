@@ -1,5 +1,6 @@
 import { Calendar } from "./Calendar";
 import { format, parseISO, startOfDay } from "date-fns";
+import "./TravelCalendar.css";
 
 function TravelCalendar({
   onDateSelect,
@@ -35,6 +36,7 @@ function TravelCalendar({
       startMonth={earliestDate}
       disabled={{ before: earliestDate }}
       enableYearNavigation={true}
+      className="home-travel-calendar"
       required
     />
   );

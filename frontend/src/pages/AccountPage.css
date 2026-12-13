@@ -1,136 +1,157 @@
 .account-page {
-    min-height: 100vh;
-    background-color: #8fd1ea;
-    font-family: Arial, sans-serif;
-    color: #102b50;
-    padding: 30px 20px 50px;
-    box-sizing: border-box;
+  min-height: 100vh;
+  background-color: #f1f5f9;
+  font-family: Arial, sans-serif;
+  color: #102b48;
+  padding: 40px 24px 60px;
+  box-sizing: border-box;
 }
 
 .account-page h1 {
-    text-align: center;
-    color: #0b2d6b;
-    font-size: 28px;
-    margin-top: 0;
-    margin-bottom: 30px;
+  max-width: 1000px;
+  margin: 0 auto 28px;
+  color: #102b48;
+  font-size: 30px;
+  font-weight: 700;
+  text-align: left;
 }
 
 .account-details {
-    width: 100%;
-    max-width: 800px;
-    background-color: white;
-    padding: 25px;
-    border-radius: 12px;
-    margin: 0 auto 25px;
-    box-sizing: border-box;
+  width: 100%;
+  max-width: 1000px;
+  background-color: #ffffff;
+  padding: 30px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  margin: 0 auto 24px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 16px rgba(16, 43, 72, 0.05);
 }
 
 .account-profile {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid #c3e0f4;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .account-profile-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #e8f3fa;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    font-size: 28px;
-    flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #102b48;
+  color: #ffffff;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  font-size: 26px;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
 .account-profile h2 {
-    color: #0b2d6b;
-    font-size: 22px;
-    margin: 0 0 5px;
+  color: #102b48;
+  font-size: 24px;
+  margin: 0 0 6px;
 }
 
 .account-profile p {
-    color: #64748b;
-    font-size: 14px;
-    margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
 }
 
 .account-information {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 40px;
+  padding-top: 24px;
 }
 
 .account-information-row {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
 }
 
 .account-information-row span {
-    color: #64748b;
-    font-size: 14px;
+  color: #64748b;
+  font-size: 13px;
 }
 
 .account-information-row strong {
-    color: #102b50;
-    font-size: 16px;
-    overflow-wrap: anywhere;
+  color: #102b48;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .account-login-message {
-    width: 100%;
-    max-width: 500px;
-    margin: 0 auto;
-    background-color: white;
-    padding: 30px;
-    border-radius: 12px;
-    text-align: center;
-    box-sizing: border-box;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  background-color: #ffffff;
+  padding: 35px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .account-login-message h2 {
-    color: #0b2d6b;
-    margin-top: 0;
+  color: #102b48;
+  margin-top: 0;
 }
 
 .account-login-message p {
-    font-size: 15px;
-    line-height: 1.5;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 .account-login-button {
-    display: inline-block;
-    background-color: #0b2d6b;
-    color: white;
-    padding: 12px 25px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: bold;
-    margin-top: 10px;
+  display: inline-block;
+  background-color: #102b48;
+  color: #ffffff;
+  padding: 12px 26px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  margin-top: 10px;
+  transition: background-color 0.2s ease;
 }
 
 .account-login-button:hover {
-    background-color: #17468a;
+  background-color: #234b70;
 }
 
 @media (max-width: 600px) {
-    .account-page {
-        padding: 20px 15px;
-    }
+  .account-page {
+    padding: 24px 16px 40px;
+  }
 
-    .account-details {
-        padding: 20px;
-    }
+  .account-details {
+    padding: 20px;
+  }
 
-    .account-page h1 {
-        font-size: 24px;
-    }
+  .account-page h1 {
+    font-size: 25px;
+  }
 
-    .account-profile h2 {
-        font-size: 18px;
-    }
+  .account-profile h2 {
+    font-size: 20px;
+  }
+
+  .account-profile-icon {
+    width: 54px;
+    height: 54px;
+    font-size: 21px;
+  }
+
+  .account-information {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
 }

@@ -77,14 +77,15 @@
 }
 
 .account-information-row span {
-  color: #64748b;
-  font-size: 13px;
-}
-
-.account-information-row strong {
   color: #102b48;
   font-size: 16px;
   font-weight: 600;
+}
+
+.account-information-row strong {
+  color: #64748b;
+  font-size: 15px;
+  font-weight: 400;
   overflow-wrap: anywhere;
 }
 

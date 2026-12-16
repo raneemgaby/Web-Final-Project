@@ -15,8 +15,8 @@ const ticketClasses = [
     refundable: false,
     priorityBoarding: false,
     wifiMultiplier: false,
-    minSeats: 15,
-    maxSeats: 60
+    minSeats: 30,
+    maxSeats: 30
   },
   {
     name: "comfort",
@@ -27,8 +27,8 @@ const ticketClasses = [
     refundable: false,
     priorityBoarding: true,
     wifiMultiplier: true,
-    minSeats: 8,
-    maxSeats: 30
+    minSeats: 24,
+    maxSeats: 24
   },
   {
     name: "vip",
@@ -39,8 +39,8 @@ const ticketClasses = [
     refundable: true,
     priorityBoarding: true,
     wifiMultiplier: true,
-    minSeats: 3,
-    maxSeats: 15
+    minSeats: 18,
+    maxSeats: 18
   }
 ];
 

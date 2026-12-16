@@ -1,4 +1,7 @@
 import { calculateTotalBaggagePrice } from "../../../shared/baggageCalculations.js";
+import { calculateTotalSeatPrice } from "../../../shared/seatLayout.js";
+import { calculateTotalMealPrice } from "../../../shared/mealOptions.js";
+
 export const COINS_PER_TICKET = 5;
 export const REQUIRED_COINS = 100;
 export const DISCOUNT_RATE = 0.10;
@@ -14,8 +17,16 @@ export function calculateBaggageTotal(weights, pricePerKg) {
   return weights * pricePerKg;
 }
 
-export function calculateBookingTotal(ticketTotal, baggageTotal) {
-  return ticketTotal + baggageTotal;
+export function calculateSeatTotal(selectedSeats = []) {
+  return calculateTotalSeatPrice(selectedSeats);
+}
+
+export function calculateMealTotal(selectedMeals = []) {
+  return calculateTotalMealPrice(selectedMeals);
+}
+
+export function calculateBookingTotal( ticketTotal, baggageTotal, seatTotal = 0, mealTotal = 0 ) {
+  return Math.round( (ticketTotal + baggageTotal + seatTotal + mealTotal) * 100 ) / 100;
 }
 
 export function formatPrice(amount, currency = "USD") {
@@ -27,9 +38,9 @@ export function calculateEarnedCoins(ticketCount) {
 }
 
 export function calculateCoinDiscount(totalPayment) {
-  return Math.round(totalPayment * DISCOUNT_RATE * 100) / 100;
+  return Math.round( totalPayment * DISCOUNT_RATE * 100 ) / 100;
 }
 
 export function calculateFinalPayment(totalPayment, discount) {
-  return Math.round((totalPayment - discount) * 100) / 100;
+  return Math.round( (totalPayment - discount) * 100 ) / 100;
 }

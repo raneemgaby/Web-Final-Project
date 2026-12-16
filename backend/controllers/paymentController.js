@@ -5,6 +5,8 @@ import { calculateCoinDiscount, calculateEarnedCoins, calculateRedeemedCoins } f
 import { updateAccountCoins } from "../data/accountRepository.js";
 import { calculateTotalBaggagePrice, calculateTotalBaggageWeight } from "../../shared/baggageCalculations.js";
 import { isPassengerValid } from "../../shared/passengerValidation.js";
+import { calculateTotalSeatPrice } from "../../shared/seatLayout.js";
+import { calculateTotalMealPrice } from "../../shared/mealOptions.js";
 
 function generateBookingReference() {
   return randomBytes(10).toString("hex").toUpperCase();
@@ -115,7 +117,11 @@ export async function processPayment(req, res, next) {
 
     const baggageWeight = calculateTotalBaggageWeight(extraBaggage);
 
-    const totalPayment = Math.round( (ticketTotal + baggageTotal) * 100 ) / 100;
+    const seatTotal = calculateTotalSeatPrice(selectedSeats);
+
+    const mealTotal= calculateTotalMealPrice(selectedMeals);
+
+    const totalPayment = Math.round( (ticketTotal + baggageTotal + seatTotal+mealTotal) * 100 ) / 100;
 
     const discountAmount = calculateCoinDiscount( totalPayment, useCoins );
 
@@ -225,20 +231,8 @@ export async function processPayment(req, res, next) {
     );
 
     await client.query("COMMIT");
-    return res.status(200).json({
-      message: "Demo payment successful",
-      status: "success",
-      paymentId: requestId,
-      bookingId,
-      bookingReference,
-      originalAmount: totalPayment,
-      discountAmount,
-      amount: finalPayment,
-      currency: "USD",
-      earnedCoins,
-      redeemedCoins,
-      updatedCoinBalance
-    });
+    return res.status(200).json({ message: "Demo payment successful", status: "success", paymentId: requestId, bookingId, bookingReference, ticketTotal, baggageTotal, 
+      seatTotal,mealTotal ,originalAmount: totalPayment,discountAmount, amount: finalPayment, currency: "USD", earnedCoins, redeemedCoins, updatedCoinBalance });
   } catch (error) {
     if (client) {
       await client.query("ROLLBACK");

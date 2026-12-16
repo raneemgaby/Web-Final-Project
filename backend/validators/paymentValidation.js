@@ -4,10 +4,10 @@ import { isValidBaggageWeight } from "../../shared/baggageCalculations.js";
 import {
   isSeatValidForClass
 } from "../../shared/seatLayout.js";
+import { mealOptions } from "../../shared/mealOptions.js";
 
 const allowedClasses = [ "economy", "comfort", "vip" ];
-const allowedMeals = [ "", "Standard Meal", "Vegetarian Meal", "Vegan Meal", "Halal Meal", "No Meal" ];
-
+const allowedMeals = [ "", "Standard Meal", "Vegetarian Meal", "Halal Meal", "Vegan Meal", ...mealOptions ];
 export function validatePaymentRequest(data) {
   const errors = {};
 

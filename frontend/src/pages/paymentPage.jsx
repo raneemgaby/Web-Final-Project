@@ -1,5 +1,5 @@
 import "./payment.css";
-import {calculateTicketTotal,calculateBaggageTotal,calculateBookingTotal,formatPrice,calculateEarnedCoins,calculateCoinDiscount,calculateFinalPayment,REQUIRED_COINS} from "../utils/paymentCalculations.js";
+import { calculateTicketTotal, calculateBaggageTotal, calculateSeatTotal, calculateMealTotal, calculateBookingTotal, formatPrice, calculateEarnedCoins, calculateCoinDiscount, calculateFinalPayment, REQUIRED_COINS } from "../utils/paymentCalculations.js";
 import { cardNetworks } from "../data/cardNetworks.js";
 import {detectCardNetwork,formatCardNumber,formatExpiryDate,formatCVV} from "../utils/cardUtils.js";
 import { validatePaymentDetails } from "../utils/paymentValidation.js";
@@ -25,9 +25,12 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
     const [paymentError, setPaymentError] = useState("");
     const [paymentResult, setPaymentResult] = useState(null);
     const ticketCount = passengers.length;
-    const ticketTotal = calculateTicketTotal(booking.ticketPrice,ticketCount);
-    const baggageTotal = calculateBaggageTotal( booking.extraBaggage ?? booking.extraBaggageWeight ?? 0, booking.baggagePricePerKg ?? 3 );    
-    const totalPayment = calculateBookingTotal(ticketTotal,baggageTotal);
+
+    const ticketTotal = calculateTicketTotal( booking.ticketPrice, ticketCount );
+    const baggageTotal = calculateBaggageTotal( booking.extraBaggage ?? booking.extraBaggageWeight ?? 0, booking.baggagePricePerKg ?? 3 );
+    const seatTotal = calculateSeatTotal( booking.selectedSeats ?? [] );
+    const mealTotal = calculateMealTotal( booking.selectedMeals ?? [] );
+    const totalPayment = calculateBookingTotal( ticketTotal, baggageTotal, seatTotal, mealTotal );
 
     const coinBalance = paymentResult?.updatedCoinBalance ?? signedInUser?.coinBalance ?? 0;
     const canApplyDiscount = Boolean(signedInUser) && !paymentResult && coinBalance >= REQUIRED_COINS;
@@ -108,17 +111,12 @@ export function PaymentPage({passengers = [],signedInUser,booking,onBack,onPayme
                 </div>
 
             <section className="payment-summary">
-                <SummaryRow className="payment-summary-row" label={`${booking.ticketClass} tickets × ${ticketCount}`} value={formatPrice(ticketTotal, booking.currency)} />
-                {booking.extraBaggageWeight > 0 && (
-                    <SummaryRow className="payment-summary-row" label={`Extra baggage +${booking.extraBaggageWeight} kg`} value={formatPrice(baggageTotal, booking.currency)} />
-                )}
-
-                {displayedDiscount > 0 && (
-                <SummaryRow className="payment-summary-row" label="10% coin discount" value={`-${formatPrice(displayedDiscount, booking.currency)}`} />
-                )}
- 
-               <SummaryRow className="payment-summary-row payment-total" label="Total" value={formatPrice(displayedPayment, booking.currency)} boldLabel={true} />
-
+                <SummaryRow className="payment-summary-row" label={`${booking.ticketClass} tickets × ${ticketCount}`} value={formatPrice( paymentResult?.ticketTotal ?? ticketTotal, booking.currency )} />
+                {booking.extraBaggageWeight > 0 && ( <SummaryRow className="payment-summary-row" label={`Extra baggage +${booking.extraBaggageWeight} kg`} value={formatPrice( paymentResult?.baggageTotal ?? baggageTotal, booking.currency )} /> )}
+                <SummaryRow className="payment-summary-row" label="Seat selection" value={formatPrice( paymentResult?.seatTotal ?? seatTotal, booking.currency )} />
+                <SummaryRow className="payment-summary-row" label="Selected meals" value={formatPrice( paymentResult?.mealTotal ?? mealTotal, booking.currency )} />
+                {displayedDiscount > 0 && ( <SummaryRow className="payment-summary-row" label="10% coin discount" value={`-${formatPrice( displayedDiscount, booking.currency )}`} /> )}
+                <SummaryRow className="payment-summary-row payment-total" label="Total" value={formatPrice( displayedPayment, booking.currency )} boldLabel={true} />
             </section>
 
                 {signedInUser && (

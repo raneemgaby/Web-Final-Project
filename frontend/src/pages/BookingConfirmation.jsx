@@ -92,6 +92,10 @@ export function BookingConfirmation({ passengers = [], booking, paymentResult, s
           <SummaryRow className="confirmation-row" label="Number of tickets" value={passengers.length} />
           <SummaryRow className="confirmation-row" label="Ticket class" value={booking.ticketClass} />
           <SummaryRow className="confirmation-row" label="Payment status" value="Successful" valueClassName="confirmation-success" />
+          <SummaryRow className="confirmation-row" label="Ticket price" value={formatAmount(paymentResult.ticketTotal)} />
+          <SummaryRow className="confirmation-row" label="Extra baggage" value={formatAmount(paymentResult.baggageTotal)} />
+          <SummaryRow className="confirmation-row" label="Seat selection" value={formatAmount(paymentResult.seatTotal)} />
+          <SummaryRow className="confirmation-row" label="Selected meals" value={formatAmount(paymentResult.mealTotal)} />
           <SummaryRow className="confirmation-row" label="Original amount" value={formatAmount(paymentResult.originalAmount)} />
           {paymentResult.discountAmount > 0 && ( <SummaryRow className="confirmation-row" label="Cloud Coins discount" value={`-${formatAmount( paymentResult.discountAmount )}`} valueClassName="confirmation-success" /> )}
           <hr />

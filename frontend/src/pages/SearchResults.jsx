@@ -14,6 +14,7 @@ import {
   sortFlights
 } from "../utils/flightUtils";
 
+// useLocation info from another page
 function SearchResults() {
   const location = useLocation();
   const emptySearch = {
@@ -24,6 +25,7 @@ function SearchResults() {
   adults: 1,
   children: 0
 };
+// комби
 const initialSearch = {
   ...emptySearch,
   ...location.state,
@@ -36,6 +38,7 @@ const hasInitialSearch = Boolean(
 );
 
 const [searchData, setSearchData] = useState(initialSearch);
+// isEditing-search form displayed,hasSearched flight results section displayed
 const [isEditing, setIsEditing] = useState(!hasInitialSearch);
 const [hasSearched, setHasSearched] = useState(hasInitialSearch);
 const [flights, setFlights] = useState([]);
@@ -49,7 +52,7 @@ const [selectedCurrency, setSelectedCurrency] = useState("USD");
 
 const passengerCount = getPassengerCount(searchData);
 const isRoundTrip = Boolean(searchData.returnDate);
-
+// search flights in both direction to->from,from->to,returnDate->departureDate
 const returnSearchData = {
   ...searchData,
   from: searchData.to,
@@ -57,14 +60,14 @@ const returnSearchData = {
   departureDate: searchData.returnDate,
   returnDate: ""
 };
-
+// fetches the flight when a valid search is submitted
 useEffect(() => {
     if (!hasSearched) {
       return;
     }
-
+    // prevents outdated responses from updating the state
     let ignore = false;
-
+    // обнулить прошлое
     async function loadFlights() {
       setIsLoading(true);
       setError("");
@@ -72,6 +75,7 @@ useEffect(() => {
       setReturnFlights([]);
 
        try {
+        // send request
         const outboundRequest = getFlights(searchData);
 
         const returnRequest = searchData.returnDate
@@ -82,12 +86,13 @@ useEffect(() => {
               departureDate: searchData.returnDate,
               returnDate: ""
             })
-          : Promise.resolve([]);
+          : Promise.resolve([]); //пустой массив 
 
          const [outboundData, returnData] = await Promise.all([
           outboundRequest,
           returnRequest
         ]);
+        // update results
         if (!ignore) {
           setFlights(outboundData);
           setReturnFlights(returnData);

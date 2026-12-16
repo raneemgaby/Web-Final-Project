@@ -1,3 +1,4 @@
+// Reusable functions for processing flight information.
 export const ticketClasses = [
   { key: "economy", label: "Economy" },
   { key: "comfort", label: "Comfort" },
@@ -37,7 +38,7 @@ export function getAvailableClasses(
       return flight.classes[ticket.key].seats >= passengerCount;
     });
 }
-
+// Keep the selected class or choose the first available class.
 export function getActiveClass(
   availableClasses,
   selectedClass
@@ -55,7 +56,7 @@ export function filterFlights(
   selectedFilter,
   selectedStops
 ) {
-
+  // Normalize airport inputs and calculate passenger count.
   const from = searchData.from.trim().toLowerCase();
   const to = searchData.to.trim().toLowerCase();
 
@@ -83,7 +84,7 @@ export function filterFlights(
         selectedStops === "With stops" &&
         flight.stops > 0
       );
-
+    // Require at least one available ticket class.
     const matchesClass = getAvailableClasses(
       flight,
       selectedFilter,
@@ -98,7 +99,7 @@ export function filterFlights(
     );
   });
 }
-
+// cheapest ticket
 export function getAvailableFarePrice(
   flight,
   selectedFilter,

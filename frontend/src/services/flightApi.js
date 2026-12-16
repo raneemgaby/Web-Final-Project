@@ -1,7 +1,8 @@
 const API_URL = import.meta.env.VITE_API_URL;
 export async function getFlights(searchData = {}) {
+  // Prepare query parameters for the flight API request.
   const params = new URLSearchParams();
-
+  // to request parameters
   if (searchData.from) {
     params.set("from", searchData.from);
   }
@@ -49,6 +50,7 @@ export async function getFlightById(id) {
 
   return await response.json();
 }
+// Retrieve the latest occupied seats for a specific flight.
 export async function getOccupiedSeats(id, signal) {
   const response = await fetch(
     `${API_URL}/flights/${id}/seats`,

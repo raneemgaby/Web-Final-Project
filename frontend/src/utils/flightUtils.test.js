@@ -51,7 +51,7 @@ test("Returns no flights for an unavailable route", () => {
     "All",
     "All"
   );
-
+  //It compares the actual result with the expected result.
   assert.equal(result.length, 0);
 });
 

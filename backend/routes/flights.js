@@ -9,6 +9,7 @@ const flightQuery = `
     al.name AS airline,
     al.logo,
 
+    //  Build departure and arrival objects with local times.
     jsonb_build_object(
       'city', departure.city,
       'airport', departure.code,
@@ -106,7 +107,7 @@ router.get("/", validateFlightSearch, async (req, res) => {
       passengerCount,
       ticketClass
     } = req.flightSearch;
-
+    // SQL,input
     const conditions = [];
     const values = [];
 
@@ -150,7 +151,7 @@ router.get("/", validateFlightSearch, async (req, res) => {
         AND available.class_name = $${values.length}
       `;
     }
-
+    // Find flights with enough seats in a suitable class.
     conditions.push(`
       EXISTS (
         SELECT 1
@@ -160,17 +161,17 @@ router.get("/", validateFlightSearch, async (req, res) => {
         ${classCondition}
       )
     `);
-
+    // combines all parts of SQL
     const query = `
       ${flightQuery}
 
       WHERE ${conditions.join(" AND ")}
 
       ${groupQuery}
-
+      // from earlier to later departure times.
       ORDER BY f.departure_time ASC
     `;
-
+    // Execute the search query and return matching flights.
     const result = await pool.query(query, values);
 
     res.json({
@@ -203,7 +204,7 @@ router.get("/tracking/:flightNumber", async (req, res) => {
 
     const query = `
       ${flightQuery}
-
+      // Find flights using a normalized flight number.
       WHERE UPPER(
         REGEXP_REPLACE(
           f.flight_number,
@@ -236,10 +237,11 @@ router.get("/tracking/:flightNumber", async (req, res) => {
     });
   }
 });
+// Retrieve occupied seats for a specific flight.
 router.get("/:id/seats", async (req, res) => {
   try {
     const id = Number(req.params.id);
-
+    // Retrieve occupied seats for a specific flight.
     if (
       !/^\d+$/.test(req.params.id) ||
       !Number.isInteger(id) ||
@@ -250,7 +252,7 @@ router.get("/:id/seats", async (req, res) => {
         error: "Invalid flight ID"
       });
     }
-
+    // Return 404 if the requested flight does not exist.
     const flightResult = await pool.query(
       "SELECT id FROM flights WHERE id = $1",
       [id]
@@ -261,7 +263,7 @@ router.get("/:id/seats", async (req, res) => {
         error: "Flight not found"
       });
     }
-
+    // Retrieve unique seats from active and completed bookings.
     const result = await pool.query(
       `SELECT DISTINCT p.seat_number
        FROM passengers AS p
@@ -299,7 +301,6 @@ router.get("/:id/seats", async (req, res) => {
 });
 
 router.get("/:id", async (req, res) => {
-  router.get("/:id/seats", async (req, res) => {
     try {
       const id = Number(req.params.id);
 
@@ -399,6 +400,6 @@ router.get("/:id", async (req, res) => {
       error: "Failed to retrieve flight details"
     });
   }
-});
+;
 
 export default router;

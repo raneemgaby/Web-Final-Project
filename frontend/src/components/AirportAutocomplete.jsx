@@ -26,7 +26,7 @@ export function AirportAutocomplete({
     setIsOpen(false);
     setActiveIndex(-1);
   }, [resetKey]);
-
+  // Find the airport matching the selected code.
   useEffect(() => {
     if (selectedAirport) {
       setQuery(`${selectedAirport.city} — ${selectedAirport.code}`);
@@ -111,6 +111,7 @@ export function AirportAutocomplete({
       setActiveIndex(-1);
     }
   }
+  // Keep the highlighted airport visible during keyboard navigation.
   useEffect(() => {
     if (isOpen && activeIndex >= 0) {
       document

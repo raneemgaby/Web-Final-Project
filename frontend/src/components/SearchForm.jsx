@@ -19,7 +19,7 @@ function SearchForm({ searchData, onSearch, onClear }) {
   const today = new Date(
     now.getTime() - now.getTimezoneOffset() * 60000
   ).toISOString().split("T")[0];
-
+  //loads airports from the backend when the component mounts.
   useEffect(() => {
     let ignore = false;
 
@@ -51,7 +51,7 @@ function SearchForm({ searchData, onSearch, onClear }) {
   useEffect(() => {
     setFormData({ ...searchData });
   }, [searchData]);
-
+  //changes to the date
   function handleChange(event) {
     const { name, value } = event.target;
 
@@ -174,6 +174,7 @@ function SearchForm({ searchData, onSearch, onClear }) {
     setResetKey((previous) => previous + 1);
 
     setError("");
+    // Reset form inputs, autocomplete and search results.
     onClear();
   }
 
@@ -221,6 +222,7 @@ function SearchForm({ searchData, onSearch, onClear }) {
           <div className="search-passenger-counter">
             <button
               type="button"
+              //Disabled when there is only one adult or fewer.
               disabled={Number(formData.adults) <= 1}
               onClick={() => changePassengers("adults", -1)}
             >

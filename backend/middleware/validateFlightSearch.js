@@ -41,7 +41,7 @@ export function validateFlightSearch(req, res, next) {
     ) {
       errors.push("Date must use YYYY-MM-DD format");
     } else {
-      const parsedDate = new Date(date);
+      const parsedDate = new Date(date); //converting
 
       if (
         Number.isNaN(parsedDate.getTime()) ||

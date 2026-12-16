@@ -9,7 +9,7 @@ const flightQuery = `
     al.name AS airline,
     al.logo,
 
-    //  Build departure and arrival objects with local times.
+  
     jsonb_build_object(
       'city', departure.city,
       'airport', departure.code,
@@ -168,7 +168,7 @@ router.get("/", validateFlightSearch, async (req, res) => {
       WHERE ${conditions.join(" AND ")}
 
       ${groupQuery}
-      // from earlier to later departure times.
+      
       ORDER BY f.departure_time ASC
     `;
     // Execute the search query and return matching flights.
@@ -204,7 +204,7 @@ router.get("/tracking/:flightNumber", async (req, res) => {
 
     const query = `
       ${flightQuery}
-      // Find flights using a normalized flight number.
+
       WHERE UPPER(
         REGEXP_REPLACE(
           f.flight_number,
@@ -361,45 +361,48 @@ router.get("/:id", async (req, res) => {
       });
     }
   });
-  try {
-    const id = Number(req.params.id);
+ 
+  router.get("/:id", async (req, res) => {
+    try {
+      const id = Number(req.params.id);
 
-    if (
-      !/^\d+$/.test(req.params.id) ||
-      !Number.isInteger(id) ||
-      id < 1 ||
-      id > 2147483647
-    ) {
-      return res.status(400).json({
-        error: "Invalid flight ID"
+      if (
+        !/^\d+$/.test(req.params.id) ||
+        !Number.isInteger(id) ||
+        id < 1 ||
+        id > 2147483647
+      ) {
+        return res.status(400).json({
+          error: "Invalid flight ID"
+        });
+      }
+
+      const query = `
+        ${flightQuery}
+
+        WHERE f.id = $1
+
+        ${groupQuery}
+      `;
+
+      const result = await pool.query(query, [id]);
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          error: "Flight not found"
+        });
+      }
+
+      res.json(result.rows[0]);
+
+    } catch (error) {
+      console.error("Flight details error:", error.message);
+
+      res.status(500).json({
+        error: "Failed to retrieve flight details"
       });
     }
+  });
 
-    const query = `
-      ${flightQuery}
-
-      WHERE f.id = $1
-
-      ${groupQuery}
-    `;
-
-    const result = await pool.query(query, [id]);
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        error: "Flight not found"
-      });
-    }
-
-    res.json(result.rows[0]);
-
-  } catch (error) {
-    console.error("Flight details error:", error.message);
-
-    res.status(500).json({
-      error: "Failed to retrieve flight details"
-    });
-  }
-;
 
 export default router;

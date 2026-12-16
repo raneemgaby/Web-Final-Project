@@ -633,3 +633,325 @@
   border: 1px solid #0b2d6b;
   box-shadow: 0 0 0 1px #0b2d6b;
 }
+
+/* Interactive food options */
+
+.flight-details-page .meal-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.flight-details-page .no-meal-option {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 54px;
+}
+
+.flight-details-page .meal-category {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.flight-details-page .meal-category-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+}
+
+.flight-details-page .meal-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.flight-details-page .meal-arrow-open {
+  transform: rotate(180deg);
+}
+
+.flight-details-page .meal-dish-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #d1e2ef;
+  border-radius: 10px;
+  background-color: #f5f9fc;
+  box-shadow: 0 4px 12px rgba(16, 43, 72, 0.08);
+}
+
+.flight-details-page .meal-dish-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-bottom: 1px solid #dce7ef;
+  border-radius: 0;
+  background-color: transparent;
+  color: #102b48;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.flight-details-page .meal-dish-option:last-child {
+  border-bottom: none;
+}
+
+.flight-details-page .meal-dish-option:hover,
+.flight-details-page .selected-dish {
+  background-color: #d6e8f3;
+}
+
+.flight-details-page .meal-dish-option:focus-visible {
+  outline: 2px solid #315c80;
+  outline-offset: -3px;
+}
+
+.flight-details-page .halal-label {
+  color: #28764a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.flight-details-page .non-halal-label {
+  color: #b34444;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .flight-details-page .meal-menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .flight-details-page .meal-dish-option {
+    padding: 14px;
+  }
+}
+
+/* Meal pricing */
+
+.flight-details-page .meal-price {
+  margin-left: auto;
+  color: #102b48;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.flight-details-page .no-meal-option {
+  position: relative;
+}
+
+.flight-details-page .free-meal-label {
+  position: absolute;
+  right: 18px;
+  color: #28764a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Separate aircraft cabin sections */
+
+.flight-details-page .aircraft-seat-map {
+  width: 100%;
+  max-width: 760px;
+  margin: 20px auto;
+  padding: 14px;
+  background-color: #e8f3fa;
+  border: 2px solid #c3e0f4;
+  border-radius: 30px 30px 15px 15px;
+  box-sizing: border-box;
+}
+
+.flight-details-page .aircraft-front {
+  padding: 15px 0 20px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  color: #0b2d6b;
+}
+
+.seat-cabin {
+  padding: 12px;
+  margin-bottom: 15px;
+  border: 1px solid #d6e0eb;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+.seat-cabin:last-child {
+  margin-bottom: 0;
+}
+
+.seat-cabin.active-cabin {
+  background-color: #e8f2fc;
+  border-color: #0b2d6b;
+}
+
+.seat-cabin.unavailable-cabin {
+  background-color: #f1f3f5;
+  border-color: #d6e0eb;
+}
+
+.seat-cabin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.seat-cabin-header h3 {
+  color: #0b2d6b;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.seat-cabin-header span {
+  color: #0b2d6b;
+  font-size: 14px;
+}
+
+.unavailable-cabin .seat-cabin-header span {
+  color: #64748b;
+}
+
+.flight-details-page .seat-row {
+  grid-template-columns:
+    18px
+    repeat(3, minmax(0, 1fr))
+    16px
+    repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 9px;
+}
+
+.flight-details-page .seat-row:last-child {
+  margin-bottom: 0;
+}
+
+.flight-details-page .seat-button {
+  height: 40px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.flight-details-page .seat-button.unavailable-seat,
+.flight-details-page .seat-button.unavailable-seat:hover {
+  background-color: #e7ecf2;
+  color: #a0adbd;
+  border: 1px solid #d6e0eb;
+  cursor: not-allowed;
+}
+
+.unavailable-cabin .seat-row-number {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.unavailable-seat-color {
+  width: 18px;
+  height: 18px;
+  background-color: #e7ecf2;
+  border: 1px solid #d6e0eb;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.flight-details-page .seat-button:disabled {
+  cursor: not-allowed;
+}
+
+.flight-details-page .seat-button:disabled:not(.selected-seat):not(.occupied-seat):not(.unavailable-seat):hover {
+  background-color: #c3e0f4;
+}
+
+@media (max-width: 600px) {
+  .flight-details-page .aircraft-seat-map {
+    padding: 8px;
+  }
+
+  .seat-cabin {
+    padding: 8px;
+  }
+
+  .seat-cabin-header h3 {
+    font-size: 17px;
+  }
+
+  .seat-cabin-header span {
+    font-size: 11px;
+  }
+
+  .flight-details-page .seat-row {
+    grid-template-columns:
+      14px
+      repeat(3, minmax(0, 1fr))
+      10px
+      repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .flight-details-page .seat-button {
+    height: 35px;
+    font-size: 11px;
+  }
+}
+
+/* Window seat pricing */
+
+.flight-details-page .seat-button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  height: 48px;
+}
+
+.window-seat-price {
+  font-size: 11px;
+  font-weight: 500;
+  color: #315c80;
+}
+
+.selected-seat .window-seat-price {
+  color: #ffffff;
+}
+
+.unavailable-seat .window-seat-price {
+  color: #a0adbd;
+}
+
+.flight-details-card .window-seat-information {
+  padding: 12px;
+  background-color: #e8f3fa;
+  border-radius: 8px;
+  color: #0b2d6b;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .flight-details-page .seat-button {
+    height: 42px;
+  }
+
+  .window-seat-price {
+    font-size: 9px;
+  }
+}

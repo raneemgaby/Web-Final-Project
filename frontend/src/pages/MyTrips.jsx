@@ -112,7 +112,7 @@ function MyTrips() {
           </>
         )}
 
-        <Link to="/results">
+        <Link to="/">
           Search Flights
         </Link>
       </div>

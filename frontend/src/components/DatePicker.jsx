@@ -4,7 +4,7 @@ import { RiCalendarLine } from "@remixicon/react";
 import { Calendar } from "./Calendar";
 import "./DatePicker.css";
 
-export function DatePicker({ value = "", onChange, placeholder = "DD/MM/YYYY", minDate, maxDate, error }) {
+export function DatePicker({ value = "", onChange, placeholder = "DD/MM/YYYY", minDate, maxDate, error ,id,calendarClassName = " "}) {
   const [isOpen, setIsOpen] = useState(false); //controls whether the calendar popup is visible
   const [draft, setDraft] = useState(null); //stores the temporary text that the customer is typing
   const parsedDate = parse(value, "yyyy-MM-dd", new Date());
@@ -66,6 +66,7 @@ export function DatePicker({ value = "", onChange, placeholder = "DD/MM/YYYY", m
           value={inputValue}
           onChange={handleInputChange}
           placeholder="DD/MM/YYYY"
+          id={id}
           aria-label={placeholder}
           aria-invalid={Boolean(error || manualError)}
           maxLength={10}
@@ -87,6 +88,7 @@ export function DatePicker({ value = "", onChange, placeholder = "DD/MM/YYYY", m
             defaultMonth={selectedDate || new Date()}
             enableYearNavigation={true}
             startMonth={minDate}
+            className={calendarClassName}
             endMonth={maxDate}
             disabled={[...(minDate? [{ before: minDate }]: []),...(maxDate? [{ after: maxDate }] : []) ]}
           />

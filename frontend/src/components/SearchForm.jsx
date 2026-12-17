@@ -1,3 +1,5 @@
+import { DatePicker } from "./DatePicker";
+import "./TravelCalendar.css";
 import { useState, useEffect } from "react";
 import { getAirports } from "../services/airportApi";
 import { AirportAutocomplete } from "./AirportAutocomplete";
@@ -52,12 +54,10 @@ function SearchForm({ searchData, onSearch, onClear }) {
     setFormData({ ...searchData });
   }, [searchData]);
   //changes to the date
-  function handleChange(event) {
-    const { name, value } = event.target;
-
+ function handleDepartureChange(value) {
     setFormData((previous) => ({
       ...previous,
-      [name]: value
+      departureDate: value
     }));
 
     setError("");
@@ -205,14 +205,14 @@ function SearchForm({ searchData, onSearch, onClear }) {
 
         <div className="search-form-field">
           <label htmlFor="departureDate">Leaving Date</label>
-          <input
+
+          <DatePicker
+            key={resetKey}
             id="departureDate"
-            name="departureDate"
-            type="date"
-            min={today}
             value={formData.departureDate}
-            onChange={handleChange}
-            required
+            minDate={new Date(`${today}T00:00:00`)}
+            onChange={handleDepartureChange}
+            calendarClassName="home-travel-calendar"
           />
         </div>
 

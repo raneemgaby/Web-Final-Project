@@ -1,20 +1,89 @@
-/* Account header */
-.account-header {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    padding: 15px 25px;
+/* Booking header */
+.account-header .navbar-top {
+  margin-bottom: 0;
 }
-.account-name {
-    background-color: #dbeafe;
-    color: #102e66;
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-weight: 600;
+
+.account-header [aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Leave booking dialog */
+.account-leave-dialog {
+  width: min(420px, calc(100% - 32px));
+  box-sizing: border-box;
+  padding: 28px;
+  border: none;
+  border-radius: 16px;
+  background-color: #ffffff;
+  color: #0b2d6b;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 12px 40px rgba(11, 45, 107, 0.2);
+}
+
+.account-leave-dialog::backdrop {
+  background-color: rgba(11, 45, 107, 0.45);
+}
+
+.account-leave-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+.account-leave-dialog p {
+  margin: 0;
+  color: #52647a;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.account-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.account-dialog-actions button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.account-stay-button {
+  background-color: #e8f3fa;
+  color: #0b2d6b;
+}
+
+.account-stay-button:hover {
+  background-color: #c3e0f4;
+}
+
+.account-leave-button {
+  background-color: #0b2d6b;
+  color: #ffffff;
+}
+
+.account-leave-button:hover {
+  background-color: #102e66;
+}
+
+.account-leave-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 @media (max-width: 600px) {
-    .account-header {
-        padding: 12px 8px;
-    }
+  .account-leave-dialog {
+    padding: 20px;
+  }
+
+  .account-dialog-actions button {
+    flex: 1;
+    padding: 12px;
+  }
 }

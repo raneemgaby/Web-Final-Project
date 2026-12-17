@@ -9,10 +9,18 @@ function TripDetailsModal({ booking, onClose }) {
 
   const flight = booking.flight;
 
-  const formattedPrice = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: booking.currency
-  }).format(booking.totalPrice);
+ const currencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: booking.currency
+});
+
+const formattedPrice = currencyFormatter.format(booking.totalPrice);
+
+function formatExtraPrice(price) {
+  return Number(price) > 0
+    ? currencyFormatter.format(Number(price))
+    : "No charge recorded";
+}
 
   return (
     <dialog
@@ -102,15 +110,26 @@ function TripDetailsModal({ booking, onClose }) {
           >
             <div>
               <span>Passenger {index + 1}</span>
-
               <p>
                 {passenger.firstName} {passenger.lastName}
               </p>
+
+              <span>Selected meal</span>
+              <p>{passenger.mealPreference || "Not recorded"}</p>
+
+              <span>Meal price</span>
+              <p>{formatExtraPrice(passenger.mealPrice)}</p>
             </div>
 
             <div>
               <span>Seat</span>
-              <p>{passenger.seat}</p>
+              <p>{passenger.seat || "Not assigned"}</p>
+
+              <span>Seat price</span>
+              <p>{formatExtraPrice(passenger.seatPrice)}</p>
+
+              <span>Extra baggage</span>
+              <p>{passenger.extraBaggageWeight ?? 0} kg</p>
             </div>
           </div>
         ))}

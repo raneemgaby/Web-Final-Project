@@ -6,11 +6,18 @@ export async function generateETicket(booking) {
   const doc = new jsPDF();
   const flight = booking.flight;
 
-  const formattedPrice = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: booking.currency
-  }).format(booking.totalPrice);
+const currencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: booking.currency
+});
 
+const formattedPrice = currencyFormatter.format(booking.totalPrice);
+
+function formatExtraPrice(price) {
+  return Number(price) > 0
+    ? currencyFormatter.format(Number(price))
+    : "No charge recorded";
+}
   const qrImage = await QRCode.toDataURL(
     getTicketUrl(booking.bookingReference),
     {
@@ -141,7 +148,7 @@ export async function generateETicket(booking) {
   addSection("Passenger Information");
 
   booking.passengers.forEach((passenger, index) => {
-    ensureSpace(24);
+    ensureSpace(passenger.mealPreference != null ? 55 : 24);
 
     addField(
       `Passenger ${index + 1}`,
@@ -149,6 +156,31 @@ export async function generateETicket(booking) {
     );
 
     addField("Seat", passenger.seat);
+
+    if (passenger.seatPrice != null) {
+      addField(
+        "Seat price",
+        formatExtraPrice(passenger.seatPrice)
+      );
+    }
+
+    if (passenger.mealPreference != null) {
+      addField("Selected meal", passenger.mealPreference);
+    }
+
+    if (passenger.mealPrice != null) {
+      addField(
+        "Meal price",
+        formatExtraPrice(passenger.mealPrice)
+      );
+    }
+
+    if (passenger.extraBaggageWeight != null) {
+      addField(
+        "Extra baggage",
+        `${passenger.extraBaggageWeight} kg`
+      );
+    }
 
     y += 3;
   });

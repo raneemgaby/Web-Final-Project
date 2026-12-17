@@ -104,8 +104,8 @@ function TripCard({ booking, onCancel }) {
           </div>
 
           <div>
-            <span>Meal</span>
-            <p>{booking.meal || "Not included"}</p>
+            <span>Meals</span>
+            <p>{booking.meal || "Not recorded"}</p>
           </div>
 
           <div>

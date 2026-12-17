@@ -15,6 +15,14 @@ services:
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./backend/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/database/create-accounts.sql:/docker-entrypoint-initdb.d/02-accounts.sql:ro
+      - ./backend/database/flight-generation-schema.sql:/docker-entrypoint-initdb.d/03-flight-generation.sql:ro
+      - ./backend/database/booking-integration-schema.sql:/docker-entrypoint-initdb.d/04-booking-integration.sql:ro
+      - ./backend/database/passenger-pricing-schema.sql:/docker-entrypoint-initdb.d/05-passenger-pricing.sql:ro
+      - ./backend/database/seed-airports.sql:/docker-entrypoint-initdb.d/06-airports.sql:ro
+      - ./backend/database/seed-airlines.sql:/docker-entrypoint-initdb.d/07-airlines.sql:ro
+      - ./backend/database/seed-airport-coordinates.sql:/docker-entrypoint-initdb.d/08-airport-coordinates.sql:ro
 
   pgadmin:
     image: dpage/pgadmin4

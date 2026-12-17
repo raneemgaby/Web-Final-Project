@@ -60,7 +60,20 @@ const bookingQuery = `
       'extra', b.extra_baggage_weight
     ) AS baggage,
 
-    tc.meal,
+    COALESCE(
+  (
+    SELECT STRING_AGG(
+      COALESCE(
+        NULLIF(TRIM(p.meal_preference), ''),
+        'Not recorded'
+      ),
+      ', ' ORDER BY p.id
+    )
+    FROM passengers p
+    WHERE p.booking_id = b.id
+  ),
+  'Not recorded'
+) AS meal,
 
     COALESCE(
       (
@@ -69,7 +82,14 @@ const bookingQuery = `
             'id', p.id,
             'firstName', p.first_name,
             'lastName', p.last_name,
-            'seat', p.seat_number
+            'seat', p.seat_number,
+            'mealPreference', COALESCE(
+              NULLIF(TRIM(p.meal_preference), ''),
+              'Not recorded'
+            ),
+            'seatPrice', p.seat_price::float,
+            'mealPrice', p.meal_price::float,
+            'extraBaggageWeight', p.extra_baggage_weight
           )
           ORDER BY p.id
         )

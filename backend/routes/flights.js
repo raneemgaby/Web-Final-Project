@@ -3,6 +3,52 @@ import pool from "../database/connection.js";
 import { validateFlightSearch } from "../middleware/validateFlightSearch.js";
 const router = express.Router();
 const flightQuery = `
+  WITH occupied_seat_counts AS (
+    SELECT
+      b.flight_id,
+      COUNT(DISTINCT p.seat_number) FILTER (
+        WHERE p.seat_number ~ '^[1-3][A-F]$'
+      ) AS vip_occupied,
+      COUNT(DISTINCT p.seat_number) FILTER (
+        WHERE p.seat_number ~ '^[4-7][A-F]$'
+      ) AS comfort_occupied,
+      COUNT(DISTINCT p.seat_number) FILTER (
+        WHERE p.seat_number ~ '^(8|9|10|11|12)[A-F]$'
+      ) AS economy_occupied
+    FROM passengers AS p
+    JOIN bookings AS b
+      ON p.booking_id = b.id
+    WHERE b.status IN (
+      'pending',
+      'confirmed',
+      'completed'
+    )
+    GROUP BY b.flight_id
+  ),
+
+  available_ticket_classes AS (
+    SELECT
+      tc.*,
+      GREATEST(
+        0,
+        LEAST(
+          tc.seats,
+          CASE tc.class_name
+            WHEN 'vip'
+              THEN 18 - COALESCE(osc.vip_occupied, 0)
+            WHEN 'comfort'
+              THEN 24 - COALESCE(osc.comfort_occupied, 0)
+            WHEN 'economy'
+              THEN 30 - COALESCE(osc.economy_occupied, 0)
+            ELSE tc.seats
+          END
+        )
+      ) AS available_seats
+    FROM ticket_classes AS tc
+    LEFT JOIN occupied_seat_counts AS osc
+      ON tc.flight_id = osc.flight_id
+  )
+
   SELECT
     f.id,
     f.flight_number AS "flightNumber",
@@ -61,7 +107,7 @@ const flightQuery = `
       tc.class_name,
       jsonb_build_object(
         'price', tc.price,
-        'seats', tc.seats,
+        'seats', tc.available_seats,
         'cabinBaggage', tc.cabin_baggage,
         'checkedBaggage', tc.checked_baggage,
         'meal', tc.meal,
@@ -85,7 +131,7 @@ const flightQuery = `
   LEFT JOIN airports AS stopover
     ON f.stopover_airport_id = stopover.id
 
-  JOIN ticket_classes AS tc
+  JOIN available_ticket_classes AS tc
     ON f.id = tc.flight_id
 `;
 
@@ -139,7 +185,7 @@ router.get("/", validateFlightSearch, async (req, res) => {
     values.push(passengerCount);
 
     const seatCondition = `
-      available.seats >= $${values.length}
+      available.available_seats >= $${values.length}
     `;
 
     let classCondition = "";
@@ -155,7 +201,7 @@ router.get("/", validateFlightSearch, async (req, res) => {
     conditions.push(`
       EXISTS (
         SELECT 1
-        FROM ticket_classes AS available
+        FROM available_ticket_classes AS available
         WHERE available.flight_id = f.id
         AND ${seatCondition}
         ${classCondition}
@@ -300,67 +346,6 @@ router.get("/:id/seats", async (req, res) => {
   }
 });
 
-router.get("/:id", async (req, res) => {
-    try {
-      const id = Number(req.params.id);
-
-      if (
-        !/^\d+$/.test(req.params.id) ||
-        !Number.isInteger(id) ||
-        id < 1 ||
-        id > 2147483647
-      ) {
-        return res.status(400).json({
-          error: "Invalid flight ID"
-        });
-      }
-
-      const flightResult = await pool.query(
-        "SELECT id FROM flights WHERE id = $1",
-        [id]
-      );
-
-      if (flightResult.rows.length === 0) {
-        return res.status(404).json({
-          error: "Flight not found"
-        });
-      }
-
-      const result = await pool.query(
-        `SELECT DISTINCT p.seat_number
-        FROM passengers AS p
-        JOIN bookings AS b
-          ON p.booking_id = b.id
-        WHERE b.flight_id = $1
-          AND b.status IN (
-            'pending',
-            'confirmed',
-            'completed'
-          )
-          AND p.seat_number IS NOT NULL
-        ORDER BY p.seat_number`,
-        [id]
-      );
-
-      res.set("Cache-Control", "no-store");
-
-      res.json({
-        flightId: id,
-        occupiedSeats: result.rows.map(
-          row => row.seat_number
-        )
-      });
-    } catch (error) {
-      console.error(
-        "Occupied seats error:",
-        error.message
-      );
-
-      res.status(500).json({
-        error: "Failed to retrieve occupied seats"
-      });
-    }
-  });
  
   router.get("/:id", async (req, res) => {
     try {
